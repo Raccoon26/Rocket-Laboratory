@@ -53,7 +53,7 @@ jobs:
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo build --locked --workspace
           cargo test --locked --workspace
-          cargo check --locked -p rocket-contracts --target wasm32-unknown-unknown
+          cargo check --locked -p rocket-contracts -p rocket-numerics --target wasm32-unknown-unknown
       - name: Build WASM and static web variants
         run: npm run build
       - name: Install headless Chromium only

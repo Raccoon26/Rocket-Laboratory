@@ -223,3 +223,14 @@
 | RL-18-SCIENCE-GATES, RL-18-VALIDATION-STATE, RL-23-DISK | 수학 기준·공통 fixture·기기 실측과 정리 내역, 기존 모델 검증 상태 보존 | 모델·CPU/GPU 검증 및 제품 실측 |
 
 기존 81개 ID와 검증 계획을 유지했다. [DEV-02 검증 기록](DEV-02_COMPLETION.md)
+
+## DEV-03 검증 증거
+
+| 기존 요구사항 ID | DEV-03 구현 및 검증 | 후속 범위 |
+| --- | --- | --- |
+| RL-03-ACCURACY, RL-04-MODULES, RL-05-PRECISION | CPU f64 고정·적응 적분기, 성분별 오차·콜백 경계와 입력 검증 | 모델과 실제 병렬 계산 |
+| RL-04-BASIS, RL-18-SCIENCE-GATES | 독립 해석해·보존량·고정 4차 수렴과 적응 국소 제어 비교 | 실제 모델 제한과 V&V |
+| RL-06-STATE, RL-18-ROBUSTNESS | 공통 시간의 범위, 사건, 실패 및 취소·작업량 검사 | Worker 실행·출력·저장 |
+| RL-18-VALIDATION-STATE, RL-23-DISK | 후보 26개의 검증 상태 보존, 수치 시험과 산출물 전후 측정 | 후속 도메인 증거 |
+
+기존 81개 ID와 검증 계획을 유지했다. [DEV-03 검증 기록](DEV-03_COMPLETION.md)

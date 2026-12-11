@@ -52,3 +52,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-02 구현 경계
 
 `crates/math`는 의존성 없는 CPU f64 수학·SI 연산을 제공한다. `crates/contracts`와 `packages/contracts`가 하나의 구조 명세·단위표를 공유한다. Rust 계약은 math의 수치 경계를 사용하며 TypeScript의 wire 경계는 WASM이나 브라우저 렌더러 없이 실행된다. 기존 브라우저 smoke 모듈은 계속 기본 export를 사용한다. Renderer는 공통 3D 스냅샷을 읽는 방향으로 연결한다. [공통 과학 계약](SCIENCE_CONTRACT.md)
+
+## DEV-03 수치해석
+
+`crates/numerics`가 CPU f64 적분과 오차·수렴 진단, 범위·사건·작업량 검사 및 취소 경계를 소유한다. math 및 contracts를 사용하고 모델 콜백은 호출자가 제공한다. `crates/physics`에는 이후 검증할 물리 모델의 책임을 둔다. 공통 시간, 물리 상태의 외부 매핑과 Worker의 스케줄링 경계는 분리한다. [수치해석 엔진](NUMERICAL_ENGINE.md)
