@@ -1,6 +1,6 @@
-# v3.1 요구사항
+# v4.0 요구사항
 
-v3.1 DEV-00 요청의 23개 절을 원래 순서대로 추적한다. 묶인 요구사항 안의 모든 하위 항목은 해당 설계·검증 범위에 포함한다. ID는 내용이나 순서를 편집해도 유지한다. 변경은 요구사항·설계·로드맵·검증 조건에 같이 반영한다. 구현 상태는 [개발 상태](DEV_STATUS.md)에 기록한다.
+기존 v3.1 요구사항 81개를 원래 순서대로 보존하며 v4.0 추가 요구사항은 별도 ID로 관리한다. 묶인 요구사항 안의 모든 하위 항목은 해당 설계·검증 범위에 포함한다. ID는 내용이나 순서를 편집해도 유지한다. 변경은 요구사항·설계·로드맵·검증 조건에 같이 반영한다. 구현 상태는 [개발 상태](DEV_STATUS.md)에 기록한다.
 
 [검증·완료 기준](REQUIREMENTS_TRACEABILITY.md)
 
@@ -15,7 +15,7 @@ v3.1 DEV-00 요청의 23개 절을 원래 순서대로 추적한다. 묶인 요�
 
 | 요구사항 ID | 준수 사항 | 설계 근거 |
 | --- | --- | --- |
-| RL-02-PURPOSE | v3.1 민간 교육 플랫폼과 가상의 발사·우주비행 분석 | [PROJECT_SPEC.md](PROJECT_SPEC.md) |
+| RL-02-PURPOSE | 민간 교육 플랫폼과 가상의 발사·우주비행 분석 | [PROJECT_SPEC.md](PROJECT_SPEC.md) |
 | RL-02-SCOPE | 제작·운용 인증·무기·표적 도달·유도 최적화 배제 | [PROJECT_SPEC.md](PROJECT_SPEC.md) |
 
 ## 3. 절대 준수 사항
@@ -199,3 +199,46 @@ v3.1 DEV-00 요청의 23개 절을 원래 순서대로 추적한다. 묶인 요�
 | RL-23-RETAIN | 소스·테스트·과학 데이터·재현 기록·문서·최종 결과·lockfile·설치 의존성·도구체인·사용자 데이터 보존 | [AGENTS.md](../AGENTS.md) |
 | RL-23-ARTIFACTS | 불필요한 CI Artifact·CI 캐시 금지, 최소 보존 및 gitignore 유지 | [AGENTS.md](../AGENTS.md) |
 | RL-23-DISK | 필수 검증·main 병합 후 프로젝트 빌드 캐시와 재생성 산출물 정리, 전후 파일 수·바이트 기록 | [AGENTS.md](../AGENTS.md) |
+
+## v4.0 추가 요구사항
+
+| 요구사항 ID | 준수 사항 | 설계 근거 |
+| --- | --- | --- |
+| RL-V4-2D-CONTRACT | 읽기 전용 runId·순번·시간·frameId·위치·자세·이벤트를 2D/3D 공통 렌더러 계약에 연결한다. | [설계](RENDER_2D.md) |
+| RL-V4-2D-PROJECTION | 측면·정면·상면 투영, 축·SI 축척·그리드·레이어와 확대·이동·복원·선택 객체 중심을 제공한다. | [설계](RENDER_2D.md) |
+| RL-V4-2D-REVIEW | 기술 검토 페이지에서 검증된 여섯 교육 예제와 DOM 상태, 다크·라이트, 키보드 조작을 제공한다. | [설계](RENDER_2D.md) |
+| RL-V4-2D-BUDGET | Low·Standard·High를 제공하고 버퍼·그리드·스냅샷·프레임 큐와 백그라운드 작업을 제한한다. | [설계](RENDER_2D.md) |
+| RL-V4-VEHICLE-TREE | 버전·기체 ID·이름·식별번호·부품 ID·상하 관계·시각 부착 슬롯·물리 모델 및 재사용 이력 참조를 공통 스키마에 둔다. | [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-PARTS | 엔진·노즐·동체·노즈콘·탱크·부스터·분리부·페어링·일반/그리드 핀·날개·착륙 다리/기어·낙하산·감속·열 차폐·부력·회수 연결부·위성·탐사선·탑재체·태양광 패널 등록부를 제공한다. | [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-SHAPE | 엔진별 시각 슬롯과 원뿔·벨·에어로스파이크·사용자 외형을 지원하고, 길이·출구 폭·벌어짐·곡률·크기·자세를 공통 외형 편집기로 표현한다. | [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-STAGES | 단일·다단 기체의 부품·단별 트리, 선택·추가·제거·이동·복제·되돌리기·다시 하기·기본값·프리셋과 다면 보기를 제공한다. | [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-PRESETS | 고체·액체·하이브리드 추진 분류와 가상 특성·사용자 교육 설명을 제공한다. | [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-INPUT | 검증된 독립 과학 실험의 SI 입력과 외형을 별도 표시하고 사용자가 명시적으로 연계한다. | [설계](PHYSICS_INPUT_SYSTEM.md) |
+| RL-V4-VEHICLE-VIEWS | 외관·반투명·단면·분해·와이어프레임·부품·질량·힘·온도 보기를 등록하고 기본·고급 모드에 동일한 과학 엔진을 사용한다. | [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-FACILITY-CATALOG | 발사대·타워·관제·건물·육상 착륙장·해상 착륙선/플랫폼·활주로·포획 타워·회수선·조명·지상 카메라를 편집한다. | [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-MISSION-CONTROL | 기체·입력·물리·환경·녹화·카메라 준비 상태, 시작·카운트다운·보류·재개·중지·취소·오류·타임라인을 제공한다. | [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-FLIGHT-EVENTS | 준비·카운트다운·점화·이탈·상승·부스터/단/페어링 분리·탑재체·태양광 전개·대기/우주·재진입·귀환·접촉/전개·회수·종료/중단/실패를 공통 계약에서 표현한다. | [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-RECOVERY-SCENES | 가상 육상 수직 착륙·해상 플랫폼 착함·해상 착수·활주로 착륙·타워 포획·낙하산 회수·회수 후 운송을 표현한다. | [설계](RECOVERY_AND_REUSE.md) |
+| RL-V4-RECOVERY-PARTS | 착륙 다리·그리드 핀·날개·기어·열 차폐·낙하산·부력·감속·회수 연결부에 외형 및 전개 표현을 연결한다. | [설계](RECOVERY_AND_REUSE.md) |
+| RL-V4-RECOVERY-HISTORY | 영구 기체 ID·이름·식별번호·최초 사용일·외형 revision·발사/회수 누적 및 임무·방식·교체·점검·정비·열/재료 실험·재발사 이력을 모델링한다. | [설계](RECOVERY_AND_REUSE.md) |
+| RL-V4-LAB-MODELS | 독립 고전·강체·중력·궤도·질량중심·관성·자유 회전·출렁임·열팽창·열전달·진동·항력·압축성·충격파·대기 밀도·무중력·원심·복사 냉각/압력·도플러·시간 지연·접촉·충돌·부력·재료·전자기·플라즈마·통계·불확실성 실험을 후보에 등록한다. | [설계](PHYSICS_MODEL_REGISTRY.md) |
+| RL-V4-LAB-EFFECTS | 독립 모형에서 중력·대기·항력·회전·열·복사·상대론 가정의 차이를 선택해 비교한다. | [설계](PHYSICS_ENGINE.md) |
+| RL-V4-ANALYSIS-COMPARE | 입력·상태·단위·시간·모델 버전·변경 입력·동일 시간 비교·그래프 중첩·표·벡터·보존량·오차·불확실성·사건·검색·필터를 제공한다. | [설계](DATA_ARCHITECTURE.md) |
+| RL-V4-ANALYSIS-REPORT | 실험 보고서의 CSV·JSON·PDF 내보내기와 나란히 영상 비교를 제공한다. | [설계](RECORDING_EXPORT.md) |
+| RL-V4-SCIENCE-LIBRARY | 부품/모델별 과학 원리·물리량·수학·단위·가정·범위·한계·검증 상태·공식 출처·검증 근거·독립 실험 해설을 제공한다. | [설계](PHYSICS_MODEL_REGISTRY.md) |
+| RL-V4-CAMERA-PRESETS | 지상·발사대·추적·엔진·탑재·단·탑재체·지구·자유·해상 플랫폼·착륙장·회수선·자동·시네마틱 시점과 사용자 프리셋을 제공한다. | [설계](CAMERA_SYSTEM.md) |
+| RL-V4-CAMERA-MULTI | 최대 4개 동시 카메라와 플랫폼에서 지원하는 별도 창·듀얼 모니터를 제공한다. 저사양 기본은 단일 카메라다. | [설계](CAMERA_SYSTEM.md) |
+| RL-V4-RECORD-2D | 로컬 실시간 녹화, 과학 기록 기반 사후 생성, 재생·일시정지·되감기·시간 탐색·구간·사용자 시점·나란히 비교·취소·복구를 제공한다. | [설계](RECORDING_EXPORT.md) |
+| RL-V4-RECORD-3D | 3D 영상·다중 카메라 녹화·제작 전용 품질·해상도·프레임과 지원 코덱을 제공한다. | [설계](RECORDING_EXPORT.md) |
+| RL-V4-GRAPHICS-BACKEND | Three.js 기반 WebGL 2와 선택 WebGPU를 평가하고 2D 대체와 공통 상태 전환을 지원한다. | [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-VEHICLE | 정교한 기체와 부품, 사용자 외형, 내부 단면 및 분해도를 공통 스키마로 렌더링한다. | [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-WORLD | 지구 지형·해안·해양·도시 야간광·시설·태양·달·별·교육 천체 및 배경을 표현한다. | [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-EVENTS | 점화·화염·연기·수증기·파티클·재진입·착륙·착함·착수·회수와 물보라·파도·해양 반사를 표현한다. | [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-GRAPHICS-LIGHT | PBR 금속·도장·세라믹·고해상도 텍스처, 태양/주변/반사/야간광·그림자·레일리/미 산란·입체 구름·HDR·톤 매핑·안티앨리어싱·피사계 심도·시네마틱·후처리와 대기/진공 음향 표현을 제공한다. | [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-ASSETS | 3D 모델·지형·지구/천체/해양/구름·재질·효과·음향은 선택 다운로드와 오프라인 사용, 텍스처 스트리밍과 메모리 한계를 지원한다. | [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-QUALITY | Low·Medium·High·Ultra·Cinematic·Custom으로 DPR·해상도·텍스처·그림자·반사·구름·대기·해양·파티클·후처리·카메라·LOD·거리·동시성·프레임 제한을 조정한다. | [설계](PERFORMANCE_BUDGET.md) |
+| RL-V4-DESKTOP-SHARED | Windows 10/11 x64 우선, macOS·Linux 검증 후 확대. Tauri 2·React·TypeScript·Rust 공통 모듈과 계산/파일/영상/OS 어댑터를 검토한다. | [설계](DESKTOP_ARCHITECTURE.md) |
+| RL-V4-DESKTOP-COMPUTE | 네이티브 Rust f64, 멀티스레드·SIMD·선택 GPU, 큐·메모리·취소·일시정지·재개·장애 복구를 제공한다. | [설계](DESKTOP_ARCHITECTURE.md) |
+| RL-V4-DESKTOP-FILES | 사용자 지정 경로와 외장 SSD/HDD, 대용량 기록/영상, 여유 공간·상한, 자동 저장·중단 복구·손상 탐지·백업·복원을 지원한다. | [설계](DESKTOP_ARCHITECTURE.md) |
+| RL-V4-DESKTOP-GRAPHICS | 고해상도 그래픽과 인코딩, 다중 모니터·카메라·창·전체 화면, 자원 진단·장치 손실·안전 종료·장시간 시험을 제공한다. | [설계](DESKTOP_ARCHITECTURE.md) |
+| RL-V4-DESKTOP-PACKAGE | EXE·MSI·오프라인 설치·선택 품질 자산과 WebView 런타임·서명·라이선스·선택 업데이트를 검토한다. | [설계](DESKTOP_ARCHITECTURE.md) |

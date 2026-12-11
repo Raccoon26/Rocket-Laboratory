@@ -17,3 +17,7 @@
 ## DEV-02 공통 wire 범위
 
 과학 상태 v1와 Worker 메시지 v1는 공통 구조, 정규 SI, 유효 시각, 안전 정수 및 선택 데이터 규칙을 따른다. 형식·버전·수치 범위의 거부 코드를 정의하고 JSON 직렬화·역직렬화 기준을 두었다. 부호 있는 0은 과학 wire에서 0으로 취급한다. 상태·시간·메시지 순번은 별도이며 JSON 배열의 요소 순서를 보존한다. 이 경계는 향후 .rlflight 레코드에 사용할 수 있다. .rlproject/.rlflight 포맷과 청크 저장·마이그레이션은 DEV-14에서 별도로 검증한다. [공통 과학 계약](SCIENCE_CONTRACT.md)
+
+## v4.0 기체 revision과 비교
+
+DEV-09의 조립 구성, DEV-11B의 회수·정비 이력과 DEV-13의 비교·검색은 현재 기체 ID 및 당시 revision을 구분한다. DEV-14의 프로젝트 포맷은 과거 입력·결과·단위·모델 버전·사건·기체 revision을 로컬에 보존한다. DEV-36에서 웹/설치형 왕복 및 마이그레이션을 검증한다. [회수](RECOVERY_AND_REUSE.md) · [설치형](DESKTOP_ARCHITECTURE.md)

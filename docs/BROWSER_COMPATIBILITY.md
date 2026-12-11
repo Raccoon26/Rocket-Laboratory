@@ -43,3 +43,7 @@ GPU 없는 루트·저장소 하위 경로에서 CPU 전용 실행과 GPU 모듈
 ## DEV-04D 실제 브라우저와 회귀
 
 Windows Edge 루트·Chrome 저장소 하위 경로에서 Intel gen-12lp 비대체 WebGPU와 합성 Hybrid를 검증했다. 비격리 단일 Worker와 로컬 격리 Pool을 확인했다. 기본 브라우저 스모크의 GPU 부재와 손실은 비활성 또는 모의 조건이다. Firefox·Safari·모바일·운영 Pages·소프트웨어 GPU는 이번 실측 범위 밖이다. [실측 표](DEV-04D_COMPLETION.md)
+
+## DEV-08 검토 경로
+
+정적 루트 및 저장소 하위 경로의 Canvas 2D와 GPU API 비사용 경로, 비지원 DOM 대체를 Chromium 계열에서 시험한다. 모바일 뷰포트와 모바일 실기기, 실제 화면 낭독기·Firefox·Safari·운영 Pages 결과는 별도로 기록한다. [검증 기록](DEV-08_COMPLETION.md)

@@ -50,3 +50,7 @@ v1 이전과 이후 버전은 지원하지 않는 버전으로 거부한다. DEV
 ## DEV-07 스냅샷
 
 입력 v1 스냅샷은 science-v1의 InputField, 단위 및 Fault를 재사용한다. 메타데이터 조회와 독립 검증을 CPU v2의 선택 명령으로 추가했다. 중복·누락·모델 불일치·버전·SI 단위·조합 오류를 WASM 진입점에서 검사한다. [경계 상세](PHYSICS_INPUT_SYSTEM.md)
+
+## DEV-08 렌더링 소비자
+
+`RenderSnapshot`은 공통 `ScienceState`와 교육 사건 참조를 읽기 전용으로 전달한다. 좌표계·runId·시간·출력 순번·사건 순번이 맞지 않으면 Canvas의 승인 상태는 유지된다. 화면 단위는 CSS 픽셀이며 `FrameTransform`의 과학 좌표 변환과 구분한다. [투영과 계약](RENDER_2D.md)

@@ -51,3 +51,7 @@ CPU f64와 한 Worker, 16 MiB 선형 메모리 한도를 유지한다. 환경 �
 ## DEV-07 입력 예산
 
 사용자 입력은 96 UTF-16 코드 단위, 가상 기체 32행과 조회·검증 메시지 8 KiB를 적용한다. CPU Worker는 등록부 조회·제출·실행 시점에만 요청을 받는다. 메인 스레드와 WASM을 분리해 로컬 파싱, 단위 변환, 다음 화면 프레임, Worker 구간별 표본을 각각 기록한다. [실측](DEV-07_COMPLETION.md)
+
+## DEV-08와 v4.0 품질
+
+2D Low·Standard·High의 프레임·DPR·버퍼 및 그리드 상한은 [Canvas 2D](RENDER_2D.md)에 정의한다. 고급 3D Low·Medium·High·Ultra·Cinematic·Custom 및 FHD/QHD/4K, 30/60/120 FPS 후보와 고성능 GPU는 DEV-25에서 장치별로 측정한다. [DEV-08 실측](DEV-08_COMPLETION.md)

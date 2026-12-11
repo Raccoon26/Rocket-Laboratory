@@ -8,6 +8,7 @@
     "@rocket-laboratory/compute-manager": "0.0.0",
     "@rocket-laboratory/contracts": "0.0.0",
     "@rocket-laboratory/i18n": "0.0.0",
+    "@rocket-laboratory/render-2d": "0.0.0",
     "@rocket-laboratory/sim-worker": "0.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

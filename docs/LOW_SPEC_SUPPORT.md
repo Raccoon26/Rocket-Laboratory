@@ -44,3 +44,7 @@ Intel Core 3 N350과 7.68 GiB RAM에서 CPU 단일 Worker와 합성 GPU·독립 
 ## DEV-06 환경 조회
 
 한 건의 환경 조회에는 CPU Scalar와 로컬 자료만 필요하다. 조회용 별도 Worker·GPU·네트워크 요청을 추가하지 않았다. 기존 빌드 2개 작업, 테스트 동시성 1, Playwright Worker 1을 유지한다. 4 GiB 실기기의 확인은 후속 검증이다. [표본과 자원 사용](DEV-06_COMPLETION.md)
+
+## DEV-08 Low
+
+Low는 30 FPS 목표, DPR 1, 921,600 픽셀 상한, 적은 그리드 및 라벨과 변경 요청 중심 갱신을 적용한다. 숨겨진 탭의 Canvas 프레임은 중단하며 DOM 대체가 있다. [설정과 실제 검증 범위](RENDER_2D.md)

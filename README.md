@@ -1,7 +1,7 @@
 # Rocket-Laboratory
 Rocket Laboratory
 
-Rocket Laboratory v3.1은 가상의 우주비행 실험을 브라우저에서 설계·실행·분석하는 민간 항공우주공학 교육 플랫폼입니다. 2D 공개 버전을 먼저 개발하며, 2D와 3D는 하나의 3차원 물리 상태를 공유합니다. 연산·저장·영상 처리는 기기에서 이루어지도록 설계합니다.
+Rocket Laboratory v4.0은 가상의 우주비행 실험을 브라우저에서 설계·실행·분석하는 민간 항공우주공학 교육 플랫폼입니다. 2D 공개 버전을 먼저 개발하며, 2D와 3D는 하나의 3차원 물리 상태를 공유합니다. 연산·저장·영상 처리는 기기에서 이루어지도록 설계합니다.
 
 독립적인 질점·강체·중력·천체운동과 표준 대기·지구 기하·가상 환경의 교육 기능을 제공합니다. 기본 연산 경로는 CPU Scalar f64입니다.
 
@@ -50,3 +50,7 @@ DEV-04B의 검증 페이지에서 DEV-04와 같은 배열 제곱합을 전용 We
 DEV-06의 환경 조회는 같은 진입점의 CPU Worker에서 표준 대기, 정적 지리 좌표, 합성 회전 및 가상 프로필 유효성을 검사합니다. [환경 모델과 한계](docs/ENVIRONMENT_PHYSICS.md) · [DEV-06 완료 보고서](docs/DEV-06_COMPLETION.md)
 
 DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-check.html`에서 열 수 있습니다. [입력 방식과 적용 범위](docs/PHYSICS_INPUT_SYSTEM.md) · [DEV-07 완료 기록](docs/DEV-07_COMPLETION.md)
+
+## DEV-08 2D 검토
+
+`npm run dev`를 실행하고 [2D 검토 페이지](http://127.0.0.1:5173/render-check.html)를 엽니다. 여섯 CPU 교육 예제를 측면·정면·상면에서 확인할 수 있습니다. v4.0은 [모듈형 조립](docs/VEHICLE_CUSTOMIZATION.md), [회수·재사용](docs/RECOVERY_AND_REUSE.md), [고품질 3D](docs/RENDERING_ARCHITECTURE.md), [Desktop Edition](docs/DESKTOP_ARCHITECTURE.md)을 [49단계 로드맵](docs/ROADMAP.md)에 반영합니다. [검토 방법](docs/RENDER_2D.md) · [완료 보고서](docs/DEV-08_COMPLETION.md)
