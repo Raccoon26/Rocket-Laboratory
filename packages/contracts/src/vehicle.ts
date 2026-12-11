@@ -1,14 +1,26 @@
 import type { Accepted, InputSnapshot } from "./inputs";
 import type { Terminal } from "./cpu";
+import { componentKinds, componentRegistry, legacyKinds, profileLimits, profilePresets, surfaces } from "./component-shapes";
+import type { DecorativeProfile, PartKind, Surface } from "./component-shapes";
+export type { PartKind } from "./component-shapes";
 
-export const VEHICLE_VERSION = 1;
+export const VEHICLE_VERSION = 2;
 export const vehicleLimits = { bytes: 65_536, nodes: 128, slots: 128, assets: 32, depth: 12,
   id: 64, name: 80, note: 256, offset: 16, size: 8, revision: 2 ** 32 - 1 } as const;
 
 export type VisualVector = readonly [number, number, number];
 export type VisualRotation = readonly [number, number, number, number];
-export type PartKind = "group" | "body" | "cap" | "fin";
 export type VisualShape = "box" | "wedge" | "oval";
+
+export interface VisualAppearance {
+  readonly shape: VisualShape;
+  readonly size: VisualVector;
+  readonly color: string;
+  readonly surface: Surface;
+  readonly assetId?: string;
+  readonly logoId?: string;
+  readonly profile?: DecorativeProfile;
+}
 
 export interface VisualPose {
   readonly offset: VisualVector;
@@ -23,14 +35,7 @@ export interface VehiclePart {
   readonly order: number;
   readonly visible: boolean;
   readonly pose: VisualPose;
-  readonly appearance?: {
-    readonly shape: VisualShape;
-    readonly size: VisualVector;
-    readonly color: string;
-    readonly surface: "matte" | "gloss";
-    readonly assetId?: string;
-    readonly logoId?: string;
-  };
+  readonly appearance?: VisualAppearance;
   readonly note?: string;
 }
 export interface VisualSlot {
@@ -58,7 +63,7 @@ export interface ExperimentRecord {
   readonly outcome: Terminal;
 }
 export interface VehicleDesign extends VehicleReference {
-  readonly version: typeof VEHICLE_VERSION;
+  readonly version: 1 | typeof VEHICLE_VERSION;
   readonly name: string;
   readonly identifier: string;
   readonly source: string;
@@ -81,7 +86,6 @@ class InvalidVehicle extends Error {
   constructor(readonly code: VehicleErrorCode, readonly path: string) { super(code); }
 }
 const fail = (code: VehicleErrorCode, path: string): never => { throw new InvalidVehicle(code, path); };
-const partKinds: readonly PartKind[] = ["group", "body", "cap", "fin"];
 const encoder = new TextEncoder();
 
 function record(value: unknown, path: string, keys: readonly string[], optional: readonly string[] = []) {
@@ -140,13 +144,29 @@ function pose(value: unknown, path: string) {
   const rotation = numbers(data.orientation, 4, -1, 1, path + ".orientation");
   if (Math.abs(Math.hypot(...rotation) - 1) > 1e-6) fail("numeric", path + ".orientation");
 }
-function readPart(value: unknown, index: number): VehiclePart {
+function checkProfile(value: unknown, kind: PartKind, path: string) {
+  const profile = record(value, path, ["preset", "spread", "roundness", "mirrored"], ["widths"]);
+  const preset = oneOf(profile.preset, profilePresets, path + ".preset");
+  if (!componentRegistry[kind].presets.includes(preset)) fail("shape", path + ".preset");
+  for (const key of ["spread", "roundness"]) {
+    const scalar = profile[key];
+    if (typeof scalar !== "number" || !Number.isFinite(scalar) || scalar < 0 || scalar > 1) fail("numeric", path + "." + key);
+  }
+  if (typeof profile.mirrored !== "boolean") fail("shape", path + ".mirrored");
+  if (preset === "custom") {
+    const widths = list(profile.widths, profileLimits.maxPoints, path + ".widths");
+    if (widths.length < profileLimits.minPoints) fail("limit", path + ".widths");
+    numbers(widths, widths.length, profileLimits.minWidth, profileLimits.maxWidth, path + ".widths");
+  } else if (Object.hasOwn(profile, "widths")) fail("shape", path + ".widths");
+}
+
+function readPart(value: unknown, index: number, version: VehicleDesign["version"]): VehiclePart {
   const path = "visual.parts." + index;
   const data = record(value, path, ["id", "parentId", "slotId", "kind", "name", "order", "visible", "pose"], ["appearance", "note"]);
   id(data.id, path + ".id");
   if (data.parentId !== null) id(data.parentId, path + ".parentId");
   if (data.slotId !== null) id(data.slotId, path + ".slotId");
-  const kind = oneOf(data.kind, partKinds, path + ".kind");
+  const kind = oneOf(data.kind, version === 1 ? legacyKinds : componentKinds, path + ".kind");
   label(data.name, vehicleLimits.name, path + ".name");
   integer(data.order, 0, 255, path + ".order");
   if (typeof data.visible !== "boolean") fail("shape", path + ".visible");
@@ -156,22 +176,25 @@ function readPart(value: unknown, index: number): VehiclePart {
     if (Object.hasOwn(data, "appearance")) fail("shape", path + ".appearance");
   } else {
     const entry = path + ".appearance";
-    const appearance = record(data.appearance, entry, ["shape", "size", "color", "surface"], ["assetId", "logoId"]);
+    const optional = version === 1 ? ["assetId", "logoId"] : ["assetId", "logoId", "profile"];
+    const appearance = record(data.appearance, entry, ["shape", "size", "color", "surface"], optional);
     oneOf(appearance.shape, ["box", "wedge", "oval"], entry + ".shape");
     numbers(appearance.size, 3, 0.05, vehicleLimits.size, entry + ".size");
     if (typeof appearance.color !== "string" || !/^#[0-9A-Fa-f]{6}$/u.test(appearance.color) || appearance.color.length !== 7) {
       fail("shape", entry + ".color");
     }
-    oneOf(appearance.surface, ["matte", "gloss"], entry + ".surface");
+    oneOf(appearance.surface, version === 1 ? ["matte", "gloss"] : surfaces, entry + ".surface");
+    if (Object.hasOwn(appearance, "profile")) checkProfile(appearance.profile, kind, entry + ".profile");
     for (const ref of ["assetId", "logoId"]) if (Object.hasOwn(appearance, ref)) id(appearance[ref], entry + "." + ref);
   }
   return data as unknown as VehiclePart;
 }
-function readSlot(value: unknown, index: number): VisualSlot {
+function readSlot(value: unknown, index: number, version: VehicleDesign["version"]): VisualSlot {
   const path = "visual.slots." + index;
   const data = record(value, path, ["id", "ownerId", "accepts", "pose"]);
   id(data.id, path + ".id");
   id(data.ownerId, path + ".ownerId");
+  const partKinds = version === 1 ? legacyKinds : componentKinds;
   const accepted = list(data.accepts, partKinds.length, path + ".accepts")
     .map(kind => oneOf(kind, partKinds, path + ".accepts"));
   if (!accepted.length) fail("slot", path + ".accepts");
@@ -240,7 +263,8 @@ function checkVehicle(value: unknown): VehicleDesign {
   const path = "$";
   const data = record(value, path, ["version", "designId", "name", "identifier", "visualRevision", "source", "license", "visual"],
     ["physicsProfileRef", "reuseHistoryId"]);
-  if (data.version !== VEHICLE_VERSION) fail("version", "version");
+  const version = data.version;
+  if (version !== 1 && version !== VEHICLE_VERSION) return fail("version", "version");
   id(data.designId, "designId");
   label(data.name, vehicleLimits.name, "name");
   label(data.identifier, vehicleLimits.name, "identifier", true);
@@ -255,8 +279,8 @@ function checkVehicle(value: unknown): VehicleDesign {
     integer(ref.modelVersion, 1, 65535, "physicsProfileRef.modelVersion");
   }
   const visual = record(data.visual, "visual", ["parts", "slots", "assets"]);
-  const parts = list(visual.parts, vehicleLimits.nodes, "visual.parts").map(readPart);
-  const slots = list(visual.slots, vehicleLimits.slots, "visual.slots").map(readSlot);
+  const parts = list(visual.parts, vehicleLimits.nodes, "visual.parts").map((part, i) => readPart(part, i, version));
+  const slots = list(visual.slots, vehicleLimits.slots, "visual.slots").map((slot, i) => readSlot(slot, i, version));
   const assets = list(visual.assets, vehicleLimits.assets, "visual.assets").map(readAsset);
   checkTree(parts, slots, assets);
   return data as unknown as VehicleDesign;
@@ -334,6 +358,33 @@ export function cloneVehicle(design: VehicleDesign, name: string): VehicleResult
   const copy = { ...design, name, designId: vehicleId("design"), visualRevision: 1 };
   delete copy.reuseHistoryId;
   return copyVehicle(copy);
+}
+
+export function upgradeVehicle(design: VehicleDesign): VehicleResult<VehicleDesign> {
+  const validated = copyVehicle(design);
+  return validated.ok && validated.value.version === 1 ? copyVehicle({ ...validated.value, version: VEHICLE_VERSION }) : validated;
+}
+
+export type ComponentEdit = Pick<VehiclePart, "name" | "visible" | "pose" | "appearance">;
+
+export function previewComponent(design: VehicleDesign, partId: string, edit: ComponentEdit): VehicleResult<VehicleDesign> {
+  const original = design.visual.parts.find(part => part.id === partId);
+  if (!original) return { ok: false, issue: { code: "identifier", path: "visual.parts." + partId } };
+  const replacement = { ...original, name: edit.name, visible: edit.visible, pose: edit.pose,
+    ...(edit.appearance ? { appearance: edit.appearance } : {}) };
+  const candidate: VehicleDesign = { ...design, version: VEHICLE_VERSION,
+    visual: { ...design.visual, parts: design.visual.parts.map(part => part.id === partId ? replacement : part) } };
+  const checked = encodeVehicle(candidate);
+  return checked.ok ? { ok: true, value: candidate } : checked;
+}
+
+export function applyComponent(design: VehicleDesign, partId: string, edit: ComponentEdit): VehicleResult<VehicleDesign> {
+  const preview = previewComponent(design, partId, edit);
+  if (!preview.ok) return preview;
+  const previous = design.visual.parts.find(part => part.id === partId);
+  const next = preview.value.visual.parts.find(part => part.id === partId);
+  return JSON.stringify(previous) === JSON.stringify(next) ? { ok: true, value: design } :
+    copyVehicle({ ...preview.value, visualRevision: design.visualRevision + 1 });
 }
 
 export function captureExperiment(design: VehicleReference, profile: PhysicsProfile, outcome: Terminal): ExperimentRecord {

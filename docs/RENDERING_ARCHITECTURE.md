@@ -15,3 +15,7 @@ DEV-08의 `SceneRenderer`는 프레임 검증, 읽기 전용 `ScienceState` 집�
 ## DEV-09 조립 장면
 
 `SceneRenderer.setAssembly`는 단위 없는 시각 조립 장면을 받아 같은 2D 시점과 카메라·버퍼 상한으로 표시한다. 향후 3D가 사용할 world-space 표시 좌표·부품 ID·가시성·계층은 공통 계약에 둔다. [조립 장면](VEHICLE_ASSEMBLY.md)
+
+## 공통 장식용 메시
+
+VehicleDesign v2의 검증된 외형을 월드 정점과 면으로 변환한다. Canvas는 이를 투영하고 이후 DEV-19는 같은 외형·표면 키에서 3D 표현을 선택한다. 시점·색 테마·PBR 매핑은 렌더러 책임이다. [데이터와 상한](COMPONENT_SHAPES.md)

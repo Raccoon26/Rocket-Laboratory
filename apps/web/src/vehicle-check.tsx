@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { decodeVehicle, encodeVehicle, reviseVehicle } from "@rocket-laboratory/contracts/vehicle";
-import type { VehicleErrorCode, VehicleIssue } from "@rocket-laboratory/contracts/vehicle";
+import type { VehicleDesign, VehicleErrorCode, VehicleIssue } from "@rocket-laboratory/contracts/vehicle";
+import { componentRegistry } from "@rocket-laboratory/contracts/component-shapes";
 import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import type { VehicleExample } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import { buildAssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
@@ -9,9 +10,11 @@ import type { Quality, RenderSettings, View } from "@rocket-laboratory/contracts
 import type { CanvasRenderer } from "@rocket-laboratory/render-2d";
 import { productName, uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
+import { componentText } from "@rocket-laboratory/i18n/components";
 import type { VehicleKey } from "@rocket-laboratory/i18n/vehicle";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 import { operateView } from "./view-keyboard";
+import { PartEditor } from "./part-editor";
 import "./render-check.css";
 import "./vehicle-check.css";
 
@@ -38,21 +41,30 @@ function VehicleReview() {
   const { locale, choose } = useSiteLocale("vehicleTitle");
   const text = uiText(locale);
   const vehicle = vehicleText(locale);
+  const component = componentText(locale);
   const [example, setExample] = useState<VehicleExample>("single");
   const [data, setData] = useState(() => readExample("single"));
   const [issue, setIssue] = useState<VehicleIssue | null>(null);
   const [partId, selectPart] = useState("body");
+  const [editing, setEditing] = useState(false);
+  const [preview, setPreview] = useState<VehicleDesign | null>(null);
+  const [applied, setApplied] = useState(false);
   const [settings, setSettings] = useState(initialSettings);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
-  const scene = useMemo(() => data.ok ? buildAssemblyScene(data.value) : null, [data]);
+  const scene = useMemo(() => preview ? buildAssemblyScene(preview) : data.ok ? buildAssemblyScene(data.value) : null, [data, preview]);
   const labels = useMemo(() => {
     const translate = vehicleText(locale);
+    const partText = componentText(locale);
     const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 });
+    const names = new Map((preview ?? (data.ok ? data.value : null))?.visual.parts.map(part =>
+      [part.id, componentRegistry[part.kind].nameKey]));
     return { part: (id: string, name: string) => {
+      if (id !== name) return name;
       const key = Object.hasOwn(partNames, id) ? partNames[id] : undefined;
-      return key ? translate(key) : name;
+      const registered = names.get(id);
+      return key ? translate(key) : registered ? partText(registered) : name;
     }, scale: (units: number) => translate("scale").replace("{value}", number.format(units)) };
-  }, [locale]);
+  }, [locale, data, preview]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<CanvasRenderer | null>(null);
   const state = useRef({ scene, labels, settings, partId });
@@ -109,11 +121,35 @@ function VehicleReview() {
   }, []);
 
   function changeExample(next: VehicleExample) {
+    closeEditor();
+    setApplied(false);
     setExample(next);
     setData(readExample(next));
-    selectPart("body");
+    selectPart(next === "catalog" ? "nozzle" : "body");
     setIssue(null);
     renderer.current?.restoreView();
+  }
+
+  function closeEditor() {
+    setEditing(false);
+    setPreview(null);
+  }
+
+  function select(id: string) {
+    if (id === partId) return;
+    closeEditor();
+    setApplied(false);
+    selectPart(id);
+    if (example === "catalog") {
+      renderer.current?.selectPart(id);
+      renderer.current?.center();
+    }
+  }
+
+  function saveAppearance(value: VehicleDesign) {
+    setData({ ok: true, value });
+    closeEditor();
+    setApplied(true);
   }
 
   function changeVisibility(visible: boolean) {
@@ -141,7 +177,7 @@ function VehicleReview() {
       <section className="viewport-panel" aria-label={text("observation")}>
         <div className="view-toolbar">
           <label>{vehicle("example")}<select value={example} onChange={event => changeExample(event.target.value as VehicleExample)}>
-            {vehicleExamples.map(id => <option key={id} value={id}>{vehicle(id)}</option>)}
+            {vehicleExamples.map(id => <option key={id} value={id}>{id === "catalog" ? component(id) : vehicle(id)}</option>)}
           </select></label>
           <label>{text("direction")}<select value={settings.view} disabled={!ready}
             onChange={event => setSettings({ ...settings, view: event.target.value as View })}>
@@ -151,6 +187,7 @@ function VehicleReview() {
             <button disabled={!ready} onClick={() => renderer.current?.zoom(1.25)}>{text("zoomIn")}</button>
             <button disabled={!ready} onClick={() => renderer.current?.zoom(0.8)}>{text("zoomOut")}</button>
             <button disabled={!ready} onClick={() => renderer.current?.restoreView()}>{text("resetView")}</button>
+            <button disabled={!ready} onClick={() => renderer.current?.center()}>{text("center")}</button>
           </div>
         </div>
         <div className="viewport" role="region" aria-label={text("viewport")} tabIndex={ready ? 0 : undefined}
@@ -159,13 +196,14 @@ function VehicleReview() {
           {!ready && <p className="viewport-message" role="status">{status === "loading" ? text("loading") : vehicle("noCanvas")}</p>}
         </div>
         {ready && <p id="vehicle-keys" className="help">{text("viewHelp")}</p>}
+        {preview && <p className="help" role="status">{component("preview")}</p>}
       </section>
       <aside className="inspector">
         <section aria-labelledby="part-list-heading">
           <h2 id="part-list-heading">{vehicle("partList")}</h2>
           <ol className="part-list">
             {scene?.parts.map(part => <li key={part.id} style={{ paddingInlineStart: Math.min(6, part.ancestors.length) * 12 }}>
-              <button data-part-id={part.id} aria-pressed={part.id === partId} onClick={() => selectPart(part.id)}>
+              <button data-part-id={part.id} aria-pressed={part.id === partId} onClick={() => select(part.id)}>
                 <span>{labels.part(part.id, part.name)}</span><small>{vehicle(part.visible ? "shown" : "hidden")}</small>
               </button>
             </li>)}
@@ -174,8 +212,15 @@ function VehicleReview() {
         {selected && <section aria-label={vehicle("selected")}>
           <h2>{labels.part(selected.id, selected.name)}</h2>
           {parent && <p className="help">{vehicle("parent")} · {labels.part(parent.id, parent.name)}</p>}
-          <label className="check"><input type="checkbox" checked={sourcePart?.visible ?? false}
-            onChange={event => changeVisibility(event.target.checked)} />{vehicle("showPart")}</label>
+          {sourcePart && data.ok && (editing
+            ? <PartEditor key={data.value.designId + "/" + partId} design={data.value} part={sourcePart} locale={locale}
+              onPreview={setPreview} onApply={saveAppearance} onCancel={closeEditor} />
+            : <>
+              <label className="check"><input type="checkbox" checked={sourcePart.visible}
+                onChange={event => changeVisibility(event.target.checked)} />{vehicle("showPart")}</label>
+              <button type="button" onClick={() => { setEditing(true); setApplied(false); }}>{component("edit")}</button>
+              {applied && <p role="status">{component("applied")}</p>}
+            </>)}
         </section>}
         <details>
           <summary>{text("display")}</summary>

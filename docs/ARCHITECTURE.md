@@ -96,3 +96,7 @@ React 편집본, 지역별 파싱, canonical `InputSnapshot`, CPU v2 Worker와 R
 ## DEV-09 공통 조립 경계
 
 `contracts/vehicle`은 플랫폼 독립 v1 조립 스키마와 구조 검증을 제공한다. `vehicle-scene`에서 계산한 단위 없는 꼭짓점과 계층만 Canvas에서 사용한다. 과학 스냅샷 소비와 외형의 수명 주기는 공통 렌더러 안에서 각각 관리한다. [조립 계약](VEHICLE_ASSEMBLY.md)
+
+## 가상 조립 외형 편집
+
+DEV-09A는 기존 web → contracts → render-2d 경로에서 검증된 임시 외형을 그린다. 확정 시 조립 revision을 만든다. Worker와 과학 계약은 기존 실행 경로를 사용한다. [공통 외형 데이터](COMPONENT_SHAPES.md)

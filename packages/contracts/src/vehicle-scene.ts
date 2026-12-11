@@ -1,4 +1,6 @@
 import type { VehicleDesign, VehiclePart, VehicleReference, VisualPose, VisualRotation, VisualVector } from "./vehicle";
+import type { Surface } from "./component-shapes";
+import { outlineMesh } from "./outline-mesh";
 
 export interface AssemblyPart {
   readonly id: string;
@@ -10,8 +12,10 @@ export interface AssemblyPart {
   readonly position: VisualVector;
   readonly appearance?: {
     readonly vertices: readonly VisualVector[];
+    readonly faces?: readonly (readonly number[])[];
     readonly color: string;
-    readonly surface: "matte" | "gloss";
+    readonly surface: Surface;
+    readonly logoId?: string;
   };
 }
 
@@ -73,10 +77,11 @@ export function buildAssemblyScene(design: VehicleDesign): AssemblyScene {
       const visible = parentVisible && part.visible;
       const item = { id: part.id, name: part.name, kind: part.kind, parentId, ancestors, visible, position: pose.offset };
       if (part.appearance) {
-        const { shape, size: [x, y, z], color, surface } = part.appearance;
-        const vertices = shapes[shape].map(([a, b, c]) =>
-          add(pose.offset, rotate([a * x, b * y, c * z], pose.orientation)));
-        parts.push({ ...item, appearance: { vertices, color, surface } });
+        const { shape, size: [x, y, z], color, surface, profile, logoId } = part.appearance;
+        const mesh = profile ? outlineMesh(profile, [x, y, z])
+          : { vertices: shapes[shape].map(([a, b, c]) => [a * x, b * y, c * z] as const) };
+        const vertices = mesh.vertices.map(vertex => add(pose.offset, rotate(vertex, pose.orientation)));
+        parts.push({ ...item, appearance: { ...mesh, vertices, color, surface, ...(logoId ? { logoId } : {}) } });
       } else parts.push(item);
       visit(part.id, pose, [...ancestors, part.id], visible);
     }

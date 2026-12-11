@@ -58,3 +58,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-09 가상 로켓 조립 검토
 
 `npm run dev`로 시작한 뒤 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 가상 로켓 예제의 부품 관계와 외형을 확인할 수 있습니다. 재사용하는 단위 없는 조립 데이터와 실행 방법은 [조립 데이터 v1](docs/VEHICLE_ASSEMBLY.md)에서 확인할 수 있습니다.
+
+## DEV-09A 부품 모양 바꾸기
+
+[로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **부품 모음 → 부품 선택 → 모양 바꾸기**로 이동합니다. 새 모양과 색이 2D 화면에 바로 표시됩니다. **변경 적용**을 누르면 조립 데이터가 갱신됩니다. [부품·윤곽 편집](docs/COMPONENT_SHAPES.md) · [검증과 성능](docs/DEV-09A_COMPLETION.md)

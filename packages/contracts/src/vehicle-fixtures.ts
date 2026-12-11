@@ -1,6 +1,7 @@
 import type { PartKind, VehicleDesign, VehiclePart, VisualSlot, VisualVector } from "./vehicle";
+import { componentKinds, componentRegistry, defaultAppearance } from "./component-shapes";
 
-export const vehicleExamples = ["single", "stack"] as const;
+export const vehicleExamples = ["single", "stack", "catalog"] as const;
 export type VehicleExample = typeof vehicleExamples[number];
 
 const orientation = [1, 0, 0, 0] as const;
@@ -16,6 +17,7 @@ function slot(id: string, ownerId: string, accepts: PartKind, offset: VisualVect
 }
 
 export function vehicleFixture(example: VehicleExample): VehicleDesign {
+  if (example === "catalog") return componentFixture();
   const body = { shape: "box", size: [1.8, 1.2, 2.5], surface: "matte", color: "#557BA5" } as const;
   const rootParts = [
     part("root", null, null, "group", 0),
@@ -40,4 +42,20 @@ export function vehicleFixture(example: VehicleExample): VehicleDesign {
   return { version: 1, designId: "sample-" + example, name: example, identifier: "",
     visualRevision: 1, source: "Rocket Laboratory", license: "workspace-example",
     visual: { parts: rootParts, slots: mounts, assets: [] } };
+}
+
+function componentFixture(): VehicleDesign {
+  const rootParts = [part("root", null, null, "group", 0)];
+  const mounts: VisualSlot[] = [];
+  for (const kind of componentKinds) {
+    const appearance = defaultAppearance(kind);
+    if (!appearance) continue;
+    const i = rootParts.length - 1;
+    const slotId = "sample-" + kind;
+    rootParts.push(part(kind, "root", slotId, kind, i, appearance));
+    mounts.push(slot(slotId, "root", kind, [(i % 5 - 2) * 2.1, 0, (2 - Math.floor(i / 5)) * 2]));
+  }
+  return { version: 2, designId: "sample-catalog", name: "catalog", identifier: "", visualRevision: 1,
+    source: componentRegistry.body.source, license: componentRegistry.body.license,
+    visual: { parts: rootParts, slots: mounts, assets: [{ id: "demo-badge", catalogKey: "demo-badge", kind: "logo" }] } };
 }
