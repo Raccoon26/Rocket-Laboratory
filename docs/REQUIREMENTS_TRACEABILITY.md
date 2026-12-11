@@ -61,7 +61,7 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-06-STATE | DEV-02, DEV-04, DEV-08, DEV-18 | 스냅샷과 시간 검증 | 두 렌더러가 동일 Worker 계약을 소비한다 |
-| RL-06-VIEW2D | DEV-08, DEV-10, DEV-11, DEV-12 | GPU 차단 상태에서 각 투영과 장면 검사 | 2D 기능은 GL/GPU에 의존하지 않는다 |
+| RL-06-VIEW2D | DEV-08, DEV-10, DEV-11, DEV-12 | GPU 차단 상태에서 각 투영과 장면 검사 | 2D 기능은 GL/GPU에 의존하지 않는다. DEV-10에서 지상 장면·세 투영·Canvas 대체를 검증했다. [증거](DEV-10_COMPLETION.md) |
 | RL-06-VIEW3D | DEV-18, DEV-19, DEV-20, DEV-21, DEV-22 | 기기별 시각·자산·카메라 시험 | 지원 기기에서 모든 요구 장면과 품질 조절이 설명된다 |
 | RL-06-SWITCH | DEV-23 | 전환·전환 실패·시퀀스 비교 | 전환 전후 같은 runId, 시간 순서 및 기록 내용이다 |
 | RL-06-ASSETS | DEV-18, DEV-23 | 초기 2D 네트워크와 SW manifest 검사 | 3D 자산·모듈 요청 0건 |
@@ -86,8 +86,8 @@
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-09-LAUNCH | DEV-10, DEV-11, DEV-21 | 엔진 이벤트와 화면 타임라인 일치 | 비행 과정과 각 종료 이유를 기록한다 |
-| RL-09-FIDELITY | DEV-10, DEV-11, DEV-21 | 이륙 실패·중지·상승 분기 점검 | 확정 상태를 그대로 읽고 효과는 별도 표시된다 |
+| RL-09-LAUNCH | DEV-10, DEV-11, DEV-21 | 사건 출처와 화면 타임라인 일치 | DEV-10의 고정 가상 장면, 순서, 실패와 종료 이유를 검증했다. [증거](DEV-10_COMPLETION.md) |
+| RL-09-FIDELITY | DEV-10, DEV-11, DEV-21 | 이탈 실패·중지·상승 분기, 결과 불변성 점검 | 확정 외형을 캡처하고 가상 사건과 독립 과학 입력·결과를 분리했다. [증거](DEV-10_COMPLETION.md) |
 
 ## 10. 카메라
 
@@ -339,7 +339,7 @@
 | RL-V4-VEHICLE-VIEWS | web·desktop | DEV-09E | DEV-09D | 시각 효과 표기, 실험으로 검증된 물리량만 표시, 모드별 입력·출력 일치와 메모리 상한을 검사한다. | 검증 · 웹 외형 6개 모드, 승인 질량·힘 입력 및 온도 조회 안내, 모드 전환과 원본·과학 입력 불변성. [계약](VEHICLE_VIEW_MODES.md) · [증거](DEV-09E_COMPLETION.md) |
 | RL-V4-FACILITY-CATALOG | web·desktop | DEV-10A | DEV-10·DEV-09E | 해안·평원·사막과 주야·구름·안개·비·눈·수증기·급수의 시각 라벨, 편집 접근성과 장면 한계를 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
 | RL-V4-MISSION-CONTROL | web·desktop | DEV-10A | DEV-10·DEV-09E | 실패 분기와 마지막 유효 상태 보존, 키보드 제어와 상태 알림을 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
-| RL-V4-FLIGHT-EVENTS | web·desktop | DEV-11 | DEV-10A | 가상 시나리오 사건과 모델 사건의 출처, 시각 효과의 별도 표시 및 시간 순서를 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-FLIGHT-EVENTS | web·desktop | DEV-11 | DEV-10A | 가상 시나리오 사건과 모델 사건의 출처, 시각 효과의 별도 표시 및 시간 순서를 검증한다. | DEV-10 가상 출처·사건 v1·시간 순서 검증. 분리와 전개는 DEV-11에서 계획한다. [장면 계약](LAUNCH_VISUALIZATION.md) |
 | RL-V4-RECOVERY-SCENES | web·desktop | DEV-11A | DEV-11 | 전개·접촉·회수와 성공·실패·중단의 장면 및 기록을 대조한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |
 | RL-V4-RECOVERY-PARTS | web·desktop | DEV-11A | DEV-09E·DEV-11 | 부품의 개수·위치·각도·재질·전개 변경과 과학 입력 불변을 확인한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |
 | RL-V4-RECOVERY-HISTORY | web·desktop | DEV-11B | DEV-11A | 과거 임무 입력·결과의 불변성 및 기체 revision 보존을 확인한다. 영구 저장은 DEV-14에서 검증한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |

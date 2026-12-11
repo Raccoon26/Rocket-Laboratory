@@ -25,3 +25,7 @@ DEV-09B는 기존 Canvas 투영으로 마우스 선택과 시각적 이동을 �
 ## 공통 관찰 설정
 
 VehicleViewSettings와 VehiclePresentation은 표시 소스, 선택, 대상 범위, 가시 외형 참조 및 표시 변환을 전달한다. DEV-19와 DEV-23은 같은 설정과 장면을 3D 투영에서 사용할 수 있다. [관찰 계약](VEHICLE_VIEW_MODES.md) · [검증 기록](DEV-09E_COMPLETION.md)
+
+## 가상 지상 장면
+
+LaunchDisplay는 화면 진행률, 효과 수준과 보조 시설 표시를 전달한다. 2D 발사 장면은 조립 투영을 재사용하고, 기체의 화면상 이동에는 평행이동을 적용한다. [장면 계약](LAUNCH_VISUALIZATION.md) · [검증 기록](DEV-10_COMPLETION.md)

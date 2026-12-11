@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RenderSettings } from "@rocket-laboratory/contracts/render";
 import type { AssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
 import type { VehicleViewSettings } from "@rocket-laboratory/contracts/vehicle-view";
+import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
 import type { CanvasRenderer } from "@rocket-laboratory/render-2d";
 
 interface CanvasInputs {
@@ -13,6 +14,7 @@ interface CanvasInputs {
   primary: string | null;
   placementMode: boolean;
   gridStep: number | null;
+  launch?: LaunchDisplay;
 }
 
 function sync(instance: CanvasRenderer, input: CanvasInputs) {
@@ -21,10 +23,11 @@ function sync(instance: CanvasRenderer, input: CanvasInputs) {
   instance.setAssemblyLabels(input.labels);
   instance.selectAssemblyParts(input.ids, input.primary);
   instance.setAssemblyView(input.view);
+  instance.setLaunchDisplay(input.launch ?? null);
   instance.setPlacementMode(input.placementMode, input.gridStep);
 }
 
-export function useAssemblyCanvas(input: CanvasInputs, cancel: () => void) {
+export function useAssemblyCanvas(input: CanvasInputs, cancel: () => void, enabled = true) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<CanvasRenderer | null>(null);
   const state = useRef(input);
@@ -37,7 +40,7 @@ export function useAssemblyCanvas(input: CanvasInputs, cancel: () => void) {
   }, [input, cancel]);
   useEffect(() => {
     const element = canvas.current;
-    if (!element) return;
+    if (!element || !enabled) return;
     let generation = 0;
     function release() {
       cancelRef.current();
@@ -76,6 +79,6 @@ export function useAssemblyCanvas(input: CanvasInputs, cancel: () => void) {
       document.removeEventListener("visibilitychange", hide);
       release();
     };
-  }, []);
+  }, [enabled]);
   return { canvas, renderer, status };
 }

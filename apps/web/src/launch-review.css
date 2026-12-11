@@ -1,0 +1,19 @@
+.launch-review .page-header { margin-bottom: 16px; }
+.launch-workspace { grid-template-columns: minmax(0, 1fr) minmax(270px, 340px); }
+.launch-viewport { height: clamp(285px, 61vh, 680px); overflow: hidden; }
+.launch-viewport canvas { touch-action: pan-y; }
+.launch-settings { display: grid; gap: 10px; }
+.launch-settings select { width: 100%; min-width: 0; }
+.launch-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.launch-countdown { position: absolute; inset: 12px auto auto 12px; max-width: calc(100% - 24px);
+  color: var(--text); background: var(--panel); border: 1px solid var(--edge); border-radius: 4px;
+  padding: 6px 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.launch-facts { margin-top: 14px; }
+.launch-events { padding-inline-start: 24px; padding-inline-end: 2px; margin: 0 0 12px; }
+.launch-events li { padding: 6px 0; overflow-wrap: anywhere; color: var(--text); }
+.launch-events time { display: inline-block; padding-inline-start: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.launch-back { display: inline-flex; min-height: 44px; align-items: center; margin-top: 8px; }
+@media (max-width: 800px) {
+  .launch-workspace { grid-template-columns: minmax(0, 1fr); }
+  .launch-viewport { height: clamp(235px, 49vh, 500px); }
+}

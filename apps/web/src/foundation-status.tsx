@@ -32,6 +32,7 @@ export function FoundationStatus() {
           <li><a href="./input-check.html">{text("inputTitle")}</a></li>
           <li><a href="./render-check.html">{text("renderTitle")}</a></li>
           <li><a href="./vehicle-check.html">{text("vehicleTitle")}</a></li>
+          <li><a href="./launch-check.html">{text("launchTitle")}</a></li>
           <li><a href="./cpu-check.html">{text("cpuTitle")}</a></li>
           <li><a href="./gpu-check.html">{text("gpuTitle")}</a></li>
         </ul>

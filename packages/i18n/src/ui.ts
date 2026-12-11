@@ -23,6 +23,7 @@ export const uiMessages = {
   "experimental": ["Experimental model. Treat results as exploratory.","試験段階のモデルです。結果は参考として扱ってください。","실험 단계의 모델입니다. 결과는 탐색용으로 사용하세요.","此模型仍处于试验阶段，结果仅用于探索。","此模型仍在試驗階段，結果僅供探索。"],
   "unverified": ["This model has not been verified.","このモデルは未検証です。","이 모델은 아직 검증하지 않았습니다.","此模型尚未验证。","此模型尚未驗證。"],
   "renderIntro": ["Choose an example to see where an object moves and how fast it travels.","例を選ぶと、物体がどこへ、どれくらいの速さで動くかを確認できます。","예제를 골라 물체가 어디로, 얼마나 빠르게 움직이는지 확인하세요.","选择一个示例，看看物体移到了哪里、运动有多快。","選擇一個範例，看看物體移到哪裡、移動得有多快。"],
+  "launchTitle": ["Fictional launch scene","架空の打ち上げシーン","가상 발사 장면","虚拟发射场景","虛擬發射場景"],
   "theme": ["Color theme","配色テーマ","색상 테마","配色主题","配色主題"],
   "dark": ["Dark","ダーク","어두운 화면","深色","深色"],
   "light": ["Light","ライト","밝은 화면","浅色","淺色"],
