@@ -39,3 +39,7 @@ Vitest의 모의 장치는 중복 요청, 제한, 초기화·WGSL·파이프라�
 ## DEV-04B GPU 기준 시험
 
 Vitest는 정밀도·경계·한도·오류·자원 정리·시간 초과·세대·CPU 대체를 모의 장치로 확인한다. 기본 Playwright는 GPU 비활성 환경에서 정적 지연 로딩과 CPU 대체를 검증한다. 별도 실기기 합성 시험은 `RL_REAL_WEBGPU=1`과 `npm run test:browser -- -g "compares real WebGPU"`로 실행한다. 실기기 시험은 GPU Worker 취소·재실행과 네 경로의 결과 및 전체 시간을 비교한다.
+
+## DEV-04C 관리자 회귀
+
+모의 실행기로 모드, 콜드 비용, 장치 세대, 우선순위, 큐·동시성, 중복·취소·시한, 대체와 검증 실패를 확인한다. 기본 브라우저 테스트에는 GPU 차단과 CPU 전용 로딩 경계를 포함한다. 별도 실기기 경로는 `RL_REAL_WEBGPU=1`에서 `npm run test:browser -- -g "real compute manager"`로 실행한다. [측정 및 검증 범위](DEV-04C_COMPLETION.md)

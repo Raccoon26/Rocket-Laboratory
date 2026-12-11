@@ -60,3 +60,7 @@ flowchart LR
 - 격리된 정적 호스트는 문서에 `Cross-Origin-Opener-Policy: same-origin`과 `Cross-Origin-Embedder-Policy: require-corp`를 제공한다. 검증 서버는 `cpu-check.html?isolated=1` 문서에 헤더를 적용하고 스크립트와 Worker 응답에 COEP를 제공한다. GitHub Pages형 기본 경로는 격리 없이 Scalar를 검증한다. [MDN 교차 출처 격리](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) · [MDN 버퍼 이전](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects)
 
 정확성·시간·저장 공간 측정은 [DEV-04 완료 보고서](DEV-04_COMPLETION.md)에 기록한다. 순방향·매끄러운 비강성 IVP의 적용 범위는 [수치해석 엔진](NUMERICAL_ENGINE.md)을 따른다.
+
+## DEV-04C CPU 실행기
+
+합성 작업 관리자의 CPU 실행기는 기존 Worker·SIMD·Pool을 호출한다. 승인 근거가 없으면 단일 Scalar Worker를 쓴다. 작업 취소로 종료할 수 있는 관리자의 합성 CPU Worker는 기존 시뮬레이션 Worker와 독립적이다. [Compute Manager](COMPUTE_MANAGER.md)

@@ -1,0 +1,15 @@
+{
+  "name": "@rocket-laboratory/compute-manager",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/browser.ts",
+    "./contracts": "./src/contracts.ts"
+  },
+  "dependencies": {
+    "@rocket-laboratory/contracts": "0.0.0",
+    "@rocket-laboratory/compute-gpu": "0.0.0",
+    "@rocket-laboratory/sim-worker": "0.0.0"
+  }
+}

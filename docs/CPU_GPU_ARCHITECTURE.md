@@ -26,3 +26,7 @@
 ## DEV-04B 합성 배열 실행
 
 CPU Scalar 및 기존 SIMD WASM과 동일한 배열 제곱합을 GPU f32로 시험한다. 중앙 정책은 CPU f64를 기준으로 유지한다. 시간과 정확도 기준으로 제품 작업을 승인하거나 분배하는 게이트는 후속 단계에 둔다. [구현과 실측](GPU_COMPUTE.md)
+
+## DEV-04C 정책 구현
+
+Auto·CPU·GPU Priority·Hybrid는 합성 작업에 적용된다. f64 요청은 CPU에서 실행된다. 장치가 있어도 승인 범위와 독립 참조 검증을 확인하며, Auto는 콜드 비용을 포함한 전체 시간의 이점을 별도로 요구한다. 출하 GPU 적격성 데이터는 DEV-04D 범위다. [모드와 실제 증거](COMPUTE_MANAGER.md)

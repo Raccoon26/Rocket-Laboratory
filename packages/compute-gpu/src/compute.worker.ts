@@ -29,21 +29,33 @@ port.onmessage = ({ data }: MessageEvent<unknown>) => {
     if (active?.id === id) active.abort.abort();
     return;
   }
-  if (data.kind !== "run" || id <= seen) return;
+  if ((data.kind !== "run" && data.kind !== "prepare") || id <= seen) return;
   seen = id;
   const error = (code: ComputeError["code"]) => reply({ v: 1, kind: "failure", id, code });
   if (active) { error("BUSY"); return; }
-  if (!("kernel" in data) || data.kernel !== squaredNorm) { error("UNREGISTERED_KERNEL"); return; }
-  if (!("input" in data) || !(data.input instanceof ArrayBuffer) || !("recover" in data) || typeof data.recover !== "boolean") {
-    error("INVALID_INPUT");
-    return;
-  }
+  if (!("recover" in data) || typeof data.recover !== "boolean") { error("INVALID_INPUT"); return; }
+  const recover = data.recover;
   const abort = new AbortController();
+  let job: Promise<() => void>;
+  if (data.kind === "prepare") {
+    job = compute.prepare(recover, abort.signal).then((report) => () => reply({ v: 1, kind: "ready", id, report }));
+  } else {
+    if (!("kernel" in data) || data.kernel !== squaredNorm) { error("UNREGISTERED_KERNEL"); return; }
+    if (!("input" in data) || !(data.input instanceof ArrayBuffer)) { error("INVALID_INPUT"); return; }
+    const generation = "generation" in data ? data.generation : undefined;
+    if (generation !== undefined && (typeof generation !== "number" || !Number.isSafeInteger(generation) || generation < 1)) {
+      error("INVALID_INPUT");
+      return;
+    }
+    job = compute.run(data.kernel, data.input, recover, abort.signal, generation).then(
+      (result) => () => reply({ v: 1, kind: "result", id, result }, [result.values.buffer]),
+    );
+  }
   active = { id, abort };
-  void compute.run(data.kernel, data.input, data.recover, abort.signal).then(
-    (result) => {
+  void job.then(
+    (send) => {
       if (closing || abort.signal.aborted) error(closing ? "DISPOSED" : "CANCELLED");
-      else reply({ v: 1, kind: "result", id, result }, [result.values.buffer]);
+      else send();
     },
     (failure: unknown) => error(closing ? "DISPOSED" : failure instanceof ComputeError ? failure.code : "WORKER_FAILURE"),
   ).finally(() => {
