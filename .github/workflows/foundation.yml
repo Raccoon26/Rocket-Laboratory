@@ -1,0 +1,71 @@
+name: Foundation checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foundation:
+    name: Web, Rust and static browser smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CARGO_BUILD_JOBS: 2
+      CARGO_INCREMENTAL: 0
+      RL_TEST_WORKERS: 1
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install from lockfile
+        run: |
+          npm_version="$(node -p "require('./package.json').packageManager.split('@')[1]")"
+          if [ "$(npm --version)" != "$npm_version" ]; then
+            npm install --global "npm@$npm_version" --no-audit --no-fund
+          fi
+          npm ci
+      - name: Audit npm dependencies
+        run: npm run audit
+      - name: Web code checks
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+      - name: Rust workspace and tests
+        run: |
+          rustc --version
+          cargo metadata --locked --no-deps --format-version 1 > /dev/null
+          cargo fmt --all --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo build --locked --workspace
+          cargo test --locked --workspace
+      - name: Build WASM and static web variants
+        run: npm run build
+      - name: Install headless Chromium only
+        run: npx --no-install playwright install --with-deps --only-shell chromium
+      - name: Browser smoke
+        run: npm run test:browser
+      - name: Git diff check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git diff --check "$BASE_SHA...$HEAD_SHA"
+          else
+            git diff --check HEAD^ HEAD
+          fi
+          test -z "$(git status --porcelain)"

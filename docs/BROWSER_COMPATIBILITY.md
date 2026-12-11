@@ -19,3 +19,7 @@
 의존성 입점 기준은 최근 보안·유지보수 상태, 고정 버전과 라이선스, 선택 청크의 gzip/Brotli 크기, 초기 실행 지연·회복성이다. 숫자 번들 크기는 lockfile과 산출물이 생긴 뒤 기여량으로 평가한다. 후보 라이선스는 [라이선스 표](LICENSES.md) 참고.
 
 [MDN WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) · [장치 손실](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost) · [교차 출처 격리](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) · [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) · [OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) · [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) · [MediaRecorder 감지](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static)
+
+## DEV-01 지원 범위
+
+Windows Edge에서 루트 및 저장소 하위 경로의 정적 HTML/JS, 단일 CPU Worker, WASM 스트리밍 로딩과 오류 재시도를 검증했다. 테스트는 GPU를 끄고 교차 출처 격리 헤더 없이 진행한다. CI는 같은 케이스를 headless Chromium 하나에 적용한다. 설치된 Chrome도 채널로 선택할 수 있다. Firefox·Safari·모바일·GPU와 실제 공개 브라우저 범위는 후속 시험 대상으로 남긴다. [결과](DEV-01_COMPLETION.md)

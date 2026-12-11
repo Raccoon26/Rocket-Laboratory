@@ -1,5 +1,5 @@
 # 개발 단계에서 실제 사용하는 경로와 함께 갱신
-/node_modules/
+node_modules/
 /dist/
 /target/
 /coverage/
@@ -8,3 +8,8 @@
 /.tmp/
 /.artifacts/
 *.tsbuildinfo
+/packages/sim-worker/src/generated/
+/.env
+/.env.*
+/apps/web/.env
+/apps/web/.env.*
