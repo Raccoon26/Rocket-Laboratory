@@ -31,3 +31,7 @@ Windows Edge에서 루트 및 저장소 하위 경로의 정적 HTML/JS, 단일 
 ## DEV-04A WebGPU
 
 Secure Context에서 `navigator.gpu`와 실제 어댑터·장치·고정 점검을 구분한다. Window와 Dedicated Worker를 별도로 시험하고, 격리 헤더가 없는 로컬 정적 경로에서도 CPU 전용 실행과 선택 로딩을 검증한다. 브라우저, 백엔드, 미검증 환경은 [DEV-04A 결과](DEV-04A_COMPLETION.md)에 기록한다.
+
+## DEV-04B 계산 검증
+
+Edge 루트 및 Chrome 저장소 하위 경로에서 Secure Context·비격리 전용 Worker의 Intel WebGPU를 시험했다. 로컬 격리 헤더는 기존 CPU 독립 Worker 비교에만 추가로 사용한다. GPU가 없는 루트·하위 경로에서는 GPU 코드 지연 로딩과 CPU 대체를 검증한다. [브라우저 실측](DEV-04B_COMPLETION.md)

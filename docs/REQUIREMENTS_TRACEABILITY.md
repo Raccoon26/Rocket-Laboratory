@@ -257,3 +257,13 @@
 | RL-23-RETAIN, RL-23-ARTIFACTS, RL-23-DISK | 개발 중 캐시 활용 및 필수 검증·병합 후 프로젝트 전용 캐시 정리 절차 | 이후 DEV에 상시 적용 |
 
 [DEV-04A 완료 보고서](DEV-04A_COMPLETION.md)
+
+## DEV-04B 검증 증거
+
+| 요구사항 | 이번 단계 증거 | 후속 검증 |
+| --- | --- | --- |
+| RL-03-HARDWARE, RL-05-SPLIT, RL-05-GPU-FALLBACK | 고정 WGSL 및 독립 CPU Worker, GPU 부재·실패 시 합성 CPU 대체 | 제품 작업의 자동 분배·대체 |
+| RL-05-PRECISION, RL-18-PARITY, RL-18-ROBUSTNESS | f64 CPU 참조, f32 오차·한도 및 작업 무효화, Edge·Chrome 가속 표본 | 제품 수준 과학 및 성능 승인 |
+| RL-14-RESOURCES, RL-23-DISK | 자원 한도, 병합 후 Rust·정적 산출물 확인 및 정리 계획 | 장시간 제품 자원 실측 |
+
+[DEV-04B 완료 보고서](DEV-04B_COMPLETION.md)

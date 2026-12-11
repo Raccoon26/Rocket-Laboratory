@@ -35,3 +35,7 @@ CI의 단일 표준 Ubuntu 작업은 lockfile 설치·npm audit·타입·lint·�
 ## DEV-04A 검증 게이트
 
 Vitest의 모의 장치는 중복 요청, 제한, 초기화·WGSL·파이프라인·검증 실패, 손실·늦은 결과·복구·버퍼 정리를 재현한다. Playwright 기본 실행은 GPU 비활성, CPU 회귀, 루트·하위 경로 및 지연 로딩을 확인한다. 설치 브라우저의 실제 WebGPU 진단은 `RL_REAL_WEBGPU=1`과 `npm run test:browser -- -g "real WebGPU"`로 별도 실행한다. CI는 모의·CPU 검증을 실행하고 실기기 검사로 집계하지 않는다. DEV 종료 후 정리 범위는 [개발 규칙](../AGENTS.md)을 따른다.
+
+## DEV-04B GPU 기준 시험
+
+Vitest는 정밀도·경계·한도·오류·자원 정리·시간 초과·세대·CPU 대체를 모의 장치로 확인한다. 기본 Playwright는 GPU 비활성 환경에서 정적 지연 로딩과 CPU 대체를 검증한다. 별도 실기기 합성 시험은 `RL_REAL_WEBGPU=1`과 `npm run test:browser -- -g "compares real WebGPU"`로 실행한다. 실기기 시험은 GPU Worker 취소·재실행과 네 경로의 결과 및 전체 시간을 비교한다.

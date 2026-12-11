@@ -64,3 +64,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-04A 선택 장치 경계
 
 `packages/compute-gpu`는 WebGPU 어댑터·장치·합성 점검·수명 주기를 담당한다. 검증 진입점에서 요청할 때 가져오며 전용 GPU 검증 Worker의 수명은 CPU Worker와 분리한다. GPU 모듈은 과학 상태와 모델별 실행 경로를 변경하지 않는다. [WebGPU 실행 기반](WEBGPU_FOUNDATION.md)
+
+## DEV-04B 합성 GPU 계산
+
+검증 페이지에서만 선택 청크를 로드해 전용 Worker의 `GpuCompute`를 호출한다. 장치와 세대는 기존 `GpuRuntime`에서 얻고, WGSL 등록부·f32 변환·버퍼·파이프라인·f64 비교는 계산 모듈이 담당한다. 합성 진단의 CPU 대체는 명시적으로 주입한 함수에서 한 번만 수행한다. [GPU 계산 경계](GPU_COMPUTE.md)

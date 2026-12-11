@@ -37,7 +37,7 @@ const server = createServer(async (request, response) => {
     }
     const bytes = await readFile(filename);
     const headers = { "Content-Type": mimeType, "X-Content-Type-Options": "nosniff" };
-    if (resource === "cpu-check.html" && url.searchParams.get("isolated") === "1") {
+    if ((resource === "cpu-check.html" || resource === "gpu-check.html") && url.searchParams.get("isolated") === "1") {
       headers["Cross-Origin-Opener-Policy"] = "same-origin";
       headers["Cross-Origin-Embedder-Policy"] = "require-corp";
     }
