@@ -62,3 +62,7 @@ npm run build는 WASM을 한 번 컴파일하고 dist/root와 dist/pages를 차�
 저사양 기본 설정은 Cargo jobs 2·증분 컴파일, Vitest·Rust 테스트 스레드 1, Playwright Worker 1이다. 메모리 여유가 적으면 현재 셸에서 CARGO_BUILD_JOBS=1을 사용하고, 일반 PC는 CARGO_BUILD_JOBS·RUST_TEST_THREADS·RL_TEST_WORKERS(1~8)를 늘릴 수 있다. 브라우저 smoke는 실행당 총 90초 제한과 자료 저장 비활성화를 적용한다. WASM 빌드 스크립트의 시간 제한은 180초다. 실제 실행 메모리는 기기·브라우저를 명시한 실측으로 관리한다.
 
 Vite의 RL_PUBLIC_ 접두사는 공개 설정용이다. 현재 값은 Vite의 내장 BASE_URL만 사용한다. 비밀을 클라이언트 환경이나 설정에 넣지 않는다. npm 의존성과 Rust 증분 캐시는 재사용 가능할 때 보존한다. 테스트용 임시 경로는 스크립트가 종료 시 제거한다. 사용이 끝난 dist와 생성 WASM 복사본은 작업 소유를 확인한 뒤 정리하며 이후 명령이 재생성한다. [완료 보고서](DEV-01_COMPLETION.md)
+
+## DEV-02 Windows GNU 호스트 경로
+
+Serde의 derive와 build script 때문에 Windows MSVC의 링커가 없는 개발 PC는 타깃만 추가하는 절차 대신 GNU 호스트의 Cargo/Rust를 사용한다. 기존 Windows 기본 Rust를 바꾸지 않고 rustup toolchain install 1.94.0-x86_64-pc-windows-gnu --profile minimal --no-self-update와 해당 도구체인의 Clippy 구성 요소를 필요할 때 설치한다. GNU 도구체인에 포함된 self-contained MinGW 라이브러리와 rust-lld를 사용할 수 있다. 현재 셸의 RUSTFLAGS에 linker 절대 경로, linker-flavor=ld.lld, link-self-contained=yes 및 -L native=라이브러리 경로를 지정하고 cargo +1.94.0-x86_64-pc-windows-gnu로 clippy·test를 실행한다. 기존 WASM 브라우저 smoke 빌드에는 이 Windows 네이티브 링크 플래그를 전달하지 않는다.

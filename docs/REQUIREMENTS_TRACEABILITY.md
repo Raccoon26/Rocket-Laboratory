@@ -212,3 +212,14 @@
 | RL-23-NO-REPEAT, RL-23-RETAIN, RL-23-ARTIFACTS, RL-23-DISK | 제한 테스트·증거 보존·일회성 임시 경로와 전후 저장량 | 이후 DEV에 동일 정책 적용 |
 
 기존 81개 ID와 각각의 검증·완료 조건은 유지한다. 표의 결과는 기반 구축 범위에 해당한다. [DEV-01 완료 보고서](DEV-01_COMPLETION.md)
+
+## DEV-02 검증 증거
+
+| 기존 요구사항 ID | DEV-02 구현 및 검증 | 후속 범위 |
+| --- | --- | --- |
+| RL-04-MODULES, RL-05-PRECISION, RL-06-STATE | 의존성 없는 CPU f64 수학, 공통 3D 상태/시간/프레임, 합성 강체 변환 왕복과 wire 정밀도 | V&V가 필요한 모델·적분기·렌더러 |
+| RL-08-UNITS, RL-08-REJECT, RL-08-FIELD | SI 카탈로그·차원·절대온도 및 온도차·입력 메타데이터, 표현 범위와 비유한 값 거부 | 가상·지구 환경과 지역별 UI |
+| RL-12-COMPARE, RL-12-STORAGE, RL-18-PERSISTENCE | 상태·메시지·순번·버전 공통 계약, 구조·범위·옵션·중복 검증과 JSON 왕복 | 분석, 파일 포맷, 지속 저장·마이그레이션 |
+| RL-18-SCIENCE-GATES, RL-18-VALIDATION-STATE, RL-23-DISK | 수학 기준·공통 fixture·기기 실측과 정리 내역, 기존 모델 검증 상태 보존 | 모델·CPU/GPU 검증 및 제품 실측 |
+
+기존 81개 ID와 검증 계획을 유지했다. [DEV-02 검증 기록](DEV-02_COMPLETION.md)

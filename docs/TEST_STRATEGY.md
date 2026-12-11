@@ -19,3 +19,7 @@
 한 개 Vitest 파일로 Worker 합성 응답 계약을 판단한다. Rust에서는 합성 ABI 입력과 오버플로 일관성을 확인한다. Playwright는 루트·하위 경로의 정적 HTML/JS, 키보드, GPU/격리 없는 CPU Worker, 실제 WASM 응답·MIME, 같은 출처 전용 요청과 누락 시 재시도를 검증한다. 테스트 작업 디렉터리는 Playwright 종료 시 제거한다.
 
 CI의 단일 표준 Ubuntu 작업은 lockfile 설치·npm audit·타입·lint·단위 테스트·Rust·WASM과 두 웹 빌드·Chromium smoke·Git diff를 실행한다. 전체 PR에 가벼운 동일 검사를 적용해 변경 경로 조건으로 필요한 검사 누락을 방지한다. 자동 실행은 main 대상 PR이고 수동 실행도 지원한다. 새 커밋은 같은 PR의 이전 실행을 취소한다. CI 아티팩트와 캐시 저장은 하지 않는다. [개발 환경](DEVELOPMENT_SETUP.md)
+
+## DEV-02 경계 및 회귀 확인
+
+[공통 fixture](../tests/fixtures/science-v1.json)를 Rust와 TypeScript가 각각 읽는다. 유효 상태·시간·프레임·메시지·입력 값의 JSON 왕복, 오류 코드, 단위 기준값, 중복·역순에서의 순번 유지 여부를 확인한다. Rust 전용에서는 항등식·극값·특이 행렬·변환 및 난점 입력을 검증한다. 기존 Vitest와 Edge/Chromium smoke를 같은 워크플로에서 유지한다. CI는 생성물 변경 검사와 WASM 타깃의 계약 컴파일 검사도 수행한다. 성능 비교를 재현하려면 release에서 rocket-contracts의 science_baseline 예제를 사용한다. [검증 기준](SCIENTIFIC_VALIDATION.md)

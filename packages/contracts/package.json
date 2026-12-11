@@ -3,5 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/foundation.ts"
+  "exports": {
+    ".": "./src/foundation.ts",
+    "./science": "./src/science.ts",
+    "./units": "./src/units.ts"
+  }
 }
