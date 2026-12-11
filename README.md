@@ -3,7 +3,7 @@ Rocket Laboratory
 
 Rocket Laboratory v3.1은 가상의 우주비행 실험을 브라우저에서 설계·실행·분석하는 민간 항공우주공학 교육 플랫폼입니다. 2D 공개 버전을 먼저 개발하며, 2D와 3D는 하나의 3차원 물리 상태를 공유합니다. 연산·저장·영상 처리는 기기에서 이루어지도록 설계합니다.
 
-DEV-04D에서 CPU·GPU 연산 기반을 통합 검증했습니다. 제품 기본 경로는 CPU Scalar f64입니다.
+DEV-05에서 독립적인 질점·강체·중력·천체운동 교육 모델을 구현했습니다. 제품 기본 경로는 CPU Scalar f64입니다.
 
 | 문서 | 내용 |
 | --- | --- |
@@ -42,3 +42,7 @@ DEV-04B의 검증 페이지에서 DEV-04와 같은 배열 제곱합을 전용 We
 ## 합성 계산 관리자
 
 검증 페이지의 Compute Manager가 Auto·CPU·GPU Priority·Hybrid를 시험합니다. 기본값은 Auto이며 제품 레지스트리의 가속 승인 항목은 0건입니다. [연산 적격성 기준](docs/COMPUTE_ELIGIBILITY.md) · [DEV-04D 완료 보고서](docs/DEV-04D_COMPLETION.md)
+
+## 고전 물리 교육 모델
+
+`cpu-check.html`의 기존 검증 진입점에서 질점의 일·에너지, 무토크 강체, 두 가상 물체의 중력과 원·타원 운동을 CPU f64로 시험합니다. [과학 원리와 적용 범위](docs/CLASSICAL_PHYSICS.md) · [DEV-05 완료 보고서](docs/DEV-05_COMPLETION.md)

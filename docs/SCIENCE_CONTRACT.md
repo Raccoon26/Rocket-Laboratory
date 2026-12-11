@@ -38,3 +38,7 @@ v1 이전과 이후 버전은 지원하지 않는 버전으로 거부한다. DEV
 ## DEV-04 CPU 실행 봉투
 
 기존 science-v1 및 생성 타입은 그대로 사용한다. `packages/contracts/src/cpu.ts`의 v2 명령·응답은 합성 실행 설정, 기능 진단, 작업량, 요청형 스냅샷 및 구조화 오류를 감싼다. 실행 ID와 명령 ID를 분리하고 양방향 순번을 검사한다. 스냅샷 본문은 science-v1 규칙으로 다시 검증한다. [전이 및 버전 정책](WASM_WORKER_ARCHITECTURE.md)
+
+## DEV-05 교육 상태
+
+교육 Worker의 `Snapshot.education`은 생략 가능한 v2 확장으로 모델 ID·버전, 선택 동반 물체, 성분별 오차 추정과 작업 관측값을 포함한다. 기존 합성 응답은 같은 형식을 유지한다. 3차원 위치·속도와 회전은 기존 science-v1 값이며 Rust가 정규 SI와 유효성을 확인한다. 두 물체의 시간·프레임·순번·실행 ID는 함께 검사한다. [데이터 경계](CLASSICAL_PHYSICS.md)

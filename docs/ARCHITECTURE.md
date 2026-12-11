@@ -76,3 +76,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-04D 적격성 경계
 
 관리자는 동일 환경의 범위별 정확성 자료와 만료되는 전체 시간 증거를 확인한다. 제품 팩터리의 가속 레지스트리는 비어 있다. CPU 모듈과 수치해석의 GPU 의존성 없이 검증 페이지에서 합성 GPU와 Hybrid를 실행한다. [적격성](COMPUTE_ELIGIBILITY.md)
+
+## DEV-05 교육 모델
+
+`crates/physics`가 수학·과학 계약·수치해석을 사용해 등록된 독립 모델을 실행한다. 브라우저의 CPU WASM 모듈은 같은 Rust 모델의 마지막 승인 상태를 science-v1로 내보낸다. 교육 연산 경로는 WebGPU 또는 표시 계층에 의존하지 않는다. [모델 경계](CLASSICAL_PHYSICS.md)

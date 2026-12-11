@@ -30,3 +30,7 @@ CPU Scalar 및 기존 SIMD WASM과 동일한 배열 제곱합을 GPU f32로 시�
 ## DEV-04C 정책 구현
 
 Auto·CPU·GPU Priority·Hybrid는 합성 작업에 적용된다. f64 요청은 CPU에서 실행한다. DEV-04D의 제품 레지스트리는 비어 있으며 실행 환경·입력 범위·독립 정확성·장치 세대·만료와 짝지은 전체 시간 자료를 승인에 요구한다. [실행 경로와 최종 게이트](COMPUTE_ELIGIBILITY.md)
+
+## DEV-05 모델 연산
+
+독립 질점·강체·중력·기초 천체 운동은 CPU Scalar f64 WASM에서 실행한다. DEV-04D 제품 가속 승인 항목은 0건이며 기존 합성 f32 커널의 기준을 교육 모델에 전용하지 않는다. 향후 여러 실험의 독립 배치나 시각화 후처리는 별도 정확성·성능 승인 후 가속을 검토한다. [모델 경로](CLASSICAL_PHYSICS.md)

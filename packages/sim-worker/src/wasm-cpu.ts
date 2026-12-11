@@ -1,7 +1,7 @@
 import engineUrl from "./generated/engine.wasm?url&no-inline";
 import simdUrl from "./generated/kernel-simd.wasm?url&no-inline";
-import { cpuFault, MAX_BATCH_ROWS, validFault } from "@rocket-laboratory/contracts/cpu";
-import type { Capabilities, CpuFault, RunConfig, Snapshot } from "@rocket-laboratory/contracts/cpu";
+import { CPU_FIXTURES, cpuFault, MAX_BATCH_ROWS, MAX_EDUCATION_BYTES, validFault } from "@rocket-laboratory/contracts/cpu";
+import type { Capabilities, CpuFault, EducationSnapshot, RunConfig, Snapshot } from "@rocket-laboratory/contracts/cpu";
 
 type Kernel = {
   memory: WebAssembly.Memory;
@@ -19,12 +19,13 @@ type Engine = Kernel & {
   engine_cancel(): void;
   engine_reset(): void;
   engine_snapshot(): number;
+  engine_education_snapshot_ptr(): number;
+  engine_education_snapshot_len(): number;
   engine_error_ptr(): number;
   engine_error_len(): number;
 };
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
-const fixtures = { exponential: 0, oscillator: 1, "ramp-event": 2 } as const;
 type BatchMode = "scalar" | "auto";
 
 async function asset(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
@@ -35,8 +36,8 @@ async function asset(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
   return response.arrayBuffer();
 }
 
-function text(memory: WebAssembly.Memory, address: number, length: number): string {
-  if (length > 1024) throw new Error("Invalid ABI string.");
+function text(memory: WebAssembly.Memory, address: number, length: number, max = 1024): string {
+  if (length > max) throw new Error("Invalid ABI string.");
   return decoder.decode(new Uint8Array(memory.buffer, address, length));
 }
 
@@ -78,6 +79,9 @@ function calibrate(scalar: Kernel, simd: Kernel) {
 }
 
 export class WasmCpu {
+  #education = false;
+  #workMs = 0;
+
   private constructor(
     private readonly core: Engine,
     private readonly simd: Kernel | null,
@@ -131,12 +135,20 @@ export class WasmCpu {
   }
 
   start(config: RunConfig): boolean {
-    return this.core.engine_start(fixtures[config.fixture], config.method === "fixed" ? 0 : 1,
+    const fixture = CPU_FIXTURES[config.fixture];
+    const started = this.core.engine_start(fixture, config.method === "fixed" ? 0 : 1,
       config.end, config.step, config.min, config.max, config.absolute, config.relative, config.attempts, config.rhs) === 1;
+    if (started) {
+      this.#education = fixture >= CPU_FIXTURES["constant-force"];
+      this.#workMs = 0;
+    }
+    return started;
   }
 
   advance(): void {
+    const start = this.#education ? performance.now() : 0;
     if (this.core.engine_advance(32) !== 1) throw new Error("WASM slice failed.");
+    if (this.#education) this.#workMs += performance.now() - start;
   }
 
   cancel(): void { this.core.engine_cancel(); }
@@ -152,7 +164,7 @@ export class WasmCpu {
     const seconds = at(2);
     const accepted = at(7);
     const eventId = at(15) < 0 ? null : at(15);
-    return {
+    const reading: { status: number; last: Snapshot } = {
       status,
       last: {
         science: {
@@ -172,6 +184,19 @@ export class WasmCpu {
         eventId, interpolated: at(16) === 1,
       },
     };
+    if (this.#education) {
+      const address = this.core.engine_education_snapshot_ptr();
+      const wireBytes = this.core.engine_education_snapshot_len();
+      if (!address || !wireBytes) throw new Error("Missing education sample.");
+      // Rust validates science-v1 before serialization. The host validates the complete response again.
+      const { primary, companion, modelId, modelVersion, componentErrors } = JSON.parse(
+        text(this.core.memory, address, wireBytes, MAX_EDUCATION_BYTES),
+      ) as Pick<EducationSnapshot, "companion" | "modelId" | "modelVersion" | "componentErrors"> & { primary: Snapshot["science"] };
+      reading.last.science = { ...primary, runId };
+      reading.last.education = { companion: companion && { ...companion, runId }, modelId, modelVersion, componentErrors,
+        wireBytes, workMs: this.#workMs, memoryBytes: this.core.memory.buffer.byteLength };
+    }
+    return reading;
   }
 
   error(): CpuFault {

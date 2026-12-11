@@ -57,3 +57,7 @@ npm.cmd run test:browser -- tests/browser/compute-eligibility.spec.ts
 ```
 
 [검증 표본과 해석](DEV-04D_COMPLETION.md)
+
+## DEV-05 모델과 Worker 회귀
+
+Rust 기준 시험은 해석해·보존량·수렴·경계·오류를 검사한다. ABI 시험은 같은 교육 문제의 연속 네이티브 실행과 분할 결과, 출력 science-v1 및 작업량을 대조한다. Playwright는 루트와 하위 경로의 실제 WASM, 취소와 재개, 단독 CPU 동작을 확인한다. 대표 부하의 선택 측정은 `RL_DEV05_TIMING=1`로 실행한다. [검증 조건](DEV-05_COMPLETION.md)

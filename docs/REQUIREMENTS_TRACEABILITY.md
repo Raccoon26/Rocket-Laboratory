@@ -287,3 +287,12 @@
 | RL-03-HARDWARE, RL-05-PRECISION | 실기기 짝지은 전체 시간, 만료·스키마·범위·세대 조건, CPU 단독 경로와 외부 요청 0건 | 4 GiB 실기기 및 공유 메모리 WASM 스레드 별도 검증 |
 
 [DEV-04D 완료 보고서](DEV-04D_COMPLETION.md)
+
+## DEV-05 검증 증거
+
+| 요구사항 | 이 단계 증거 | 다음 검증 범위 |
+| --- | --- | --- |
+| RL-03-CLAIMS, RL-04-MECHANICS, RL-18-SCIENCE-GATES | PM-01~04 교육 모델의 개별 버전 및 LIMITED 등급, 해석해·보존·수렴·오류 기준 | 연성, 지구 환경, 모델별 적용 범위 |
+| RL-05-PRECISION, RL-18-PARITY | 네이티브 Rust와 실 브라우저 f64 WASM, 기존 CPU·GPU 합성 회귀 | 새 GPU 커널별 별도 승인 |
+
+[모델 승인 근거와 완료 보고서](DEV-05_COMPLETION.md)

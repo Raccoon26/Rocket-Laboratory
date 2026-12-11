@@ -3,10 +3,12 @@ use std::{cell::RefCell, num::NonZeroU32, sync::OnceLock};
 use rocket_contracts::{ErrorCode, Fault, Interval, SimulationTime, TimeScale, VERSION, WireUint};
 use rocket_numerics::{
     Control, Crossing, EvaluationResult, Event, EventSettings, Execution, Limits, MAX_ATTEMPTS,
-    MAX_EVALUATIONS, Method, Problem, Settings, State, Termination,
+    MAX_EVALUATIONS, Method, Problem, Progress, Report, Settings, State, Termination,
 };
 
-const OUTPUT_LEN: usize = 17;
+use crate::education;
+
+pub(crate) const OUTPUT_LEN: usize = 17;
 const MAX_SLICE: u32 = 64;
 
 struct Session {
@@ -59,7 +61,7 @@ const RAMP_EVENTS: &[Event<'static, 2>] = &[Event {
     evaluate: &ramp_event,
 }];
 
-fn set_error(kind: &str, fault: &Fault) {
+pub(crate) fn set_error(kind: &str, fault: &Fault) {
     ERROR.with_borrow_mut(|error| {
         *error = serde_json::json!({"kind": kind, "fault": fault}).to_string();
     });
@@ -98,10 +100,14 @@ pub extern "C" fn engine_start(
     attempts: u32,
     rhs: u32,
 ) -> u32 {
-    if JOB.with_borrow(Option::is_some) {
+    if JOB.with_borrow(Option::is_some) || education::active() {
         return invalid("execution", ErrorCode::InvalidPayload);
     }
-    if fixture > 2 || !end.is_finite() || !(0.0..=64.0).contains(&end) {
+    let education_fixture = rocket_physics::Fixture::from_abi(fixture);
+    if (fixture > 2 && education_fixture.is_none())
+        || !end.is_finite()
+        || !(0.0..=64.0).contains(&end)
+    {
         return invalid("fixture", ErrorCode::InvalidRange);
     }
     if !(1..=MAX_ATTEMPTS).contains(&attempts) || !(1..=MAX_EVALUATIONS).contains(&rhs) {
@@ -127,17 +133,22 @@ pub extern "C" fn engine_start(
         }
         _ => return invalid("method", ErrorCode::InvalidRange),
     };
+    let limits = Limits {
+        attempts,
+        derivative_evaluations: rhs,
+        event_evaluations: 200_000,
+    };
+    ERROR.with_borrow_mut(String::clear);
+    if let Some(fixture) = education_fixture {
+        return u32::from(education::start(fixture, method, limits, end));
+    }
     let problem = Problem {
         time: clock(),
         end_seconds: end,
         initial: if fixture == 2 { [0.0, 0.0] } else { [1.0, 0.0] },
         settings: Settings {
             method,
-            limits: Limits {
-                attempts,
-                derivative_evaluations: rhs,
-                event_evaluations: 200_000,
-            },
+            limits,
             state_bounds: None,
             event: EventSettings::default(),
         },
@@ -148,7 +159,6 @@ pub extern "C" fn engine_start(
         }),
     };
     let events = if fixture == 2 { RAMP_EVENTS } else { &[] };
-    ERROR.with_borrow_mut(String::clear);
     JOB.with_borrow_mut(|slot| {
         *slot = Some(Session {
             fixture,
@@ -163,6 +173,10 @@ pub extern "C" fn engine_advance(attempts: u32) -> u32 {
     let Some(attempts) = NonZeroU32::new(attempts).filter(|count| count.get() <= MAX_SLICE) else {
         return invalid("slice", ErrorCode::InvalidRange);
     };
+    if education::active() {
+        education::advance(attempts);
+        return 1;
+    }
     JOB.with_borrow_mut(|slot| {
         let Some(session) = slot else {
             return invalid("execution", ErrorCode::InvalidPayload);
@@ -177,6 +191,7 @@ pub extern "C" fn engine_advance(attempts: u32) -> u32 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn engine_cancel() {
+    education::cancel();
     JOB.with_borrow_mut(|slot| {
         if let Some(session) = slot {
             session.execution.cancel();
@@ -186,57 +201,70 @@ pub extern "C" fn engine_cancel() {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn engine_snapshot() -> *const f64 {
-    JOB.with_borrow(|slot| {
-        let Some(session) = slot else {
-            return std::ptr::null();
-        };
-        let progress = session.execution.progress();
-        let (status, event, interpolated) = match session.execution.result() {
-            None => (0.0, -1.0, false),
-            Some(report) => match &report.termination {
-                Termination::EndReached => (1.0, -1.0, false),
-                Termination::Cancelled => (2.0, -1.0, false),
-                Termination::Event { id } => (4.0, f64::from(*id), report.warnings[1].is_some()),
-                Termination::Failed(error) => {
-                    set_error(&format!("{:?}", error.kind), &error.fault);
-                    (3.0, -1.0, false)
-                }
-            },
-        };
-        let mut out = [0.0; OUTPUT_LEN];
-        out[0] = status;
-        if let Some(point) = progress.last {
-            out[1] = 1.0;
-            out[2] = point.seconds;
-            out[3..5].copy_from_slice(&point.state);
-            out[5] = slope(session.fixture, &point.state)[0];
-        }
-        let work = progress.work;
-        out[6..11].copy_from_slice(
-            &[
-                work.attempts,
-                work.accepted,
-                work.rejected,
-                work.derivative_evaluations,
-                work.event_evaluations,
-            ]
-            .map(f64::from),
-        );
-        out[11] = progress.max_accepted_scaled_error.unwrap_or(-1.0);
-        out[12..15].copy_from_slice(&progress.last_error.map_or([-1.0; 3], |estimate| {
-            [
-                estimate.component_abs[0],
-                estimate.component_abs[1],
-                estimate.max_scaled,
-            ]
-        }));
-        out[15] = event;
-        out[16] = f64::from(interpolated as u8);
+    let out = education::compact().or_else(|| {
+        JOB.with_borrow(|slot| {
+            let session = slot.as_ref()?;
+            Some(compact(
+                session.execution.progress(),
+                session.execution.result(),
+                |state| [state[0], state[1], slope(session.fixture, state)[0]],
+            ))
+        })
+    });
+    out.map_or(std::ptr::null(), |out| {
         OUTPUT.with_borrow_mut(|output| {
             *output = out;
             output.as_ptr()
         })
     })
+}
+
+pub(crate) fn compact<const N: usize>(
+    progress: Progress<N>,
+    report: Option<&Report<'_, N>>,
+    values: impl FnOnce(&State<N>) -> [f64; 3],
+) -> [f64; OUTPUT_LEN] {
+    let (status, event, interpolated) = match report {
+        None => (0.0, -1.0, false),
+        Some(report) => match &report.termination {
+            Termination::EndReached => (1.0, -1.0, false),
+            Termination::Cancelled => (2.0, -1.0, false),
+            Termination::Event { id } => (4.0, f64::from(*id), report.warnings[1].is_some()),
+            Termination::Failed(error) => {
+                set_error(&format!("{:?}", error.kind), &error.fault);
+                (3.0, -1.0, false)
+            }
+        },
+    };
+    let mut out = [0.0; OUTPUT_LEN];
+    out[0] = status;
+    if let Some(point) = progress.last {
+        out[1] = 1.0;
+        out[2] = point.seconds;
+        out[3..6].copy_from_slice(&values(&point.state));
+    }
+    let work = progress.work;
+    out[6..11].copy_from_slice(
+        &[
+            work.attempts,
+            work.accepted,
+            work.rejected,
+            work.derivative_evaluations,
+            work.event_evaluations,
+        ]
+        .map(f64::from),
+    );
+    out[11] = progress.max_accepted_scaled_error.unwrap_or(-1.0);
+    out[12..15].copy_from_slice(&progress.last_error.map_or([-1.0; 3], |estimate| {
+        [
+            estimate.component_abs[0],
+            estimate.component_abs[1],
+            estimate.max_scaled,
+        ]
+    }));
+    out[15] = event;
+    out[16] = f64::from(interpolated as u8);
+    out
 }
 
 #[unsafe(no_mangle)]
@@ -251,6 +279,7 @@ pub extern "C" fn engine_error_len() -> usize {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn engine_reset() {
+    education::reset();
     JOB.with_borrow_mut(|slot| *slot = None);
     ERROR.with_borrow_mut(|error| *error = String::new());
 }

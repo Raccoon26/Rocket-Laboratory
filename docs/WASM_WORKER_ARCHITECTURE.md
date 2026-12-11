@@ -68,3 +68,7 @@ flowchart LR
 ## DEV-04D CPU 경로 검증
 
 Scalar, 비교용 SIMD, 격리된 독립 Worker Pool을 f64 참조와 대조했다. Edge의 SIMD 옵션 Pool에서 한쪽만 SIMD를 쓰는 혼합 실행을 관측했고 Chrome에서는 Scalar Pool을 관측했다. 공유 메모리 WASM 스레드는 미구현이다. 기본 제품 경로는 단일 Scalar Worker다. [측정 및 자원](DEV-04D_COMPLETION.md)
+
+## DEV-05 교육 실행
+
+기존 ABI 1의 등록 문제 번호에 3~8을 추가했다. 기존 17개 f64 진행 요약과 기존 v2 Worker 명령을 보존한다. 교육 상태는 별도 ABI 읽기에서 최대 4 KiB의 검증된 JSON으로 전달한다. 같은 WASM에서 합성 또는 교육 중 하나의 실행 슬롯만 활성화된다. 일시정지·취소·작업량 제한은 기존 분할 실행을 사용한다. 모듈의 최대 선형 메모리는 16 MiB다. [실제 Worker 검증](DEV-05_COMPLETION.md)

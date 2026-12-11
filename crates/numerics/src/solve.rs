@@ -271,6 +271,10 @@ fn run<const N: usize>(
             seconds: start,
             state: runtime.state(problem.initial)?,
         };
+        runtime
+            .control
+            .validate_sample(None, &initial)
+            .map_err(Failure::evaluation)?;
         report.last = Some(initial);
         runtime.check_cancelled()?;
         for (event, previous) in conditions.iter().zip(&mut *values) {
@@ -353,6 +357,11 @@ fn run<const N: usize>(
         {
             return Ok(Some(Termination::Event { id: hit.id }));
         }
+        let approved = event.as_ref().map_or(candidate, |hit| hit.sample);
+        runtime
+            .control
+            .validate_sample(Some(&now), &approved)
+            .map_err(Failure::evaluation)?;
         if let Some(estimate) = trial.error {
             report.max_accepted_scaled_error = Some(
                 report
@@ -362,7 +371,7 @@ fn run<const N: usize>(
             );
         }
         runtime.work.accepted += 1;
-        now = event.as_ref().map_or(candidate, |hit| hit.sample);
+        now = approved;
         report.last = Some(now);
         runtime.control.accepted(&now, runtime.work);
         if let Some(hit) = event {

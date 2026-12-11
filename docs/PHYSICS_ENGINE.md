@@ -25,3 +25,7 @@ FieldSpec은 영구 ID, 현지화 키, 차원·정규 SI 단위, 표시 단위, 
 ## DEV-04 브라우저 어댑터
 
 Rust 공통 엔진은 등록된 합성 IVP를 Worker에서 분할 수행한다. 마지막 승인 상태를 기존 `ScienceState`와 `SimulationTime` 형식으로 전달하며, 렌더링·재생 시계를 참조하지 않는다. 물리 후보 26개의 검증 상태는 등록부를 따른다. [WASM·Worker 설계](WASM_WORKER_ARCHITECTURE.md)
+
+## DEV-05 교육 모델과 상태 승인
+
+모델의 메타데이터, SI 초기 조건, RHS, 승인 영역과 `ScienceState` 변환을 `rocket_physics`에서 관리한다. 독립 계산에서만 사용하며 기존 고정·적응 RK4의 시간과 작업 상한을 따른다. 모형 수준의 영역 검사는 마지막 승인값을 덮어쓰기 전에 수행한다. 고정 스텝의 로컬 오차 추정 없음은 수치 진단에 표시된다. 모델별 CI·실측 증거 및 연구 범위를 함께 관리한다. [모델 및 제한](CLASSICAL_PHYSICS.md)
