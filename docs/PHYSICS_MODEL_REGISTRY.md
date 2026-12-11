@@ -32,3 +32,14 @@
 | PM-26 다중 물리 연성 | 선언된 에너지·질량·운동량 교환, 실험 | 축약 열·운동 연성 같은 제한 예제 및 교환 수지 | DEV-30 |
 
 공개 자료 후보는 NASA 기술 보고서의 [표준 대기](https://ntrs.nasa.gov/citations/19770009539), [IERS Conventions](https://iers-conventions.obspm.fr/), [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/)다. 사용 시 버전·재배포 권한·데이터의 독립성을 검토하고 런타임에서는 자산으로 고정 배포한다.
+
+## DEV-05에 구현한 하위 모델
+
+| 모델 ID | 상위 후보 | 버전 | 상태 | 과학 검증 |
+| --- | --- | --- | --- | --- |
+| `education.particle` | PM-01 | 1 | LIMITED | 등속·등가속·지수 감쇠 해, 운동량과 일·에너지 수지 |
+| `education.free-rotor` | PM-02 | 1 | LIMITED | 주축 원판·구의 닫힌 회전해, 삼축 강체 에너지·관성계 각운동량 |
+| `education.two-body-gravity` | PM-03 | 1 | LIMITED | 가상 두 물체의 등반대 힘·격리계 보존·분리 경계 |
+| `education.kepler-orbit` | PM-04 | 1 | LIMITED | 원·타원 독립 해, 면적 속도와 주기, 10주기 위상·보존 오차 |
+
+PM-24의 기존 고정·적응 RK4 구현을 재사용했다. 집계는 상위 후보 UNVERIFIED 26개와 구현된 하위 모델 LIMITED 4개다. 하위 모델의 근거는 [적용 범위](CLASSICAL_PHYSICS.md)와 [구체적 검증 결과](DEV-05_COMPLETION.md)에 있다.

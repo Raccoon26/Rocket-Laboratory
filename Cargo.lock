@@ -55,7 +55,12 @@ dependencies = [
 
 [[package]]
 name = "rocket-physics"
-version = "0.0.0"
+version = "0.1.0"
+dependencies = [
+ "rocket-contracts",
+ "rocket-math",
+ "rocket-numerics",
+]
 
 [[package]]
 name = "rocket-wasm"
@@ -63,6 +68,7 @@ version = "0.0.0"
 dependencies = [
  "rocket-contracts",
  "rocket-numerics",
+ "rocket-physics",
  "serde_json",
 ]
 

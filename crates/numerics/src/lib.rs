@@ -136,6 +136,15 @@ pub trait Control<const N: usize> {
         false
     }
     fn accepted(&mut self, _sample: &Sample<N>, _work: Work) {}
+
+    /// Optional domain check before a sample replaces the last approved state.
+    fn validate_sample(
+        &mut self,
+        _previous: Option<&Sample<N>>,
+        _candidate: &Sample<N>,
+    ) -> EvaluationResult<()> {
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

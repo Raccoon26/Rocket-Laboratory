@@ -4,6 +4,11 @@ import type { Fault, ScienceState } from "./science";
 
 export const CPU_VERSION = 2;
 export const MAX_BATCH_ROWS = 65_536;
+export const MAX_EDUCATION_BYTES = 4096;
+export const CPU_FIXTURES = {
+  exponential: 0, oscillator: 1, "ramp-event": 2, "constant-force": 3, "linear-damping": 4,
+  "free-rotor": 5, "gravity-pair": 6, "circular-orbit": 7, "elliptic-orbit": 8,
+} as const;
 const states = ["UNINITIALIZED", "INITIALIZING", "READY", "RUNNING", "PAUSED", "COMPLETED", "CANCELLED", "FAILED", "DISPOSED"] as const;
 export type CpuState = (typeof states)[number];
 export type TerminalState = "COMPLETED" | "CANCELLED" | "FAILED";
@@ -16,7 +21,7 @@ export interface Envelope {
 }
 
 export interface RunConfig {
-  fixture: "exponential" | "oscillator" | "ramp-event";
+  fixture: keyof typeof CPU_FIXTURES;
   method: "fixed" | "adaptive";
   end: number;
   step: number;
@@ -48,6 +53,7 @@ export interface Capabilities {
 
 export interface Snapshot {
   science: ScienceState;
+  education?: EducationSnapshot;
   values: readonly [number, number];
   attempts: number;
   accepted: number;
@@ -58,6 +64,16 @@ export interface Snapshot {
   lastError: { components: readonly [number, number]; scaled: number } | null;
   eventId: number | null;
   interpolated: boolean;
+}
+
+export interface EducationSnapshot {
+  modelId: string;
+  modelVersion: number;
+  companion: ScienceState | null;
+  componentErrors: readonly number[] | null;
+  workMs: number;
+  wireBytes: number;
+  memoryBytes: number;
 }
 
 export interface CpuFault {
@@ -109,7 +125,7 @@ const isBuffer = (b: unknown, stride: number): b is ArrayBuffer =>
 
 export function validConfig(c: unknown): c is RunConfig {
   return shape(c, "fixture", "method", "end", "step", "min", "max", "absolute", "relative", "attempts", "rhs")
-    && (c.fixture === "exponential" || c.fixture === "oscillator" || c.fixture === "ramp-event")
+    && typeof c.fixture === "string" && Object.hasOwn(CPU_FIXTURES, c.fixture)
     && finite(c.end) && c.end >= 0 && c.end <= 64
     && finite(c.step) && c.step > 0 && finite(c.min) && finite(c.max) && finite(c.absolute) && finite(c.relative)
     && count(c.attempts, 1_000_000) && c.attempts > 0 && count(c.rhs, 16_000_000) && c.rhs > 0
@@ -146,8 +162,10 @@ export function validFault(v: unknown): v is CpuFault {
 
 function snapshot(v: unknown, runId: string): boolean {
   if (v === null) return true;
-  if (!shape(v, "science", "values", "attempts", "accepted", "rejected", "rhs", "eventEvaluations", "maxAcceptedError",
-    "lastError", "eventId", "interpolated")) return false;
+  const keys = ["science", "values", "attempts", "accepted", "rejected", "rhs", "eventEvaluations", "maxAcceptedError",
+    "lastError", "eventId", "interpolated"];
+  const isEducation = shape(v, ...keys, "education");
+  if (!isEducation && !shape(v, ...keys)) return false;
   const parsed = scienceStateContract.parse(v.science);
   const e = v.lastError;
   return parsed.ok && parsed.value.runId === runId && numberPair(v.values)
@@ -156,10 +174,45 @@ function snapshot(v: unknown, runId: string): boolean {
     && count(v.rhs, 16_000_000) && count(v.eventEvaluations, 200_000)
     && (v.maxAcceptedError === null || (finite(v.maxAcceptedError) && v.maxAcceptedError >= 0 && v.maxAcceptedError <= 1))
     && (e === null || (shape(e, "components", "scaled") && numberPair(e.components) && finite(e.scaled) && e.scaled >= 0))
-    && (v.eventId === null || count(v.eventId, 2 ** 32 - 1)) && typeof v.interpolated === "boolean";
+    && (v.eventId === null || count(v.eventId, 2 ** 32 - 1)) && typeof v.interpolated === "boolean"
+    && (!isEducation || (v.eventId === null && v.interpolated === false
+      && education(v.education, parsed.value, e === null)));
 }
 
 const duration = (x: unknown): boolean => finite(x) && x >= 0;
+
+function education(v: unknown, primary: ScienceState, noErrorEstimate: boolean): boolean {
+  if (!shape(v, "modelId", "modelVersion", "companion", "componentErrors", "workMs", "wireBytes", "memoryBytes")
+    || v.modelVersion !== 1 || !duration(v.workMs)
+    || !count(v.wireBytes, MAX_EDUCATION_BYTES) || v.wireBytes === 0
+    || !count(v.memoryBytes, 16 * 1024 * 1024) || v.memoryBytes === 0) return false;
+  const pair = v.modelId === "education.two-body-gravity" || v.modelId === "education.kepler-orbit";
+  if (!pair && v.modelId !== "education.particle" && v.modelId !== "education.free-rotor") return false;
+  const matchesModel = (state: ScienceState) => {
+    const extension = state.extensions?.[0];
+    return state.verification === "LIMITED" && state.extensions?.length === 1
+      && extension !== undefined && extension.modelId === v.modelId
+      && extension.entries.some(entry => entry.key === "modelVersion" && entry.value === v.modelVersion);
+  };
+  if (!matchesModel(primary) || primary.bodyId === undefined || primary.time.outputSeq !== primary.seq
+    || primary.time.scale !== "simulation" || (v.modelId === "education.free-rotor") !== Boolean(primary.rotation)) return false;
+  if (noErrorEstimate ? v.componentErrors !== null : (
+    !Array.isArray(v.componentErrors) || v.componentErrors.length !== (pair ? 12 : 7) || !Array.from(v.componentErrors).every(duration)
+  )) return false;
+  if (!pair) return v.companion === null;
+  const companion = scienceStateContract.parse(v.companion);
+  const time = primary.time;
+  const range = time.validSeconds;
+  return companion.ok && matchesModel(companion.value) && companion.value.bodyId !== undefined && !companion.value.rotation
+    && companion.value.bodyId !== primary.bodyId && companion.value.stateId !== primary.stateId
+    && companion.value.runId === primary.runId && companion.value.seq === primary.seq
+    && companion.value.frameId === primary.frameId
+    && companion.value.time.epochId === time.epochId && companion.value.time.seconds === time.seconds
+    && companion.value.time.scale === time.scale && companion.value.time.outputSeq === time.outputSeq
+    && companion.value.time.eventSeq === time.eventSeq && companion.value.time.validSeconds.min === range.min
+    && companion.value.time.validSeconds.max === range.max && companion.value.time.validSeconds.minInclusive === range.minInclusive
+    && companion.value.time.validSeconds.maxInclusive === range.maxInclusive;
+}
 
 function capabilities(v: unknown): boolean {
   if (v === null) return true;

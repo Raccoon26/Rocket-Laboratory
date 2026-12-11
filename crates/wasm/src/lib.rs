@@ -25,5 +25,8 @@ mod tests {
 #[cfg(feature = "engine")]
 mod engine;
 
+#[cfg(feature = "engine")]
+mod education;
+
 #[cfg(any(feature = "engine", feature = "simd"))]
 mod kernel;

@@ -9,10 +9,11 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = []
-engine = ["dep:rocket-contracts", "dep:rocket-numerics", "dep:serde_json"]
+engine = ["dep:rocket-contracts", "dep:rocket-numerics", "dep:rocket-physics", "dep:serde_json"]
 simd = []
 
 [dependencies]
 rocket-contracts = { path = "../contracts", optional = true }
 rocket-numerics = { path = "../numerics", optional = true }
+rocket-physics = { path = "../physics", optional = true }
 serde_json = { version = "1", optional = true }

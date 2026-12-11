@@ -94,7 +94,13 @@ fn rk4<const N: usize>(
     let v4 = increment(runtime, y, &k3, h)?;
     let k4 = runtime.rhs(next, &v4)?;
     runtime.state(std::array::from_fn(|i| {
-        let weighted = k1[i] / 6.0 + k2[i] / 3.0 + k3[i] / 3.0 + k4[i] / 6.0;
+        // The RK4 weights sum to one. Preserve identical stage derivatives without
+        // reintroducing rounding from the individual divisions by three and six.
+        let weighted = if k1[i] == k2[i] && k1[i] == k3[i] && k1[i] == k4[i] {
+            k1[i]
+        } else {
+            k1[i] / 6.0 + k2[i] / 3.0 + k3[i] / 3.0 + k4[i] / 6.0
+        };
         weighted.mul_add(h, y[i])
     }))
 }

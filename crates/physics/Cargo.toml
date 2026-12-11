@@ -1,5 +1,10 @@
 [package]
 name = "rocket-physics"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
+
+[dependencies]
+rocket-contracts = { path = "../contracts" }
+rocket-math = { path = "../math" }
+rocket-numerics = { path = "../numerics" }
