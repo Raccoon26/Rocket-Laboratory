@@ -319,6 +319,9 @@ function freeze<T>(value: T): T {
   return value;
 }
 
+// Local versioned documents can use the same strict JSON and reference checks.
+export const vehicleDataValidation = { checked, fail, record, list, id, integer, oneOf, checkUniqueMembers, freeze };
+
 export function decodeVehicle(json: string): VehicleResult<VehicleDesign> {
   return checked(() => {
     if (typeof json !== "string") return fail("invalidJson", "$");

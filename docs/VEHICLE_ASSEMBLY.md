@@ -40,3 +40,5 @@ DEV-09A는 부품 등록부·상세 외형, DEV-09B는 조립 편집·이력, DE
 v1 예제를 그대로 읽어 표시한다. 상세 편집에서 바뀐 데이터를 확정하면 v2와 새 visualRevision을 한 번에 발급한다. 검토 화면에서 부품 모음을 열면 v2 프리셋과 등록된 로고 참조를 시험할 수 있다. [v2 필드·검증·마이그레이션](COMPONENT_SHAPES.md)
 
 DEV-09B는 v1과 v2를 같은 검증기로 읽고, 슬롯마다 한 부품을 유지한다. 트리·슬롯·배치와 이전 revision 복원 규칙은 [조립 편집기](ASSEMBLY_EDITOR.md)에 기록한다.
+
+엔진 교육 문서는 VehicleDesign 밖에서 버전과 기체·부품 ID를 유지한다. 기존 v1·v2의 조립 JSON 및 외형 revision은 기존 계약을 사용한다. [엔진 교육 데이터](PROPULSION_EDUCATION.md)

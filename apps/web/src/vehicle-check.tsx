@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { branchIds, editAssembly, emptyAssembly, recordAssembly, siblingOrder, startAssemblyHistory, topSelection,
+import { branchIds, editAssembly, emptyAssembly, recordAssembly, recordEngineSetting, siblingOrder, startAssemblyHistory, topSelection,
   travelAssembly, worldPlacementEdits } from "@rocket-laboratory/contracts/assembly-editor";
 import type { AssemblyEdit, AssemblyHistory } from "@rocket-laboratory/contracts/assembly-editor";
+import { cloneEngineEducation, emptyEngineEducation } from "@rocket-laboratory/contracts/engine-education";
+import type { EngineEducationInput } from "@rocket-laboratory/contracts/engine-education";
+import { enginePresets } from "@rocket-laboratory/contracts/propulsion-catalog";
 import { cloneVehicle, decodeVehicle, encodeVehicle } from "@rocket-laboratory/contracts/vehicle";
 import type { VehicleDesign, VehicleIssue, VisualPose, VisualVector } from "@rocket-laboratory/contracts/vehicle";
 import { componentRegistry } from "@rocket-laboratory/contracts/component-shapes";
@@ -15,6 +18,7 @@ import { productName, uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
 import { assemblyText } from "@rocket-laboratory/i18n/assembly";
 import { componentText } from "@rocket-laboratory/i18n/components";
+import { propulsionText } from "@rocket-laboratory/i18n/propulsion";
 import type { VehicleKey } from "@rocket-laboratory/i18n/vehicle";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 import { operateView } from "./view-keyboard";
@@ -25,6 +29,7 @@ import { moveTarget, useAssemblyGestures } from "./use-assembly-gestures";
 import "./render-check.css";
 import "./vehicle-check.css";
 
+const EngineEducationEditor = lazy(async () => ({ default: (await import("./engine-education")).EngineEducationEditor }));
 const views = ["side", "front", "top"] as const;
 const axes = { side: [0, 2], front: [1, 2], top: [0, 1] } as const;
 const qualities = ["low", "standard", "high"] as const;
@@ -36,7 +41,7 @@ const partNames: Readonly<Record<string, VehicleKey>> = {
 };
 
 interface OpenRocket { history: AssemblyHistory; example?: VehicleExample }
-type Editor = "shape" | "placement" | "metadata";
+type Editor = "shape" | "placement" | "metadata" | "education";
 type Confirmation =
   | { action: "discard"; resume: () => void }
   | { action: "remove"; ids: readonly string[]; count: number }
@@ -59,6 +64,7 @@ function VehicleReview() {
   const vehicle = vehicleText(locale);
   const component = componentText(locale);
   const assembly = assemblyText(locale);
+  const propulsion = propulsionText(locale);
   const [rockets, setRockets] = useState(initialRockets);
   const [active, setActive] = useState(() => rockets[0]!.history.present.designId);
   const tab = rockets.find(item => item.history.present.designId === active)!;
@@ -76,16 +82,20 @@ function VehicleReview() {
   const [openLimit, setOpenLimit] = useState(false);
   const [confirm, setConfirm] = useState<Confirmation | null>(null);
   const [applied, setApplied] = useState(false);
+  const [educationApplied, setEducationApplied] = useState(false);
+  const [showEducationDocument, setShowEducationDocument] = useState(false);
   const [settings, setSettings] = useState(initialSettings);
   const [placementMode, setPlacementMode] = useState(false);
   const [snap, setSnap] = useState(false);
   const [step, setStep] = useState(0.25);
   const openedExamples = useRef(new Set<VehicleExample>(["single"]));
   const cancelGestures = useRef<() => void>(() => {});
+  const engineButton = useRef<HTMLButtonElement>(null);
   const baseScene = useMemo(() => buildAssemblyScene(design), [design]);
   const scene = useMemo(() => preview ? buildAssemblyScene(preview) : baseScene, [baseScene, preview]);
   const picked = useMemo(() => new Set(selected), [selected]);
   const sourcePart = parts.find(part => part.id === selected.at(-1));
+  const engineSetting = history.education.engines.find(entry => entry.partId === sourcePart?.id);
   const movable = selected.filter(id => id !== root.id);
   const shownPart = scene.parts.find(part => part.id === sourcePart?.id);
   const parent = scene.parts.find(part => part.id === sourcePart?.parentId);
@@ -149,6 +159,7 @@ function VehicleReview() {
     setSelected(ids);
     setDestination(null);
     setApplied(false);
+    setEducationApplied(false);
   }
 
   function clearFault() { setIssue(null); setOpenLimit(false); }
@@ -190,7 +201,10 @@ function VehicleReview() {
     guard(() => {
       const result = duplicate ? cloneVehicle(design, labelRocket(tab)) : emptyAssembly(assembly("untitled"));
       if (!result.ok) { setIssue(result.issue); return; }
-      openRocket({ history: startAssemblyHistory(result.value) });
+      const education = duplicate ? cloneEngineEducation(history.education, result.value)
+        : { ok: true as const, value: emptyEngineEducation(result.value) };
+      if (!education.ok) { setIssue(education.issue); return; }
+      openRocket({ history: startAssemblyHistory(result.value, education.value) });
     });
   }
 
@@ -205,8 +219,8 @@ function VehicleReview() {
     });
   }
 
-  function commit(value: VehicleDesign, selection?: readonly string[]) {
-    const result = recordAssembly(history, value);
+  function commit(value: VehicleDesign, selection?: readonly string[], copies?: ReadonlyMap<string, string>) {
+    const result = recordAssembly(history, value, copies);
     if (!result.ok) { setIssue(result.issue); return false; }
     if (result.value !== history) syncTab(result.value);
     if (selection) chooseParts(selection);
@@ -217,7 +231,7 @@ function VehicleReview() {
   function perform(edit: AssemblyEdit) {
     const result = editAssembly(design, edit);
     if (!result.ok) { setIssue(result.issue); return false; }
-    return commit(result.value.design, result.value.selection);
+    return commit(result.value.design, result.value.selection, result.value.copiedParts);
   }
 
   function edit(action: AssemblyEdit) {
@@ -264,6 +278,22 @@ function VehicleReview() {
     if (!commit(value)) return;
     closeEditor();
     setApplied(true);
+  }
+
+  function closeEducation() {
+    closeEditor();
+    requestAnimationFrame(() => engineButton.current?.focus());
+  }
+
+  function saveEngineEducation(input: EngineEducationInput | null): VehicleIssue | null {
+    if (!sourcePart) return { code: "parent", path: "education.partId" };
+    const result = recordEngineSetting(history, sourcePart.id, input);
+    if (!result.ok) return result.issue;
+    if (result.value !== history) syncTab(result.value);
+    clearFault();
+    closeEducation();
+    setEducationApplied(true);
+    return null;
   }
 
   const previewPosition = useCallback((pose: VisualPose | null) => {
@@ -316,7 +346,8 @@ function VehicleReview() {
     const before = (up ? siblings[siblingIndex - 1] : siblings[siblingIndex + 2])?.id ?? null;
     edit({ type: "order", id: sourcePart.id, before });
   }
-  const reportedIssue = openLimit ? assembly("openLimit") : issue && (issue.code === "limit" ? assembly("limitError")
+  const reportedIssue = openLimit ? assembly("openLimit") : issue?.path.startsWith("education")
+    ? propulsion(issue.code === "limit" ? "limitError" : "error") : issue && (issue.code === "limit" ? assembly("limitError")
     : ["cycle", "slot", "parent", "root", "duplicate"].includes(issue.code) ? assembly("structureError")
     : issue.path === "name" || issue.path === "identifier" ? assembly("identityError") : assembly("revisionError"));
   const count = new Intl.NumberFormat(locale);
@@ -416,14 +447,29 @@ function VehicleReview() {
                 onCancel={closeEditor} onApply={pose => {
                   if (perform({ type: "place", locations: new Map([[sourcePart.id, pose]]) })) closeEditor();
                 }} />
-              : <>
+              : editor === "education" && sourcePart.kind === "engine" ? <Suspense fallback={<p className="help">{text("loading")}</p>}>
+                <EngineEducationEditor key={sourcePart.id} value={engineSetting} locale={locale}
+                  onDirty={setDirty} onApply={saveEngineEducation} onCancel={closeEducation} />
+              </Suspense> : <>
                 <label className="check"><input type="checkbox" checked={sourcePart.visible}
                   onChange={event => edit({ type: "visibility", ids: [sourcePart.id], visible: event.target.checked })} />{vehicle("showPart")}</label>
                 <div className="editor-actions">
-                  <button type="button" onClick={() => guard(() => { setEditor("shape"); setApplied(false); })}>{component("edit")}</button>
+                  <button type="button" onClick={() => guard(() => {
+                    setEditor("shape"); setApplied(false); setEducationApplied(false);
+                  })}>{component("edit")}</button>
                   {sourcePart.parentId !== null && <button type="button" onClick={() => guard(() => setEditor("placement"))}>{assembly("placement")}</button>}
+                  {sourcePart.kind === "engine" && <button ref={engineButton} type="button" onClick={() => guard(() => {
+                    setEditor("education"); setApplied(false); setEducationApplied(false);
+                  })}>{propulsion("settings")}</button>}
                 </div>
+                {sourcePart.kind === "engine" && <p className="help engine-summary">
+                  {propulsion("educationOnly")} · {engineSetting
+                    ? engineSetting.customMethod || propulsion(enginePresets[engineSetting.preset.id].nameKey)
+                    : propulsion("unconfigured")}
+                  {engineSetting?.name ? " · " + engineSetting.name : ""}
+                </p>}
                 {applied && <p role="status">{component("applied")}</p>}
+                {educationApplied && <p role="status">{propulsion("applied")}</p>}
               </>}
           <div className="editor-actions">
             <button type="button" onClick={() => edit({ type: "add", parent: destination.id, kind: "group" })}>{assembly("addGroup")}</button>
@@ -465,6 +511,11 @@ function VehicleReview() {
           <p className="help">{vehicle("verified")}</p>
           <pre><code>{JSON.stringify(design, null, 2)}</code></pre>
         </details>
+        {(history.education.educationRevision > 1 || history.education.engines.length > 0 || sourcePart?.kind === "engine") &&
+          <details onToggle={event => setShowEducationDocument(event.currentTarget.open)}>
+            <summary>{propulsion("document")}</summary>
+            {showEducationDocument && <pre data-engine-education>{JSON.stringify(history.education, null, 2)}</pre>}
+          </details>}
       </aside>
     </div>
     {confirm && <AssemblyConfirm cancel={assembly(confirm.action === "discard" ? "stay" : "cancel")}
