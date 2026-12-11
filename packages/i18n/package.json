@@ -16,6 +16,7 @@
     "./propulsion-lessons": "./src/propulsion-lessons.ts",
     "./science-link": "./src/science-link.ts",
     "./vehicle-view": "./src/vehicle-view.ts",
-    "./launch": "./src/launch.ts"
+    "./launch": "./src/launch.ts",
+    "./spaceport": "./src/spaceport.ts"
   }
 }

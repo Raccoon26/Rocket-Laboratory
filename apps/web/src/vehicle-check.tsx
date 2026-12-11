@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { branchIds, editAssembly, emptyAssembly, recordAssembly, recordEngineSetting, recordScienceLink, siblingOrder, startAssemblyHistory, topSelection,
+import { assemblyHistorySize, branchIds, editAssembly, emptyAssembly, recordAssembly, recordEngineSetting, recordScienceLink, siblingOrder, startAssemblyHistory, topSelection,
   travelAssembly, worldPlacementEdits } from "@rocket-laboratory/contracts/assembly-editor";
 import type { AssemblyEdit, AssemblyHistory } from "@rocket-laboratory/contracts/assembly-editor";
 import { cloneEngineEducation, emptyEngineEducation } from "@rocket-laboratory/contracts/engine-education";
@@ -27,6 +27,8 @@ import { componentText } from "@rocket-laboratory/i18n/components";
 import { propulsionText } from "@rocket-laboratory/i18n/propulsion";
 import { scienceLinkText } from "@rocket-laboratory/i18n/science-link";
 import { launchText } from "@rocket-laboratory/i18n/launch";
+import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
+import { spaceportLimits } from "@rocket-laboratory/contracts/spaceport";
 import { vehicleViewText } from "@rocket-laboratory/i18n/vehicle-view";
 import type { VehicleKey } from "@rocket-laboratory/i18n/vehicle";
 import { LanguageSelect, useSiteLocale } from "./site-language";
@@ -80,6 +82,7 @@ function VehicleReview() {
   const propulsion = propulsionText(locale);
   const scienceText = scienceLinkText(locale);
   const launch = launchText(locale);
+  const portText = spaceportText(locale);
   const viewText = vehicleViewText(locale);
   const [rockets, setRockets] = useState(initialRockets);
   const [active, setActive] = useState(() => rockets[0]!.history.present.designId);
@@ -113,6 +116,7 @@ function VehicleReview() {
   const [advanced, setAdvanced] = useState(false);
   const [launchOpened, setLaunchOpened] = useState(false);
   const [launchActive, setLaunchActive] = useState(false);
+  const [startInDesigner, setStartInDesigner] = useState(false);
   const [placementMode, setPlacementMode] = useState(false);
   const [snap, setSnap] = useState(false);
   const [step, setStep] = useState(0.25);
@@ -120,6 +124,11 @@ function VehicleReview() {
   const cancelGestures = useRef<() => void>(() => {});
   const engineButton = useRef<HTMLButtonElement>(null);
   const launchButton = useRef<HTMLButtonElement>(null);
+  const portButton = useRef<HTMLButtonElement>(null);
+  const launchOpener = useRef<HTMLButtonElement | null>(null);
+  const approvedScience = history.science.current?.profile.approved;
+  const historyAvailable = useMemo(() => Math.max(0, spaceportLimits.sharedHistoryBytes -
+    rockets.reduce((total, item) => total + assemblyHistorySize(item.history), 0)), [rockets]);
   const baseScene = useMemo(() => buildAssemblyScene(design), [design]);
   const scene = useMemo(() => preview ? buildAssemblyScene(preview) : baseScene, [baseScene, preview]);
   const picked = useMemo(() => new Set(selected), [selected]);
@@ -170,8 +179,16 @@ function VehicleReview() {
   const ready = status === "ready";
   const returnFromLaunch = useCallback(() => {
     setLaunchActive(false);
-    requestAnimationFrame(() => launchButton.current?.focus());
+    requestAnimationFrame(() => launchOpener.current?.focus());
   }, []);
+
+  function openLaunch(editor: boolean) {
+    gestures.cancel();
+    launchOpener.current = editor ? portButton.current : launchButton.current;
+    setStartInDesigner(editor);
+    setLaunchOpened(true);
+    setLaunchActive(true);
+  }
 
   function labelRocket(item: OpenRocket) {
     const name = item.history.present.name;
@@ -461,11 +478,8 @@ function VehicleReview() {
         <button type="button" onClick={() => edit({ type: "add", kind: "group", parent: root.id })}>{assembly("addStage")}</button>
         <button type="button" ref={scienceOpener} aria-expanded={scienceRequest !== null}
           onClick={goToExperiments}>{scienceText("open")}</button>
-        <button type="button" ref={launchButton} onClick={() => {
-          gestures.cancel();
-          setLaunchOpened(true);
-          setLaunchActive(true);
-        }}>{launch("open")}</button>
+        <button type="button" ref={launchButton} onClick={() => openLaunch(false)}>{launch("open")}</button>
+        <button type="button" ref={portButton} onClick={() => openLaunch(true)}>{portText("designer")}</button>
         <button type="button" onClick={() => guard(() => setEditor("metadata"))}>{assembly("documentDetails")}</button>
         <button type="button" onClick={() => travel("undo")} disabled={!history.past.length}
           aria-keyshortcuts="Control+Z Meta+Z">{assembly("undo")}</button>
@@ -670,7 +684,11 @@ function VehicleReview() {
     </AssemblyConfirm>}
   </main>
     {launchOpened && <Suspense fallback={<p className="experiment-panel" role="status">{text("loading")}</p>}>
-      <LaunchReview locale={locale} choose={choose} vehicle={design} active={launchActive} returnToAssembly={returnFromLaunch} />
+      <LaunchReview locale={locale} choose={choose} vehicle={design} active={launchActive} returnToAssembly={returnFromLaunch}
+        startInDesigner={startInDesigner} historyAvailable={historyAvailable} {...(approvedScience && { science: {
+          modelId: approvedScience.snapshot.modelId, version: approvedScience.snapshot.modelVersion,
+          verification: approvedScience.verification,
+        } })} />
     </Suspense>}
   </>;
 }

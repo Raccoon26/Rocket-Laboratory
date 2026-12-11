@@ -1,7 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { captureLaunchVehicle, countdownMs, effectLevels, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
+import { captureLaunchVehicle, countdownMs, effectLevels, launchBounds, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
   updateLaunch } from "@rocket-laboratory/contracts/launch";
-import type { EffectLevel, LaunchPhase, LaunchScenario } from "@rocket-laboratory/contracts/launch";
+import type { EffectLevel, LaunchEventKind, LaunchScenario } from "@rocket-laboratory/contracts/launch";
+import { buildSpaceportScene, captureSpaceport, createSpaceport, spaceportLimits } from "@rocket-laboratory/contracts/spaceport";
+import { startSpaceportHistory, trimSpaceportHistory } from "@rocket-laboratory/contracts/spaceport-editor";
 import type { Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
 import type { VehicleDesign } from "@rocket-laboratory/contracts/vehicle";
 import { defaultVehicleView } from "@rocket-laboratory/contracts/vehicle-view";
@@ -12,10 +14,12 @@ import { launchText } from "@rocket-laboratory/i18n/launch";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { productName, uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
+import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { LanguageSelect } from "./site-language";
 import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { useLaunchPlayback } from "./use-launch-playback";
 import { operateView } from "./view-keyboard";
+import { SpaceportEditor } from "./spaceport-editor";
 import "./render-check.css";
 import "./launch-review.css";
 
@@ -28,17 +32,24 @@ const noSelection: readonly string[] = [];
 const labels = { part: (_id: string, name: string) => name, scale: () => "" };
 const ignoreGesture = () => {};
 
-export function LaunchReview({ locale, choose, vehicle, active = true, returnToAssembly }: {
+export function LaunchReview({ locale, choose, vehicle, active = true, returnToAssembly, startInDesigner = false,
+  historyAvailable = spaceportLimits.historyBytes, science }: {
   locale: Locale; choose: (locale: Locale) => void; vehicle?: VehicleDesign; active?: boolean; returnToAssembly?: () => void;
+  startInDesigner?: boolean; historyAvailable?: number;
+  science?: { readonly modelId: string; readonly version: number; readonly verification: "LIMITED" };
 }) {
   const ui = uiText(locale);
   const text = launchText(locale);
+  const portText = spaceportText(locale);
   const [example, setExample] = useState<VehicleExample>("single");
   const [scenario, setScenario] = useState<LaunchScenario>("ascent");
   const [settings, setSettings] = useState(initial);
   const [effects, setEffects] = useState<EffectLevel>(() => matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full");
   const [facilities, setFacilities] = useState(true);
-  const [problem, setProblem] = useState<"empty" | "invalid" | null>(null);
+  const [problem, setProblem] = useState<"empty" | "invalid" | "noPad" | null>(null);
+  const [editing, setEditing] = useState(startInDesigner);
+  const [history, setHistory] = useState(() => startSpaceportHistory(createSpaceport(portText("sample"), "plain")));
+  const missionActive = active && !editing;
   const heading = useRef<HTMLHeadingElement>(null);
   const prepareButton = useRef<HTMLButtonElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
@@ -48,32 +59,39 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const exampleId = useId();
   const scenarioId = useId();
   const eventId = useId();
-  const { session, draw, replace, command } = useLaunchPlayback(active);
+  const { session, previous, draw, replace, command, reset } = useLaunchPlayback(missionActive);
   const design = useMemo(() => vehicle ?? vehicleFixture(example), [vehicle, example]);
   const candidate = useMemo(() => active ? captureLaunchVehicle(design) : null, [active, design]);
   const blank = useMemo(() => ({ designId: design.designId, visualRevision: design.visualRevision, parts: [] }), [design]);
   const scene = session?.vehicle.scene ?? (candidate?.ok ? candidate.value.scene : blank);
+  const port = useMemo(() => buildSpaceportScene(history.current), [history.current]);
+  const captured = session?.setup?.spaceport ?? port;
   const playing = session !== null && launchPlaying(session.phase);
   const input = useMemo(() => ({ scene, settings, view: defaultVehicleView, labels, ids: noSelection, primary: null, placementMode: false,
-    gridStep: null, launch: { moment: launchMoment(session), effects, facilities } }), [scene, settings, session, effects, facilities]);
-  const { canvas, renderer, status } = useAssemblyCanvas(input, ignoreGesture, active);
+    gridStep: null, launch: { moment: launchMoment(session), effects, facilities, spaceport: captured } }),
+  [scene, settings, session, effects, facilities, captured]);
+  const { canvas, renderer, status } = useAssemblyCanvas(input, ignoreGesture, missionActive);
   const canvasReady = status === "ready";
 
   useEffect(() => {
-    draw.current = moment => renderer.current?.setLaunchDisplay({ moment, effects, facilities });
-  }, [draw, renderer, effects, facilities]);
+    draw.current = moment => renderer.current?.setLaunchDisplay({ moment, effects, facilities, spaceport: captured });
+  }, [draw, renderer, effects, facilities, captured]);
   useEffect(() => {
     if (status === "unavailable" && playing && canvasWasReady.current) command("display-error");
     if (status === "ready") canvasWasReady.current = true;
-    if (!active || status === "unavailable") canvasWasReady.current = false;
-  }, [active, playing, status, command]);
-  useEffect(() => { if (active && returnToAssembly) heading.current?.focus(); }, [active, returnToAssembly]);
+    if (!missionActive || status === "unavailable") canvasWasReady.current = false;
+  }, [missionActive, playing, status, command]);
+  useEffect(() => { if (missionActive && returnToAssembly) heading.current?.focus(); }, [missionActive, returnToAssembly]);
+  useEffect(() => { if (active) setEditing(startInDesigner); }, [active, startInDesigner]);
+  useEffect(() => setHistory(value => trimSpaceportHistory(value, historyAvailable)), [historyAvailable]);
 
   function prepare(restart = false) {
     if (!candidate) return;
     if (!candidate.ok) { setProblem(candidate.issue.path === "launch.visible" ? "empty" : "invalid"); return; }
+    const confirmed = captureSpaceport(history.current);
+    if (!confirmed.ok) { setProblem(confirmed.issue.path === "spaceport.pad" ? "noPad" : "invalid"); return; }
     setProblem(null);
-    const next = prepareLaunch(candidate.value, scenario);
+    const next = prepareLaunch(candidate.value, scenario, { spaceport: confirmed.value, initialView: settings });
     const ready = updateLaunch(next, { type: "prepared", sessionId: next.id });
     replace(restart ? updateLaunch(ready, { type: "start", sessionId: ready.id }) : ready);
     requestAnimationFrame(() => (restart ? stopButton : startButton).current?.focus());
@@ -97,19 +115,28 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   }
 
   const seconds = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 1 });
-  const state = (key: LaunchPhase) => text(key === "display-error" ? "displayError" : key);
+  const state = (key: LaunchEventKind) => {
+    if (key === "held") return portText("paused");
+    if (key === "resumed") return portText("resumed");
+    if (key === "event-limit") return portText("eventLimit");
+    return text(key === "display-error" ? "displayError" : key);
+  };
   const reason = session?.events.at(-1)?.reason;
   const ready = session?.phase === "ready";
   const mayCancel = ready || session?.phase === "countdown";
   const terminal = session !== null && !playing && !ready;
   const vehicleName = session ? partName(session.vehicle.name, scene.designId) : partName(design.name, design.designId);
 
-  return <main className="review launch-review" data-theme={settings.theme} hidden={!active}>
+  const readiness = (checked: boolean) => portText(checked ? "checked" : "needsWork");
+  return <><main className="review launch-review" data-theme={settings.theme} hidden={!missionActive}>
     <header className="page-header">
       <div><a href="./">{productName}</a><h1 ref={heading} tabIndex={-1}>{ui("launchTitle")}</h1>
         <p className="intro">{text("here")}</p>
-        {returnToAssembly ? <button type="button" className="launch-back" onClick={leave}>{text("back")}</button>
-          : <a className="launch-back" href="./vehicle-check.html">{text("back")}</a>}
+        <div className="spaceport-actions">
+          {returnToAssembly ? <button type="button" onClick={leave}>{text("back")}</button>
+            : <a className="launch-back" href="./vehicle-check.html">{text("back")}</a>}
+          <button type="button" onClick={() => { command("hold"); setEditing(true); }}>{portText("designer")}</button>
+        </div>
       </div>
       <div className="page-preferences">
         <LanguageSelect locale={locale} choose={choose} />
@@ -160,7 +187,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
       </section>
       <aside className="inspector" aria-label={text("controls")}>
         <section>
-          <h2>{text("controls")}</h2>
+          <h2>{portText("controlRoom")}</h2>
           <div className="launch-settings">
             {!vehicle && <div>
               <label htmlFor={exampleId}>{text("example")}</label>
@@ -179,18 +206,43 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
             {!ready && !playing && <button ref={prepareButton} className="primary" type="button" onClick={() => prepare()}>{text("prepare")}</button>}
             {ready && <button ref={startButton} className="primary" type="button" onClick={() => playAction("start")}>{text("start")}</button>}
             {playing && <button ref={stopButton} type="button" onClick={() => playAction("stop")}>{text("stop")}</button>}
+            {playing && <button type="button" onClick={() => command(session.held ? "resume" : "hold")}>
+              {portText(session.held ? "resume" : "hold")}</button>}
             {mayCancel && <button type="button" onClick={() => playAction("cancel")}>{text("cancel")}</button>}
             {terminal && <button type="button" onClick={() => prepare(true)}>{text("restart")}</button>}
+            {session && !playing && <button type="button" onClick={() => { reset(); setProblem(null); }}>{portText("reset")}</button>}
           </div>
-          <p role="status" data-launch-phase={session?.phase ?? "idle"}>{session ? state(session.phase) : text("noEvents")}</p>
-          {problem && <p role="alert">{text(problem)}</p>}
+          <p role="status" data-launch-phase={session?.phase ?? "idle"} data-held={session?.held ?? false}>
+            {session ? state(session.held ? "held" : session.phase) : text("noEvents")}</p>
+          {problem && <p role="alert">{problem === "noPad" ? portText("noPad") : text(problem)}</p>}
           {reason && <p>{text(reason === "ignition-failed" ? "ignitionReason" : "departureReason")}</p>}
           {session?.phase === "display-error" && <p>{text("displayReason")}</p>}
           <dl className="facts launch-facts">
             <dt>{text("time")}</dt><dd>{seconds.format((session?.elapsedMs ?? 0) / 1000)}</dd>
             <dt>{text("captured")}</dt><dd data-launch-design={scene.designId} data-launch-revision={scene.visualRevision}>{vehicleName}</dd>
+            <dt>{portText("savedLayout")}</dt><dd data-launch-site={captured.design.id} data-launch-site-revision={captured.design.revision}>
+              {captured.design.name}</dd>
+            <dt>{portText("environment")}</dt><dd>{portText(captured.design.environment.terrain)} · {portText(captured.design.environment.daylight)}
+              {" · "}{portText(captured.design.environment.sky)}</dd>
           </dl>
+          <progress className="launch-progress" aria-label={portText("progress")} value={session?.elapsedMs ?? 0} max={launchBounds.visualMs} />
           {session && <p className="help">{text("locked")}</p>}
+          <details>
+            <summary>{portText("check")}</summary>
+            <dl className="facts mission-checks">
+              <dt>{text("captured")}</dt><dd>{readiness(session !== null || candidate?.ok === true)}</dd>
+              <dt>{portText("facilities")}</dt><dd>{readiness(captured.pad !== null)}</dd>
+              <dt>{portText("environment")}</dt><dd>{readiness(true)}</dd>
+              <dt>{text("scenario")}</dt><dd>{readiness(launchScenarios.includes(scenario))}</dd>
+              <dt>{text("pad")}</dt><dd>{canvasReady ? readiness(true) : portText("textView")}</dd>
+              <dt>{portText("science")}</dt><dd>{science
+                ? <>{portText("linked")} · {science.modelId} v{science.version} ({science.verification})</>
+                : portText("optional")}</dd>
+              <dt>{text("timeline")}</dt><dd>{portText("records")}</dd>
+              <dt>{portText("saving")}</dt><dd>{portText("later")}</dd>
+              <dt>{portText("camera")}</dt><dd>{portText("cameraSupport")}</dd>
+            </dl>
+          </details>
         </section>
         <section aria-labelledby={eventId}>
           <h2 id={eventId}>{text("timeline")}</h2>
@@ -200,8 +252,22 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
               <span>{state(event.kind)}</span><time dateTime={`PT${event.sceneMs / 1000}S`}>{seconds.format(event.sceneMs / 1000)}</time>
             </li>)}
           </ol>}
+          {previous.length > 0 && <details>
+            <summary>{portText("archive")}</summary>
+            {[...previous].reverse().map(record => <details key={record.id} data-archived-scene={record.id}>
+              <summary>{record.setup?.spaceport.design.name ?? partName(record.vehicle.name, record.vehicle.scene.designId)}
+                {" · "}{state(record.phase)}</summary>
+              <p className="help">{partName(record.vehicle.name, record.vehicle.scene.designId)} · r{record.vehicle.scene.visualRevision}
+                {record.setup && <> · {portText("savedLayout")} r{record.setup.spaceport.design.revision}</>}</p>
+              <ol className="launch-events">
+                {record.events.map(event => <li key={event.id}>{state(event.kind)} · {seconds.format(event.sceneMs / 1000)}</li>)}
+              </ol>
+            </details>)}
+          </details>}
         </section>
       </aside>
     </div>
-  </main>;
+  </main><SpaceportEditor history={history} update={setHistory} available={historyAvailable} active={active && editing}
+    locale={locale} choose={choose} control={() => { setEditing(false); requestAnimationFrame(() => heading.current?.focus()); }}
+    theme={settings.theme} setTheme={theme => setSettings({ ...settings, theme })} quality={settings.quality} /></>;
 }
