@@ -11,6 +11,7 @@
   "workspaces": [
     "apps/web",
     "packages/contracts",
+    "packages/compute-gpu",
     "packages/sim-worker",
     "packages/i18n"
   ],

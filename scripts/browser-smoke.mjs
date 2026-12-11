@@ -11,7 +11,7 @@ if (await realpath(temporary) !== temporary) throw new Error("The repository .tm
 const output = await mkdtemp(join(temporary, "rl-browser-"));
 try {
   const result = spawnSync(process.execPath, [
-    require.resolve("@playwright/test/cli"), "test", "--output", output,
+    require.resolve("@playwright/test/cli"), "test", "--output", output, ...process.argv.slice(2),
   ], { cwd: root, stdio: "inherit" });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;

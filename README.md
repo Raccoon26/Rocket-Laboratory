@@ -3,7 +3,7 @@ Rocket Laboratory
 
 Rocket Laboratory v3.1은 가상의 우주비행 실험을 브라우저에서 설계·실행·분석하는 민간 항공우주공학 교육 플랫폼입니다. 2D 공개 버전을 먼저 개발하며, 2D와 3D는 하나의 3차원 물리 상태를 공유합니다. 연산·저장·영상 처리는 기기에서 이루어지도록 설계합니다.
 
-현재 단계는 DEV-04 브라우저 CPU 연산 기반입니다. 제품 UI와 물리 모델에는 각각의 검토·검증 단계가 있습니다.
+현재 단계는 DEV-04A 선택 WebGPU 실행 기반입니다. 제품 UI와 물리 모델에는 각각의 검토·검증 단계가 있습니다.
 
 | 문서 | 내용 |
 | --- | --- |
@@ -30,3 +30,7 @@ DEV-03에서 일반 초기값 문제의 고정·적응 RK4와 종료·오차·�
 ## 브라우저 CPU 연산
 
 DEV-04에서는 `cpu-check.html` 검증 페이지에서 등록된 합성 문제를 Rust f64 WASM과 전용 Worker로 실행합니다. 고정·적응 RK4와 일시정지·재개·취소는 GPU 및 교차 출처 격리 없이 작동합니다. 선택 SIMD와 독립 Worker Pool의 조건 및 실측치는 [WASM·Worker 설계](docs/WASM_WORKER_ARCHITECTURE.md)와 [DEV-04 완료 보고서](docs/DEV-04_COMPLETION.md)에 있습니다.
+
+## 선택 WebGPU 확인
+
+DEV-04A의 `gpu-check.html`은 요청 시 Window와 전용 Worker에서 WebGPU를 확인하는 검증 페이지입니다. 고정 정수 결과로 장치의 기본 동작을 확인하며 CPU f64 경로와 독립적으로 실행됩니다. [WebGPU 실행 기반](docs/WEBGPU_FOUNDATION.md) · [DEV-04A 완료 보고서](docs/DEV-04A_COMPLETION.md)

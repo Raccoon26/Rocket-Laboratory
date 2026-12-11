@@ -27,3 +27,7 @@ Windows Edge에서 루트 및 저장소 하위 경로의 정적 HTML/JS, 단일 
 ## DEV-04 실제 WASM 기준 문제
 
 필수 경로는 일반 컨텍스트에서 GPU 없는 단일 Scalar Worker다. 로컬 루트와 저장소 하위 경로를 검증하며, 로컬 격리 컨텍스트에서는 두 사유 메모리 Worker와 SAB/공유 메모리 프로브를 추가 시험한다. SIMD가 로드되지 않거나 정확성·성능 검사에 실패하면 Scalar를 사용한다. 브라우저별 실측 범위는 [DEV-04 완료 보고서](DEV-04_COMPLETION.md)를 참고한다.
+
+## DEV-04A WebGPU
+
+Secure Context에서 `navigator.gpu`와 실제 어댑터·장치·고정 점검을 구분한다. Window와 Dedicated Worker를 별도로 시험하고, 격리 헤더가 없는 로컬 정적 경로에서도 CPU 전용 실행과 선택 로딩을 검증한다. 브라우저, 백엔드, 미검증 환경은 [DEV-04A 결과](DEV-04A_COMPLETION.md)에 기록한다.

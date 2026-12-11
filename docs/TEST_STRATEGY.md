@@ -31,3 +31,7 @@ CI의 단일 표준 Ubuntu 작업은 lockfile 설치·npm audit·타입·lint·�
 ## DEV-04 회귀 게이트
 
 기존 과학 계약·Rust·Vitest·브라우저 테스트를 유지한다. Rust all-features로 실제 ABI의 분할·연속 등가 및 취소 경계를, 정적 브라우저에서는 기본 실행·사건·오차·유휴 응답·Worker 복구·메시지 순서·Transferable·격리 Pool과 SIMD 대조를 시험한다. 별도 추적, 영상, 스크린샷과 CI Artifact를 생성하지 않는다. 측정치를 콘솔에 추가할 때만 `RL_CPU_BENCH=1`을 사용한다.
+
+## DEV-04A 검증 게이트
+
+Vitest의 모의 장치는 중복 요청, 제한, 초기화·WGSL·파이프라인·검증 실패, 손실·늦은 결과·복구·버퍼 정리를 재현한다. Playwright 기본 실행은 GPU 비활성, CPU 회귀, 루트·하위 경로 및 지연 로딩을 확인한다. 설치 브라우저의 실제 WebGPU 진단은 `RL_REAL_WEBGPU=1`과 `npm run test:browser -- -g "real WebGPU"`로 별도 실행한다. CI는 모의·CPU 검증을 실행하고 실기기 검사로 집계하지 않는다. DEV 종료 후 정리 범위는 [개발 규칙](../AGENTS.md)을 따른다.

@@ -196,9 +196,9 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-23-NO-REPEAT | DEV-00, DEV-01, DEV-31 | 재실행 사유·파일 인벤토리 대조 | 합리적 사유가 있고 보고·산출물 중복이 없다 |
-| RL-23-RETAIN | DEV-00, DEV-01, DEV-31 | 보존 항목·Git 변경 확인 | 검증 증거와 가치 있는 캐시 및 사용자 작업이 보존된다 |
-| RL-23-ARTIFACTS | DEV-00, DEV-01, DEV-31 | ignore 테스트와 CI 절차 검토 | 임시 산출물은 커밋되지 않고 필수 Artifact만 남는다 |
-| RL-23-DISK | DEV-00, DEV-01, DEV-31 | 동일 범위 전후 파일 수·바이트 비교 | 정리·보존 내역이 수치와 함께 최종 보고된다 |
+| RL-23-RETAIN | 모든 DEV | 보존 항목·Git 변경 확인 | 검증 증거, 설치 의존성·도구체인 및 사용자 작업이 보존된다 |
+| RL-23-ARTIFACTS | 모든 DEV | ignore 테스트와 CI 절차 검토 | 필수 Artifact와 필요한 캐시만 유지한다 |
+| RL-23-DISK | 모든 DEV | 필수 검증·병합 후 동일 범위의 파일 수·바이트 비교 | 프로젝트 빌드 캐시를 제거하고 삭제·보존 내역을 수치로 기록한다 |
 
 ## DEV-01 검증 증거
 
@@ -246,3 +246,14 @@
 | RL-18-PARITY | 네이티브·WASM의 합성 결과와 Scalar/SIMD/Pool 비교 | GPU 및 공개 모델의 전체 교차 검증 |
 
 [DEV-04 완료 보고서](DEV-04_COMPLETION.md)
+
+## DEV-04A 검증 증거
+
+| 요구사항 | 이번 단계 증거 | 후속 검증 |
+| --- | --- | --- |
+| RL-03-HARDWARE, RL-05-SPLIT, RL-05-GPU-FALLBACK | GPU 부재·거부·손실 상황의 독립 CPU f64 Worker | 승인된 실제 GPU 작업의 대체 |
+| RL-05-WASM, RL-14-POWER | Secure Context·어댑터·기능·제한·장치·전력 선호 옵션 및 실제 장치 관측 | 다기기 장시간·발열·전력 실측 |
+| RL-05-PRECISION, RL-18-PARITY, RL-18-ROBUSTNESS | 고정 정수 참조, 시간 제한, 세대 격리, 버퍼 정리 및 CPU 기준 유지 | 과학·성능 적격성, GPU 병렬 및 혼합 판단 |
+| RL-23-RETAIN, RL-23-ARTIFACTS, RL-23-DISK | 개발 중 캐시 활용 및 필수 검증·병합 후 프로젝트 전용 캐시 정리 절차 | 이후 DEV에 상시 적용 |
+
+[DEV-04A 완료 보고서](DEV-04A_COMPLETION.md)

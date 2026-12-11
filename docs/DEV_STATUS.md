@@ -7,10 +7,11 @@
 | DEV-02 | 공통 수학·SI 단위·과학 데이터 계약 | [완료 보고서](DEV-02_COMPLETION.md) |
 | DEV-03 | 공통 수치해석 엔진과 합성 과학 검증 | [완료 보고서](DEV-03_COMPLETION.md) |
 | DEV-04 | 브라우저 CPU f64 WASM과 Worker 실행 기반 | [완료 보고서](DEV-04_COMPLETION.md) |
-| DEV-04A~31 | 미착수 | [의존 관계·종료 기준](ROADMAP.md) |
+| DEV-04A | 선택 WebGPU 장치 기반과 고정 합성 점검 | [완료 보고서](DEV-04A_COMPLETION.md) |
+| DEV-04B~31 | 미착수 | [의존 관계·종료 기준](ROADMAP.md) |
 | M1·M2·M3 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 등록부 후보 전부 UNVERIFIED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
 | 기기·브라우저·코덱·성능 | 설계 목표 및 후보 | [호환성](BROWSER_COMPATIBILITY.md) · [성능 예산](PERFORMANCE_BUDGET.md) |
 | UI | 사용자 검토용 8개 와이어프레임·토큰 | [화면 설계](UI_UX_DESIGN.md) · [디자인 시스템](DESIGN_SYSTEM.md) |
 
-DEV-00부터 DEV-03까지 PR #1~#4가 main에 반영됐다. DEV-04A 진입 조건은 DEV-04 완료 보고서에서 관리한다. 실제 UI는 사용자 디자인 검토 후 착수한다. 물리·제품 성능·호환성은 해당 DEV에서 검증한다.
+DEV-00부터 DEV-04까지 PR #1~#5가 main에 반영됐다. DEV-04B 진입 조건은 DEV-04A 완료 보고서에서 관리한다. 실제 UI는 사용자 디자인 검토 후 착수한다. 물리·제품 성능·호환성은 해당 DEV에서 검증한다.

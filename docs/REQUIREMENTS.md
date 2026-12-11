@@ -196,6 +196,6 @@ v3.1 DEV-00 요청의 23개 절을 원래 순서대로 추적한다. 묶인 요�
 | 요구사항 ID | 준수 사항 | 설계 근거 |
 | --- | --- | --- |
 | RL-23-NO-REPEAT | 테스트 불필요 반복 금지·증거 단일 보고·진단용 임시 정리 | [AGENTS.md](../AGENTS.md) |
-| RL-23-RETAIN | 소스/테스트/과학 데이터/재현 기록/문서/최종 결과/재사용 캐시 보존 | [AGENTS.md](../AGENTS.md) |
-| RL-23-ARTIFACTS | 불필요 CI Artifact 금지·최소 보존·gitignore 유지 | [AGENTS.md](../AGENTS.md) |
-| RL-23-DISK | DEV 완료 전 정리와 전후 바이트·필수 검증 유지 | [DEV-00_COMPLETION.md](DEV-00_COMPLETION.md) |
+| RL-23-RETAIN | 소스·테스트·과학 데이터·재현 기록·문서·최종 결과·lockfile·설치 의존성·도구체인·사용자 데이터 보존 | [AGENTS.md](../AGENTS.md) |
+| RL-23-ARTIFACTS | 불필요한 CI Artifact·CI 캐시 금지, 최소 보존 및 gitignore 유지 | [AGENTS.md](../AGENTS.md) |
+| RL-23-DISK | 필수 검증·main 병합 후 프로젝트 빌드 캐시와 재생성 산출물 정리, 전후 파일 수·바이트 기록 | [AGENTS.md](../AGENTS.md) |
