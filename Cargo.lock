@@ -60,6 +60,11 @@ version = "0.0.0"
 [[package]]
 name = "rocket-wasm"
 version = "0.0.0"
+dependencies = [
+ "rocket-contracts",
+ "rocket-numerics",
+ "serde_json",
+]
 
 [[package]]
 name = "serde"

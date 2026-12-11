@@ -21,3 +21,7 @@ FieldSpec은 영구 ID, 현지화 키, 차원·정규 SI 단위, 표시 단위, 
 ## DEV-02 수학·상태 구현
 
 일반 사원수·평행이동 변환과 각 축의 방향을 가진 기준 프레임 타입, 유효 시간 검증, CPU f64 위치/속도와 선택 상태를 구현했다. 프레임 간 시간 의존 항, 실제 지구 환경, 상태 업데이트·적분은 각각 후속 DEV에서 연결한다. 과학 시간과 PlaybackTime의 값은 분리했다. FieldSpec에 해당하는 InputField는 단위·차원·표시 후보 및 범위 검증을 제공한다. [공통 과학 계약](SCIENCE_CONTRACT.md)
+
+## DEV-04 브라우저 어댑터
+
+Rust 공통 엔진은 등록된 합성 IVP를 Worker에서 분할 수행한다. 마지막 승인 상태를 기존 `ScienceState`와 `SimulationTime` 형식으로 전달하며, 렌더링·재생 시계를 참조하지 않는다. 물리 후보 26개의 검증 상태는 등록부를 따른다. [WASM·Worker 설계](WASM_WORKER_ARCHITECTURE.md)

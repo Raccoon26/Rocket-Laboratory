@@ -16,3 +16,7 @@ DEV-00은 호스트 변경·배포를 수행하지 않는다. 새 원격 또는 
 Vite의 root와 pages 산출물을 동일한 로컬 정적 서버에서 /와 /Rocket-Laboratory/에 제공한다. 둘 다 해시 기반 JS·CSS·Worker·WASM을 제공하고 WASM MIME을 확인한다. 인증·API나 서버 계산이 없다. COOP/COEP 없이도 단일 Worker를 실행한다. 나중에 Service Worker는 각 BASE_URL 아래에 배치하고 그 디렉터리 scope를 사용한다. 실제 Pages 응답 헤더와 Service Worker 설치·오프라인 갱신은 이후 단계의 검증 범위다.
 
 워크플로는 검증 전용이며 표준 Ubuntu 러너 1개, 실행 최대 15분, 임시 Chromium 하나를 사용한다. 빌드나 브라우저 자료를 업로드하지 않는다. 작은 현재 프로젝트는 CI 캐시를 생략하고, 향후 절약한 러너 시간과 저장량을 확인한 뒤 npm 다운로드 캐시에만 단일 lockfile 키 도입을 검토한다. [GitHub Actions 캐시](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)
+
+## DEV-04 검증용 정적 진입점
+
+개발 빌드의 `cpu-check.html`이 기본 루트 및 저장소 하위 경로에서 동일 출처의 해시된 Worker·WASM을 로드한다. 로컬 검증 서버의 `?isolated=1` 경로에서만 문서에 COOP/COEP를 설정한다. 공개 배포의 자산 목록은 배포 단계에서 확정하고, 헤더를 제어하지 못하는 정적 호스트에서는 기본 단일 Worker를 사용한다. [격리 설정](WASM_WORKER_ARCHITECTURE.md)

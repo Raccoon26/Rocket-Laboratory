@@ -130,47 +130,126 @@ pub fn solve_with_control<'a, const N: usize>(
     conditions: &[Event<'_, N>],
     control: &mut dyn Control<N>,
 ) -> Report<'a, N> {
-    let mut report = Report {
-        engine_version: ENGINE_VERSION,
-        method_id: problem.settings.method.id(),
-        settings: problem.settings,
-        requested_end_seconds: problem.end_seconds,
-        last: None,
-        termination: Termination::EndReached,
-        work: Work::default(),
-        last_error: None,
-        max_accepted_scaled_error: None,
-        local_control: LocalControl::NotMeasured,
-        warnings: [
-            matches!(problem.settings.method, Method::FixedRk4 { .. })
-                .then_some(Warning::FixedStepHasNoLocalEstimate),
-            None,
-        ],
-        validation_reference: problem.validation_reference,
-        time: problem.time,
-    };
-    let mut runtime = Runtime {
-        derivative: &mut derivative,
-        control,
-        bounds: problem.settings.state_bounds.as_ref(),
-        limits: problem.settings.limits,
-        work: Work::default(),
-    };
-    report.termination = match run(problem, conditions, &mut runtime, &mut report) {
-        Ok(Some(id)) => Termination::Event { id },
-        Ok(None) => Termination::EndReached,
-        Err(stop) => stop,
-    };
-    report.work = runtime.work;
-    report.local_control = match (&report.termination, report.max_accepted_scaled_error) {
-        (Termination::Failed(error), _) if error.kind == FailureKind::ToleranceNotMet => {
-            LocalControl::ToleranceNotMet
+    let mut execution = Execution::new(*problem, conditions);
+    execution.advance(std::num::NonZeroU32::MAX, &mut derivative, control);
+    execution.report
+}
+
+/// Persistent, bounded IVP session. Call advance with the same derivative between slices.
+pub struct Execution<'a, 'events, const N: usize> {
+    problem: Problem<'a, N>,
+    conditions: &'events [Event<'events, N>],
+    report: Report<'a, N>,
+    proposed: Option<f64>,
+    event_values: [f64; MAX_EVENTS],
+    finished: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Progress<const N: usize> {
+    pub last: Option<Sample<N>>,
+    pub work: Work,
+    pub last_error: Option<ErrorEstimate<N>>,
+    pub max_accepted_scaled_error: Option<f64>,
+}
+
+impl<'a, 'events, const N: usize> Execution<'a, 'events, N> {
+    pub fn new(problem: Problem<'a, N>, conditions: &'events [Event<'events, N>]) -> Self {
+        let report = Report {
+            engine_version: ENGINE_VERSION,
+            method_id: problem.settings.method.id(),
+            settings: problem.settings,
+            requested_end_seconds: problem.end_seconds,
+            last: None,
+            termination: Termination::EndReached,
+            work: Work::default(),
+            last_error: None,
+            max_accepted_scaled_error: None,
+            local_control: LocalControl::NotMeasured,
+            warnings: [
+                matches!(problem.settings.method, Method::FixedRk4 { .. })
+                    .then_some(Warning::FixedStepHasNoLocalEstimate),
+                None,
+            ],
+            validation_reference: problem.validation_reference,
+            time: problem.time,
+        };
+        Self {
+            problem,
+            conditions,
+            report,
+            proposed: None,
+            event_values: [0.0; MAX_EVENTS],
+            finished: false,
         }
-        (Termination::Cancelled | Termination::Failed(_), _) => LocalControl::Interrupted,
-        (_, Some(_)) => LocalControl::Satisfied,
-        (_, None) => LocalControl::NotMeasured,
-    };
-    report
+    }
+
+    /// Returns true only after a terminal result is available.
+    pub fn advance(
+        &mut self,
+        attempts: std::num::NonZeroU32,
+        derivative: &mut impl FnMut(f64, &State<N>) -> EvaluationResult<State<N>>,
+        control: &mut dyn Control<N>,
+    ) -> bool {
+        if self.finished {
+            return true;
+        }
+        let mut runtime = Runtime {
+            derivative,
+            control,
+            bounds: self.problem.settings.state_bounds.as_ref(),
+            limits: self.problem.settings.limits,
+            work: self.report.work,
+        };
+        let status = run(
+            &self.problem,
+            self.conditions,
+            &mut runtime,
+            &mut self.report,
+            &mut self.proposed,
+            &mut self.event_values,
+            attempts.get(),
+        );
+        self.report.work = runtime.work;
+        match status {
+            Ok(None) => {}
+            Ok(Some(stop)) | Err(stop) => self.finish(stop),
+        }
+        self.finished
+    }
+
+    pub fn progress(&self) -> Progress<N> {
+        Progress {
+            last: self.report.last,
+            work: self.report.work,
+            last_error: self.report.last_error,
+            max_accepted_scaled_error: self.report.max_accepted_scaled_error,
+        }
+    }
+
+    pub fn result(&self) -> Option<&Report<'a, N>> {
+        self.finished.then_some(&self.report)
+    }
+
+    /// Cancels at a slice boundary, preserving any last accepted state and all work.
+    pub fn cancel(&mut self) {
+        if !self.finished {
+            self.finish(Termination::Cancelled);
+        }
+    }
+
+    fn finish(&mut self, termination: Termination) {
+        self.report.local_control = match (&termination, self.report.max_accepted_scaled_error) {
+            (Termination::Failed(error), _) if error.kind == FailureKind::ToleranceNotMet => {
+                LocalControl::ToleranceNotMet
+            }
+            (Termination::Cancelled | Termination::Failed(_), _) => LocalControl::Interrupted,
+            (_, Some(_)) => LocalControl::Satisfied,
+            (_, None) => LocalControl::NotMeasured,
+        };
+        self.report.termination = termination;
+        self.finished = true;
+    }
 }
 
 fn run<const N: usize>(
@@ -178,34 +257,46 @@ fn run<const N: usize>(
     conditions: &[Event<'_, N>],
     runtime: &mut Runtime<'_, N>,
     report: &mut Report<'_, N>,
-) -> RunResult<Option<u32>> {
-    let mut proposed = validate_configuration(problem, conditions)?;
+    proposed: &mut Option<f64>,
+    values: &mut [f64; MAX_EVENTS],
+    mut remaining: u32,
+) -> RunResult<Option<Termination>> {
     let start = problem.time.seconds;
     let end = problem.end_seconds;
-    let mut now = Sample {
-        seconds: start,
-        state: runtime.state(problem.initial)?,
-    };
-    report.last = Some(now);
-    runtime.check_cancelled()?;
-
-    let mut values = [0.0; MAX_EVENTS];
-    for (event, previous) in conditions.iter().zip(&mut values) {
-        *previous = runtime.event(event, &now)?;
+    let mut now = if let Some(current) = report.last {
+        current
+    } else {
+        *proposed = Some(validate_configuration(problem, conditions)?);
+        let initial = Sample {
+            seconds: start,
+            state: runtime.state(problem.initial)?,
+        };
+        report.last = Some(initial);
         runtime.check_cancelled()?;
-        if *previous == 0.0 && event.direction == Crossing::Either {
-            return Ok(Some(event.id));
+        for (event, previous) in conditions.iter().zip(&mut *values) {
+            *previous = runtime.event(event, &initial)?;
+            runtime.check_cancelled()?;
+            if *previous == 0.0 && event.direction == Crossing::Either {
+                return Ok(Some(Termination::Event { id: event.id }));
+            }
         }
-    }
+        initial
+    };
 
     while now.seconds < end {
+        if remaining == 0 {
+            return Ok(None);
+        }
+        remaining -= 1;
         runtime.begin_attempt()?;
         let next = match problem.settings.method {
             Method::FixedRk4 { step } => {
                 let grid = step.mul_add(f64::from(runtime.work.attempts), start);
                 validate_endpoint(now.seconds, end, grid.min(end))?
             }
-            Method::AdaptiveRk4 { .. } => endpoint(now.seconds, end, proposed)?,
+            Method::AdaptiveRk4 { .. } => {
+                endpoint(now.seconds, end, proposed.expect("validated step"))?
+            }
         };
         let dt = next - now.seconds;
         let trial = rk::attempt(runtime, problem.settings.method, &now, next)?;
@@ -222,11 +313,12 @@ fn run<const N: usize>(
             } else {
                 (0.9 * estimate.max_scaled.powf(-0.2)).clamp(0.2, 5.0)
             };
-            proposed = if factor >= max_step / dt {
+            let suggestion = if factor >= max_step / dt {
                 max_step
             } else {
                 (dt * factor).max(min_step)
             };
+            *proposed = Some(suggestion);
             if estimate.max_scaled > 1.0 {
                 runtime.work.rejected += 1;
                 if dt <= min_step {
@@ -236,7 +328,7 @@ fn run<const N: usize>(
                         "method.minStep",
                     ));
                 }
-                if proposed >= dt || endpoint(now.seconds, end, proposed)? >= next {
+                if suggestion >= dt || endpoint(now.seconds, end, suggestion)? >= next {
                     return Err(stalled());
                 }
                 continue;
@@ -250,7 +342,7 @@ fn run<const N: usize>(
         let event = events::first_crossing(
             runtime,
             conditions,
-            &mut values,
+            values,
             &now,
             &candidate,
             problem.settings.event,
@@ -259,7 +351,7 @@ fn run<const N: usize>(
         if let Some(hit) = &event
             && hit.sample.seconds == now.seconds
         {
-            return Ok(Some(hit.id));
+            return Ok(Some(Termination::Event { id: hit.id }));
         }
         if let Some(estimate) = trial.error {
             report.max_accepted_scaled_error = Some(
@@ -277,10 +369,10 @@ fn run<const N: usize>(
             if hit.interpolated {
                 report.warnings[1] = Some(Warning::EventStateInterpolated);
             }
-            return Ok(Some(hit.id));
+            return Ok(Some(Termination::Event { id: hit.id }));
         }
     }
-    Ok(None)
+    Ok(Some(Termination::EndReached))
 }
 
 fn endpoint(start: f64, end: f64, step: f64) -> RunResult<f64> {

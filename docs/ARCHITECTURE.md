@@ -56,3 +56,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-03 수치해석
 
 `crates/numerics`가 CPU f64 적분과 오차·수렴 진단, 범위·사건·작업량 검사 및 취소 경계를 소유한다. math 및 contracts를 사용하고 모델 콜백은 호출자가 제공한다. `crates/physics`에는 이후 검증할 물리 모델의 책임을 둔다. 공통 시간, 물리 상태의 외부 매핑과 Worker의 스케줄링 경계는 분리한다. [수치해석 엔진](NUMERICAL_ENGINE.md)
+
+## DEV-04 브라우저 실행 경계
+
+`packages/sim-worker/cpu`는 전용 Worker 생성과 CPU v2 명령을 관리한다. Worker에서 `crates/wasm`의 비공유 메모리 ABI를 통해 `crates/numerics`를 호출한다. 호스트는 요청형 최신 스냅샷과 최종 결과를 수신한다. DEV-04에서 동일 실행의 중복 명령은 재실행 없이 구조화 순번 오류를 반환한다. 오류나 종료 후에는 새 Worker 세대를 생성한다. [실행 상태와 모듈 경계](WASM_WORKER_ARCHITECTURE.md)
