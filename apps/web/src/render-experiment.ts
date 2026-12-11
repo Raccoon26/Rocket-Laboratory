@@ -1,11 +1,40 @@
 import type { RunConfig, Snapshot } from "@rocket-laboratory/contracts/cpu";
 import type { FrameDefinition } from "@rocket-laboratory/contracts/science";
 import type { RenderSnapshot } from "@rocket-laboratory/contracts/render";
+import { EXPERIMENT_PROFILES } from "@rocket-laboratory/contracts/inputs";
+import type { Accepted, ExperimentProfile, InputSnapshot } from "@rocket-laboratory/contracts/inputs";
+import { sameExperimentInput } from "@rocket-laboratory/contracts/science-link";
 import { CpuRuntimeError, CpuWorker } from "@rocket-laboratory/sim-worker/cpu";
 
-export const experiments = ["constant-force", "linear-damping", "free-rotor", "gravity-pair",
-  "circular-orbit", "elliptic-orbit"] as const;
-export type Experiment = typeof experiments[number];
+export const experiments = EXPERIMENT_PROFILES;
+export type Experiment = ExperimentProfile;
+
+export interface ExperimentControls {
+  pause(): Promise<void>;
+  resume(): Promise<void>;
+  cancel(): Promise<void>;
+}
+
+async function validate(cpu: CpuWorker, snapshot: InputSnapshot): Promise<Accepted> {
+  const { value } = await cpu.queryInputs({ kind: "validate", snapshot });
+  if (value.kind !== "accepted") throw new Error("exampleInputs");
+  return value.value;
+}
+
+export async function validateExperimentInput(snapshot: InputSnapshot, signal: AbortSignal): Promise<Accepted> {
+  const cpu = new CpuWorker();
+  const terminate = () => cpu.terminate();
+  signal.throwIfAborted();
+  signal.addEventListener("abort", terminate, { once: true });
+  try {
+    await cpu.initialize();
+    signal.throwIfAborted();
+    return await validate(cpu, snapshot);
+  } finally {
+    signal.removeEventListener("abort", terminate);
+    cpu.terminate();
+  }
+}
 
 export const educationFrame = {
   version: 1, frameId: "education-inertial", originId: "education-origin",
@@ -18,9 +47,11 @@ export function renderSnapshot(state: Snapshot): RenderSnapshot {
 }
 
 export async function runExperiment(fixture: Experiment, signal: AbortSignal,
-  begin: (runId: string) => void, update: (snapshot: Snapshot) => void) {
+  begin: (runId: string) => void, update: (snapshot: Snapshot) => void,
+  options?: { input: InputSnapshot; controls?: (controls: ExperimentControls | null) => void }) {
   const cpu = new CpuWorker();
   const terminate = () => cpu.terminate();
+  let candidate = options ? structuredClone(options.input) : null;
   let poll: ReturnType<typeof setTimeout> | undefined;
   let active = false;
 
@@ -39,33 +70,37 @@ export async function runExperiment(fixture: Experiment, signal: AbortSignal,
   signal.addEventListener("abort", terminate, { once: true });
   try {
     await cpu.initialize();
-    const { value: catalog } = await cpu.queryInputs({ kind: "catalog", profile: fixture });
-    if (catalog.kind !== "catalog" || !catalog.value.executable) throw new Error("exampleUnavailable");
-    const { modelId, modelVersion, fields } = catalog.value;
-    const { value: accepted } = await cpu.queryInputs({ kind: "validate", snapshot: {
-      version: 1, profile: fixture, modelId, modelVersion,
-      fields: fields.map(field => ({ fieldId: field.fieldId, unit: field.unit, value: field.defaultValue })),
-    } });
-    if (accepted.kind !== "accepted") throw new Error("exampleInputs");
+    if (!candidate) {
+      const { value: catalog } = await cpu.queryInputs({ kind: "catalog", profile: fixture });
+      if (catalog.kind !== "catalog" || !catalog.value.executable) throw new Error("exampleUnavailable");
+      const { modelId, modelVersion, fields } = catalog.value;
+      candidate = { version: 1, profile: fixture, modelId, modelVersion,
+        fields: fields.map(field => ({ fieldId: field.fieldId, unit: field.unit, value: field.defaultValue })) };
+    }
+    if (candidate.profile !== fixture) throw new Error("exampleInputs");
+    const accepted = await validate(cpu, candidate);
+    if (options && !sameExperimentInput(candidate, accepted.snapshot)) throw new Error("exampleInputs");
     signal.throwIfAborted();
     begin(cpu.runId);
     const config = {
-      fixture, input: accepted.value.snapshot, end: fixture.endsWith("-orbit") ? 2 * Math.PI : 0.75,
+      fixture, input: accepted.snapshot, end: fixture.endsWith("-orbit") ? 2 * Math.PI : 0.75,
       method: "fixed", step: 0.01, min: 0, max: 0, absolute: 0, relative: 0, attempts: 1000, rhs: 12000,
     } satisfies RunConfig;
     active = true;
     const result = cpu.run(config);
+    options?.controls?.({ pause: () => cpu.pause(), resume: () => cpu.resume(), cancel: () => cpu.cancel() });
     poll = setTimeout(() => void sample(), 40);
     const terminal = await result;
     active = false;
     signal.throwIfAborted();
     if (terminal.last) update(terminal.last);
-    return { terminal, input: accepted.value.snapshot };
+    return { terminal, input: accepted.snapshot };
   } finally {
     active = false;
     clearTimeout(poll);
     signal.removeEventListener("abort", terminate);
     cpu.terminate();
+    options?.controls?.(null);
   }
 }
 

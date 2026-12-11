@@ -13,6 +13,7 @@
     "./components": "./src/components.ts",
     "./assembly": "./src/assembly.ts",
     "./propulsion": "./src/propulsion.ts",
-    "./propulsion-lessons": "./src/propulsion-lessons.ts"
+    "./propulsion-lessons": "./src/propulsion-lessons.ts",
+    "./science-link": "./src/science-link.ts"
   }
 }

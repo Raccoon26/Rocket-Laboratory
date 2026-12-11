@@ -3,6 +3,7 @@ import { defaultQuantity, displayQuantity, MAX_NUMBER_TEXT, normalizeQuantity } 
 import type { InputIssue, NumberFormat, QuantityDraft } from "@rocket-laboratory/contracts/inputs";
 import type { InputField } from "@rocket-laboratory/contracts/science";
 import type { InputText } from "@rocket-laboratory/i18n/inputs";
+import "./quantity-input.css";
 
 export function inputMessage(text: InputText, issue: InputIssue): string {
   return text.issue(issue.number ?? (issue.fault?.field?.endsWith(".idealGas") ? "idealGas" : issue.fault?.code ?? "other"));

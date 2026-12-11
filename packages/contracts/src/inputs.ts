@@ -3,16 +3,19 @@ import type { AtmosphereRow, EnvironmentSample, VirtualProfile } from "./environ
 import { fieldValueInSi, inputFieldContract } from "./science";
 import type { Fault, InputField } from "./science";
 import { convertUnit } from "./units";
+import { EXPERIMENT_PROFILES } from "./input-profiles";
 
-export const INPUT_BYTES = 8192;
+export { EXPERIMENT_PROFILES, INPUT_BYTES, isExperimentProfile } from "./input-profiles";
+export type { ExperimentProfile } from "./input-profiles";
 export const INPUT_REPLY_BYTES = 8192;
 export const MAX_VIRTUAL_ROWS = 32;
 export const MAX_NUMBER_TEXT = 96;
 export const PROFILES = [
-  "constant-force", "linear-damping", "free-rotor", "gravity-pair", "circular-orbit", "elliptic-orbit",
+  ...EXPERIMENT_PROFILES,
   "geometric-atmosphere", "geopotential-atmosphere", "wgs84", "sphere", "earth-spin", "virtual-vacuum", "virtual-gas",
 ] as const;
 export type Profile = typeof PROFILES[number];
+
 export type InputValue = Readonly<{ fieldId: string; unit: string; value: number }>;
 export type VirtualDetails = Readonly<Pick<VirtualProfile, "id" | "name" | "description" | "weather"> & { rows: readonly AtmosphereRow[] }>;
 export type InputSnapshot = Readonly<{

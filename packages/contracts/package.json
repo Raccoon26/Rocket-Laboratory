@@ -13,6 +13,8 @@
     "./assembly-editor": "./src/assembly-editor.ts",
     "./propulsion-catalog": "./src/propulsion-catalog.ts",
     "./engine-education": "./src/engine-education.ts",
+    "./experiment-catalog": "./src/experiment-catalog.ts",
+    "./science-link": "./src/science-link.ts",
     "./vehicle-fixtures": "./src/vehicle-fixtures.ts",
     "./units": "./src/units.ts",
     "./cpu": "./src/cpu.ts",

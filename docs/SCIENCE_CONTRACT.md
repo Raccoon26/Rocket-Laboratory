@@ -54,3 +54,7 @@ v1 이전과 이후 버전은 지원하지 않는 버전으로 거부한다. DEV
 ## DEV-08 렌더링 소비자
 
 `RenderSnapshot`은 공통 `ScienceState`와 교육 사건 참조를 읽기 전용으로 전달한다. 좌표계·runId·시간·출력 순번·사건 순번이 맞지 않으면 Canvas의 승인 상태는 유지된다. 화면 단위는 CSS 픽셀이며 `FrameTransform`의 과학 좌표 변환과 구분한다. [투영과 계약](RENDER_2D.md)
+
+## 승인된 입력 참조
+
+독립 링크의 PhysicsProfile은 CPU v2 Worker가 수락한 InputSnapshot v1의 불변 사본을 보유한다. 연결 실험은 실행 직전에 같은 Worker로 다시 검증한다. ScienceState와 수치 계산 결과는 기존 CPU f64 계약을 사용한다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)

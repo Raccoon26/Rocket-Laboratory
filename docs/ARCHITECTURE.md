@@ -102,3 +102,7 @@ React 편집본, 지역별 파싱, canonical `InputSnapshot`, CPU v2 Worker와 R
 DEV-09A는 기존 web → contracts → render-2d 경로에서 검증된 임시 외형을 그린다. 확정 시 조립 revision을 만든다. Worker와 과학 계약은 기존 실행 경로를 사용한다. [공통 외형 데이터](COMPONENT_SHAPES.md)
 
 DEV-09B의 공통 조립 작업은 후보를 만들어 VehicleDesign 검증에 보낸다. 웹은 선택·편집 양식·관찰 상태와 확정 디자인을 분리하고, 공통 이력은 UTF-8 페이로드를 제한한다. [구조와 이력](ASSEMBLY_EDITOR.md)
+
+## 조립 화면의 물리 실험
+
+조립 화면은 물리 실험 패널을 필요할 때 로드한다. 입력 검토와 수치 입력 컴포넌트를 공유하고, 관찰 검토와 Canvas 결과 컴포넌트를 공유한다. CPU Worker는 입력 확인 및 실험 시작 시 초기화한다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)

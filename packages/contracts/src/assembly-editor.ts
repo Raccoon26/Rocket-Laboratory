@@ -1,10 +1,12 @@
 import { componentKinds, defaultAppearance, legacyKinds } from "./component-shapes";
 import { composeVisual, rotateVisual } from "./vehicle-scene";
 import { VEHICLE_VERSION, decodeVehicle, encodeVehicle, reviseVehicle, vehicleId, vehicleLimits } from "./vehicle";
-import type { PartKind, VehicleDesign, VehicleErrorCode, VehiclePart, VehicleResult, VisualPose, VisualRotation, VisualSlot, VisualVector } from "./vehicle";
+import type { PartKind, PhysicsProfile, VehicleDesign, VehicleErrorCode, VehiclePart, VehicleResult, VisualPose, VisualRotation, VisualSlot, VisualVector } from "./vehicle";
 import { decodeEngineEducation, editEngineEducation, emptyEngineEducation, encodeEngineEducation,
   reconcileEngineEducation, restoreEngineEducation } from "./engine-education";
 import type { EngineEducation, EngineEducationInput } from "./engine-education";
+import { decodeScienceLinks, editScienceLink, emptyScienceLinks, encodeScienceLinks, reconcileScienceLinks, restoreScienceLinks } from "./science-link";
+import type { ScienceLinks, ScienceOrigin } from "./science-link";
 
 export const defaultPlacement: VisualPose = { offset: [0, 0, 0], orientation: [1, 0, 0, 0] };
 export const assemblyHistoryLimits = { entries: 32, bytes: 512 * 1024 } as const;
@@ -373,6 +375,7 @@ export function editAssembly(design: VehicleDesign, edit: AssemblyEdit, createId
 export interface AssemblyHistory {
   readonly present: VehicleDesign;
   readonly education: EngineEducation;
+  readonly science: ScienceLinks;
   readonly past: readonly Uint8Array[];
   readonly future: readonly Uint8Array[];
 }
@@ -380,7 +383,7 @@ export interface AssemblyHistory {
 const utf8 = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 export function startAssemblyHistory(present: VehicleDesign, education = emptyEngineEducation(present)): AssemblyHistory {
-  return { present, education, past: [], future: [] };
+  return { present, education, science: emptyScienceLinks(present), past: [], future: [] };
 }
 
 export function assemblyHistorySize(history: AssemblyHistory) {
@@ -392,19 +395,25 @@ function snapshot(history: AssemblyHistory): VehicleResult<Uint8Array> {
   if (!wire.ok) return wire;
   const education = encodeEngineEducation(history.education, history.present);
   if (!education.ok) return education;
-  // Both JSON documents are compact and escape newlines inside string values.
-  return { ok: true, value: utf8.encode(history.education.engines.length || history.education.educationRevision !== 1
-    ? wire.value + "\n" + education.value : wire.value) };
+  const science = encodeScienceLinks(history.science, history.present, history.education);
+  if (!science.ok) return science;
+  // Compact JSON escapes newlines inside values, so each document occupies one line.
+  const includesScience = history.science.current !== null || history.science.revision !== 1;
+  const documents = [wire.value];
+  if (includesScience || history.education.engines.length || history.education.educationRevision !== 1) documents.push(education.value);
+  if (includesScience) documents.push(science.value);
+  return { ok: true, value: utf8.encode(documents.join("\n")) };
 }
 
-function recordHistory(history: AssemblyHistory, present: VehicleDesign, education: EngineEducation): VehicleResult<AssemblyHistory> {
-  if (history.present === present && history.education === education) return { ok: true, value: history };
+function recordHistory(history: AssemblyHistory, present: VehicleDesign, education: EngineEducation,
+  science: ScienceLinks): VehicleResult<AssemblyHistory> {
+  if (history.present === present && history.education === education && history.science === science) return { ok: true, value: history };
   const entry = snapshot(history);
   if (!entry.ok) return entry;
   const past = [...history.past, entry.value].slice(-assemblyHistoryLimits.entries);
   let bytes = past.reduce((total, item) => total + item.byteLength, 0);
   while (bytes > assemblyHistoryLimits.bytes) bytes -= past.shift()!.byteLength;
-  return { ok: true, value: { present, education, past, future: [] } };
+  return { ok: true, value: { present, education, science, past, future: [] } };
 }
 
 export function recordAssembly(history: AssemblyHistory, design: VehicleDesign,
@@ -417,13 +426,23 @@ export function recordAssembly(history: AssemblyHistory, design: VehicleDesign,
   const accepted = frozen(design);
   if (!accepted.ok) return accepted;
   const education = reconcileEngineEducation(history.education, accepted.value, copiedParts);
-  return education.ok ? recordHistory(history, accepted.value, education.value) : education;
+  if (!education.ok) return education;
+  const science = reconcileScienceLinks(history.science, accepted.value, education.value);
+  return science.ok ? recordHistory(history, accepted.value, education.value, science.value) : science;
 }
 
 export function recordEngineSetting(history: AssemblyHistory, partId: string,
   input: EngineEducationInput | null): VehicleResult<AssemblyHistory> {
   const education = editEngineEducation(history.education, history.present, partId, input);
-  return education.ok ? recordHistory(history, history.present, education.value) : education;
+  if (!education.ok) return education;
+  const science = reconcileScienceLinks(history.science, history.present, education.value);
+  return science.ok ? recordHistory(history, history.present, education.value, science.value) : science;
+}
+
+export function recordScienceLink(history: AssemblyHistory, profile: PhysicsProfile | null,
+  origin: ScienceOrigin | null = null): VehicleResult<AssemblyHistory> {
+  const science = editScienceLink(history.science, history.present, history.education, profile, origin);
+  return science.ok ? recordHistory(history, history.present, history.education, science.value) : science;
 }
 
 export function travelAssembly(history: AssemblyHistory, direction: "undo" | "redo"): VehicleResult<AssemblyHistory> {
@@ -433,13 +452,18 @@ export function travelAssembly(history: AssemblyHistory, direction: "undo" | "re
   if (!entry) return { ok: true, value: history };
   let wire: string;
   try { wire = decoder.decode(entry); } catch { return issue("invalidJson", "$"); }
-  const separator = wire.indexOf("\n");
-  const previous = decodeVehicle(separator === -1 ? wire : wire.slice(0, separator));
+  const documents = wire.split("\n", 4);
+  if (documents.length > 3) return issue("invalidJson", "$");
+  const [visualWire, educationWire, scienceWire] = documents;
+  const previous = decodeVehicle(visualWire!);
   if (!previous.ok) return previous;
   if (previous.value.designId !== history.present.designId) return issue("identifier", "designId");
-  const previousEducation = separator === -1 ? { ok: true as const, value: emptyEngineEducation(previous.value) }
-    : decodeEngineEducation(wire.slice(separator + 1), previous.value);
+  const previousEducation = educationWire === undefined ? { ok: true as const, value: emptyEngineEducation(previous.value) }
+    : decodeEngineEducation(educationWire, previous.value);
   if (!previousEducation.ok) return previousEducation;
+  const previousScience = scienceWire === undefined ? { ok: true as const, value: emptyScienceLinks(previous.value) }
+    : decodeScienceLinks(scienceWire, previous.value, previousEducation.value);
+  if (!previousScience.ok) return previousScience;
   const currentVisualRevision = history.present.visualRevision;
   const comparable = { ...previous.value, visualRevision: currentVisualRevision };
   const restored = JSON.stringify(comparable) === JSON.stringify(history.present)
@@ -447,6 +471,8 @@ export function travelAssembly(history: AssemblyHistory, direction: "undo" | "re
   if (!restored.ok) return restored;
   const education = restoreEngineEducation(history.education, previousEducation.value, restored.value);
   if (!education.ok) return education;
+  const science = restoreScienceLinks(history.science, previousScience.value, restored.value, education.value);
+  if (!science.ok) return science;
   const current = snapshot(history);
   if (!current.ok) return current;
   const past = undo ? source.slice(0, -1) : [...history.past, current.value];
@@ -455,5 +481,5 @@ export function travelAssembly(history: AssemblyHistory, direction: "undo" | "re
   const protectedStack = undo ? future : past;
   const distantStack = undo ? past : future;
   while (bytes > assemblyHistoryLimits.bytes) bytes -= (distantStack.shift() ?? protectedStack.shift()!).byteLength;
-  return { ok: true, value: { present: restored.value, education: education.value, past, future } };
+  return { ok: true, value: { present: restored.value, education: education.value, science: science.value, past, future } };
 }

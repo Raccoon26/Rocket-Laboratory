@@ -70,3 +70,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-09C 엔진 교육 설정
 
 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 엔진 외형을 고르고 **엔진 설정**을 엽니다. 추진 방식과 연료 종류를 선택해 개념 설명을 읽고 엔진마다 학습 메모를 남길 수 있습니다. [사용 방법과 출처](docs/PROPULSION_EDUCATION.md) · [검증](docs/DEV-09C_COMPLETION.md)
+
+## DEV-09D 독립 물리 실험
+
+[로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **물리 실험**을 열고 실험 조건을 직접 입력합니다. **입력값 확인 → 실험 연결 → 실험 시작** 순서로 진행합니다. 독립 실험 결과에는 실험 물체의 위치와 속력, 진행 방향이 표시됩니다. 로켓 외형과 엔진 학습 설정은 별도로 편집할 수 있습니다. [사용 방법과 데이터 계약](docs/SCIENCE_INPUT_LINK.md) · [검증](docs/DEV-09D_COMPLETION.md)
