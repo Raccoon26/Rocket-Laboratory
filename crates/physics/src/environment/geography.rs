@@ -13,11 +13,13 @@ use super::{EnvironmentKind, ModelMetadata, bounded, interval};
 const A_M: f64 = 6_378_137.0;
 const F: f64 = 1.0 / 298.257223563;
 const B_M: f64 = A_M * (1.0 - F);
-const MIN_HEIGHT_M: f64 = -10_000.0;
-const MAX_HEIGHT_M: f64 = 100_000.0;
+pub(crate) const MIN_HEIGHT_M: f64 = -10_000.0;
+pub(crate) const MAX_HEIGHT_M: f64 = 100_000.0;
+pub(crate) const MAX_LATITUDE_DEG: f64 = 90.0;
+pub(crate) const MAX_LONGITUDE_DEG: f64 = 180.0;
 const HEIGHT_ROUNDOFF_M: f64 = 1e-7;
 const OMEGA_RAD_PER_S: f64 = 7.292115e-5;
-const MAX_SPIN_SECONDS: f64 = 604_800.0;
+pub(crate) const MAX_SPIN_SECONDS: f64 = 604_800.0;
 pub const EARTH_SPIN_EPOCH: &str = "education-spin-zero-v1";
 const NGA: &str = "https://earth-info.nga.mil/?action=wgs84&dir=wgs84";
 const EARTH_FIXED: &str = "education-spin-fixed";
@@ -41,7 +43,7 @@ impl EarthShape {
         }
     }
 
-    fn metadata(self) -> ModelMetadata {
+    pub(crate) fn metadata(self) -> ModelMetadata {
         let (frame_id, data_version, scope, approximate) = match self {
             Self::Wgs84 => (
                 "reference-wgs84-fixed",
@@ -133,11 +135,16 @@ pub fn geodetic_to_cartesian(
     surface: EarthShape,
     coordinate: Geodetic,
 ) -> ContractResult<GeographicSample> {
-    let latitude_deg = bounded(coordinate.latitude_deg, -90.0, 90.0, "latitudeDeg")?;
+    let latitude_deg = bounded(
+        coordinate.latitude_deg,
+        -MAX_LATITUDE_DEG,
+        MAX_LATITUDE_DEG,
+        "latitudeDeg",
+    )?;
     let longitude_deg = longitude(bounded(
         coordinate.longitude_deg,
-        -180.0,
-        180.0,
+        -MAX_LONGITUDE_DEG,
+        MAX_LONGITUDE_DEG,
         "longitudeDeg",
     )?);
     let height_m = bounded(coordinate.height_m, MIN_HEIGHT_M, MAX_HEIGHT_M, "heightM")?;

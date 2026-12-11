@@ -84,3 +84,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-06 독립 환경 조회
 
 `rocket_physics::environment`는 `rocket_math`와 `rocket_contracts`의 SI·좌표·상대시간을 사용한다. CPU Worker가 유휴 상태일 때 별도의 고정 길이 WASM 입력과 제한된 응답으로 조회한다. 수치 적분 상태, `ScienceState`, GPU 관리자 및 렌더러로의 의존성을 추가하지 않았다. [환경 모델 및 입력 범위](ENVIRONMENT_PHYSICS.md)
+
+## DEV-07 사용자 입력 경계
+
+React 편집본, 지역별 파싱, canonical `InputSnapshot`, CPU v2 Worker와 Rust 등록부를 단계별로 분리한다. 환경 조회와 교육용 적분은 각각 기존 진입점에서 동일 스냅샷을 재검증한다. 그래픽 모듈은 입력에 의존하지 않는다. [공통 입력 계약](PHYSICS_INPUT_SYSTEM.md)

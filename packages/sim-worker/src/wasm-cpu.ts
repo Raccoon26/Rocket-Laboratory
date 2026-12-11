@@ -4,6 +4,8 @@ import { CPU_FIXTURES, cpuFault, MAX_BATCH_ROWS, MAX_EDUCATION_BYTES, validFault
 import type { Capabilities, CpuFault, EducationSnapshot, RunConfig, Snapshot } from "@rocket-laboratory/contracts/cpu";
 import { ENVIRONMENT_INPUT_BYTES, ENVIRONMENT_OUTPUT_BYTES, validEnvironmentSample } from "@rocket-laboratory/contracts/environment";
 import type { EnvironmentRequest, EnvironmentSample } from "@rocket-laboratory/contracts/environment";
+import { INPUT_BYTES, INPUT_REPLY_BYTES, validInputReply } from "@rocket-laboratory/contracts/inputs";
+import type { InputCommand, InputReply } from "@rocket-laboratory/contracts/inputs";
 
 type Kernel = {
   memory: WebAssembly.Memory;
@@ -12,11 +14,14 @@ type Kernel = {
   kernel_release(): void;
 };
 
+type StartSettings = [number, number, number, number, number, number, number, number, number, number];
 type Engine = Kernel & {
   engine_abi(): number;
   engine_version_ptr(): number;
   engine_version_len(): number;
-  engine_start(...settings: [number, number, number, number, number, number, number, number, number, number]): number;
+  engine_start(...settings: StartSettings): number;
+  engine_start_input(length: number, ...settings: StartSettings): number;
+  input_request(length: number): number;
   engine_advance(attempts: number): number;
   engine_cancel(): void;
   engine_reset(): void;
@@ -33,6 +38,8 @@ type Engine = Kernel & {
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const encoder = new TextEncoder();
+type WireResult<T> = { ok: true; value: T; computeMs: number; wireBytes: number; memoryBytes: number }
+  | { ok: false; error: CpuFault };
 type BatchMode = "scalar" | "auto";
 
 async function asset(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
@@ -88,6 +95,7 @@ function calibrate(scalar: Kernel, simd: Kernel) {
 export class WasmCpu {
   #education = false;
   #workMs = 0;
+  #startError: CpuFault | null = null;
 
   private constructor(
     private readonly core: Engine,
@@ -143,8 +151,21 @@ export class WasmCpu {
 
   start(config: RunConfig): boolean {
     const fixture = CPU_FIXTURES[config.fixture];
-    const started = this.core.engine_start(fixture, config.method === "fixed" ? 0 : 1,
-      config.end, config.step, config.min, config.max, config.absolute, config.relative, config.attempts, config.rhs) === 1;
+    this.#startError = null;
+    const args: StartSettings = [fixture, config.method === "fixed" ? 0 : 1,
+      config.end, config.step, config.min, config.max, config.absolute, config.relative, config.attempts, config.rhs];
+    let started: boolean;
+    if (config.input) {
+      const length = this.#write(config.input, INPUT_BYTES);
+      if (!length) {
+        this.#startError = cpuFault("InvalidInitialState", "LIMIT_EXCEEDED", "inputs.bytes");
+        return false;
+      }
+      started = this.core.engine_start_input(length, ...args) === 1;
+      if (!started) this.core.environment_reset();
+    } else {
+      started = this.core.engine_start(...args) === 1;
+    }
     if (started) {
       this.#education = fixture >= CPU_FIXTURES["constant-force"];
       this.#workMs = 0;
@@ -207,6 +228,7 @@ export class WasmCpu {
   }
 
   error(): CpuFault {
+    if (this.#startError) return this.#startError;
     try {
       const data: unknown = JSON.parse(text(this.core.memory, this.core.engine_error_ptr(), this.core.engine_error_len()));
       if (validFault(data)) return data;
@@ -214,33 +236,48 @@ export class WasmCpu {
     return cpuFault("WasmFault", "NUMERIC_ERROR", "wasm");
   }
 
-  queryEnvironment(query: EnvironmentRequest): { ok: true; value: EnvironmentSample; computeMs: number;
-    wireBytes: number; memoryBytes: number } | { ok: false; error: CpuFault } {
+  #write(query: unknown, limit: number): number {
+    const input = encoder.encode(JSON.stringify(query));
+    if (input.byteLength > limit) return 0;
+    const inputPtr = this.core.environment_input_ptr();
+    if (!inputPtr) throw new Error("Missing input buffer.");
+    new Uint8Array(this.core.memory.buffer, inputPtr, input.length).set(input);
+    return input.length;
+  }
+
+  queryEnvironment(query: EnvironmentRequest): WireResult<EnvironmentSample> {
+    return this.#wire(query, this.core.environment_query, ENVIRONMENT_INPUT_BYTES, ENVIRONMENT_OUTPUT_BYTES,
+      validEnvironmentSample, "Environment", "environment");
+  }
+
+  queryInputs(query: InputCommand): WireResult<InputReply> {
+    return this.#wire(query, this.core.input_request, INPUT_BYTES, INPUT_REPLY_BYTES, validInputReply, "Input", "inputs");
+  }
+
+  #wire<T>(query: unknown, execute: (length: number) => number, inputLimit: number, outputLimit: number,
+    validate: (value: unknown) => value is T, kind: string, field: string): WireResult<T> {
     try {
-      const input = encoder.encode(JSON.stringify(query));
-      if (input.byteLength > ENVIRONMENT_INPUT_BYTES) {
-        return { ok: false, error: cpuFault("EnvironmentInput", "LIMIT_EXCEEDED", "environment.requestBytes") };
+      const length = this.#write(query, inputLimit);
+      if (!length) {
+        return { ok: false, error: cpuFault(kind + "Input", "LIMIT_EXCEEDED", field + ".requestBytes") };
       }
-      const inputPtr = this.core.environment_input_ptr();
-      if (!inputPtr) throw new Error("Missing environment input.");
-      new Uint8Array(this.core.memory.buffer, inputPtr, input.length).set(input);
       const start = performance.now();
-      const output = this.core.environment_query(input.byteLength);
+      const output = execute(length);
       const computeMs = performance.now() - start;
       const wireBytes = this.core.environment_output_len();
-      if (!output || !wireBytes) throw new Error("Missing environment output.");
-      const result: unknown = JSON.parse(text(this.core.memory, output, wireBytes, ENVIRONMENT_OUTPUT_BYTES));
+      if (!output || !wireBytes) throw new Error("Missing query output.");
+      const result: unknown = JSON.parse(text(this.core.memory, output, wireBytes, outputLimit));
       if (typeof result === "object" && result !== null && Object.keys(result).length === 1) {
-        if ("Ok" in result && validEnvironmentSample(result.Ok)) {
+        if ("Ok" in result && validate(result.Ok)) {
           return { ok: true, value: result.Ok, computeMs, wireBytes, memoryBytes: this.core.memory.buffer.byteLength };
         }
         if ("Err" in result) {
-          const error = { kind: "EnvironmentQuery", fault: result.Err };
+          const error = { kind: kind + "Query", fault: result.Err };
           if (validFault(error)) return { ok: false, error };
         }
       }
     } catch { /* The transport failure does not mutate the integration session. */ }
-    return { ok: false, error: cpuFault("EnvironmentTransport", "NUMERIC_ERROR", "environment") };
+    return { ok: false, error: cpuFault(kind + "Transport", "NUMERIC_ERROR", field) };
   }
 
   batch(input: ArrayBuffer, mode: BatchMode) {

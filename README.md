@@ -48,3 +48,5 @@ DEV-04B의 검증 페이지에서 DEV-04와 같은 배열 제곱합을 전용 We
 `cpu-check.html`의 기존 검증 진입점에서 질점의 일·에너지, 무토크 강체, 두 가상 물체의 중력과 원·타원 운동을 CPU f64로 시험합니다. [과학 원리와 적용 범위](docs/CLASSICAL_PHYSICS.md) · [DEV-05 완료 보고서](docs/DEV-05_COMPLETION.md)
 
 DEV-06의 환경 조회는 같은 진입점의 CPU Worker에서 표준 대기, 정적 지리 좌표, 합성 회전 및 가상 프로필 유효성을 검사합니다. [환경 모델과 한계](docs/ENVIRONMENT_PHYSICS.md) · [DEV-06 완료 보고서](docs/DEV-06_COMPLETION.md)
+
+DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-check.html`에서 열 수 있습니다. [입력 방식과 적용 범위](docs/PHYSICS_INPUT_SYSTEM.md) · [DEV-07 완료 기록](docs/DEV-07_COMPLETION.md)

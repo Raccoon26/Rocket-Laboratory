@@ -3,5 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/foundation.ts"
+  "exports": {
+    ".": "./src/foundation.ts",
+    "./inputs": "./src/inputs.ts",
+    "./locale": "./src/locale.ts"
+  }
 }

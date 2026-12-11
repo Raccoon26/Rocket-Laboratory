@@ -1,6 +1,8 @@
 import spec from "../spec/science-v1.json";
 import { ENVIRONMENT_OUTPUT_BYTES, validEnvironmentRequest, validEnvironmentSample } from "./environment";
 import type { EnvironmentRequest, EnvironmentSample } from "./environment";
+import { INPUT_REPLY_BYTES, validInputCommand, validInputReply, validInputSnapshot } from "./inputs";
+import type { InputCommand, InputReply, InputSnapshot } from "./inputs";
 import { scienceStateContract } from "./science";
 import type { Fault, ScienceState } from "./science";
 
@@ -33,6 +35,7 @@ export interface RunConfig {
   relative: number;
   attempts: number;
   rhs: number;
+  input?: InputSnapshot;
 }
 
 export interface Capabilities {
@@ -94,6 +97,7 @@ export type CommandBody =
   | { kind: "init"; simd: boolean }
   | { kind: "run"; config: RunConfig }
   | { kind: "environment"; query: EnvironmentRequest }
+  | { kind: "input"; query: InputCommand }
   | { kind: "pause" | "resume" | "poll" | "checkpoint" | "cancel" | "close" }
   | { kind: "batch"; input: ArrayBuffer; mode: "scalar" | "auto" };
 export type ResponseBody =
@@ -102,6 +106,7 @@ export type ResponseBody =
   | { kind: "report"; result: Terminal }
   | { kind: "batch"; output: ArrayBuffer; mode: "scalar" | "simd"; copyMs: number; computeMs: number; memoryBytes: number }
   | { kind: "environment"; value: EnvironmentSample; computeMs: number; wireBytes: number; memoryBytes: number }
+  | { kind: "input"; value: InputReply; computeMs: number; wireBytes: number; memoryBytes: number }
   | { kind: "rejected"; error: CpuFault };
 export type CpuCommand = Envelope & { body: CommandBody };
 export type CpuResponse = Envelope & { body: ResponseBody };
@@ -128,8 +133,9 @@ const isBuffer = (b: unknown, stride: number): b is ArrayBuffer =>
   b instanceof ArrayBuffer && b.byteLength >= stride && b.byteLength <= MAX_BATCH_ROWS * stride && b.byteLength % stride === 0;
 
 export function validConfig(c: unknown): c is RunConfig {
-  return shape(c, "fixture", "method", "end", "step", "min", "max", "absolute", "relative", "attempts", "rhs")
-    && typeof c.fixture === "string" && Object.hasOwn(CPU_FIXTURES, c.fixture)
+  const keys = ["fixture", "method", "end", "step", "min", "max", "absolute", "relative", "attempts", "rhs"];
+  if (!shape(c, ...keys) && !(shape(c, ...keys, "input") && validInputSnapshot(c.input))) return false;
+  return typeof c.fixture === "string" && Object.hasOwn(CPU_FIXTURES, c.fixture)
     && finite(c.end) && c.end >= 0 && c.end <= 64
     && finite(c.step) && c.step > 0 && finite(c.min) && finite(c.max) && finite(c.absolute) && finite(c.relative)
     && count(c.attempts, 1_000_000) && c.attempts > 0 && count(c.rhs, 16_000_000) && c.rhs > 0
@@ -152,6 +158,7 @@ export function cpuCommand(v: unknown): CpuCommand | null {
   if (shape(b, "kind", "simd") && b.kind === "init" && typeof b.simd === "boolean") return v as CpuCommand;
   if (shape(b, "kind", "config") && b.kind === "run" && validConfig(b.config)) return v as CpuCommand;
   if (shape(b, "kind", "query") && b.kind === "environment" && validEnvironmentRequest(b.query)) return v as CpuCommand;
+  if (shape(b, "kind", "query") && b.kind === "input" && validInputCommand(b.query)) return v as CpuCommand;
   if (shape(b, "kind", "input", "mode") && b.kind === "batch" && isBuffer(b.input, 16)
     && (b.mode === "scalar" || b.mode === "auto")) return v as CpuCommand;
   return shape(b, "kind") && typeof b.kind === "string"
@@ -246,6 +253,9 @@ export function cpuResponse(v: unknown): CpuResponse | null {
   if (shape(b, "kind", "value", "computeMs", "wireBytes", "memoryBytes") && b.kind === "environment"
     && duration(b.computeMs) && count(b.wireBytes, ENVIRONMENT_OUTPUT_BYTES) && b.wireBytes > 0
     && count(b.memoryBytes, 16 * 1024 * 1024) && b.memoryBytes > 0 && validEnvironmentSample(b.value)) return v as CpuResponse;
+  if (shape(b, "kind", "value", "computeMs", "wireBytes", "memoryBytes") && b.kind === "input"
+    && duration(b.computeMs) && count(b.wireBytes, INPUT_REPLY_BYTES) && b.wireBytes > 0
+    && count(b.memoryBytes, 16 * 1024 * 1024) && b.memoryBytes > 0 && validInputReply(b.value)) return v as CpuResponse;
   if (shape(b, "kind", "error") && b.kind === "rejected" && validFault(b.error)) return v as CpuResponse;
   if (shape(b, "kind", "result") && b.kind === "report") {
     const t = b.result;

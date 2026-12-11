@@ -2,7 +2,7 @@ use std::{cell::RefCell, num::NonZeroU32, sync::OnceLock};
 
 use rocket_contracts::{ErrorCode, Fault, SimulationTime};
 use rocket_numerics::{EventSettings, Execution, Limits, Method, Settings};
-use rocket_physics::{COMPONENTS, Fixture, Model, education_clock};
+use rocket_physics::{COMPONENTS, Model, education_clock};
 
 use crate::engine::{OUTPUT_LEN, set_error};
 
@@ -27,7 +27,7 @@ pub fn active() -> bool {
     JOB.with_borrow(Option::is_some)
 }
 
-pub fn start(fixture: Fixture, method: Method<2>, limits: Limits, end: f64) -> bool {
+pub fn start(model: Model, method: Method<2>, limits: Limits, end: f64) -> bool {
     let method = match method {
         Method::FixedRk4 { step } => Method::FixedRk4 { step },
         Method::AdaptiveRk4 {
@@ -49,13 +49,6 @@ pub fn start(fixture: Fixture, method: Method<2>, limits: Limits, end: f64) -> b
         limits,
         state_bounds: None,
         event: EventSettings::default(),
-    };
-    let model = match fixture.model() {
-        Ok(model) => model,
-        Err(fault) => {
-            set_error("InvalidInitialState", &fault);
-            return false;
-        }
     };
     let problem = match model.problem(clock(), end, settings, Some(model.metadata().reference)) {
         Ok(problem) => problem,
@@ -159,6 +152,7 @@ mod tests {
     use crate::engine::{engine_advance, engine_cancel, engine_reset, engine_start};
     use rocket_contracts::ScienceState;
     use rocket_numerics::{Termination, solve_with_control};
+    use rocket_physics::Fixture;
 
     #[test]
     fn all_registered_fixtures_match_the_native_science_state_and_work() {

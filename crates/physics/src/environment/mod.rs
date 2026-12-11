@@ -1,9 +1,10 @@
 //! Independent reference and fictional environments. No integration or external data I/O.
 
 mod atmosphere;
-mod geography;
-mod virtual_profile;
+pub(crate) mod geography;
+pub(crate) mod virtual_profile;
 
+pub(crate) use atmosphere::ATMOSPHERE_MODEL;
 pub use atmosphere::{
     Altitude, AltitudeKind, AtmosphereSample, GEOMETRIC_MAX_M, GEOPOTENTIAL_MAX_M, Layers, Region,
     ThermalSegment, altitude_input, atmosphere, layers,

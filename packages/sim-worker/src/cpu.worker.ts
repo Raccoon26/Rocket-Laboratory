@@ -139,6 +139,11 @@ port.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
       if (!result.ok) { reject(commandId, result.error); return; }
       const { value, computeMs, wireBytes, memoryBytes } = result;
       send(commandId, { kind: "environment", value, computeMs, wireBytes, memoryBytes });
+    } else if (body.kind === "input" && wasm && state === "READY") {
+      const result = wasm.queryInputs(body.query);
+      if (!result.ok) { reject(commandId, result.error); return; }
+      const { value, computeMs, wireBytes, memoryBytes } = result;
+      send(commandId, { kind: "input", value, computeMs, wireBytes, memoryBytes });
     } else if (body.kind === "batch" && wasm && state === "READY") {
       const result = wasm.batch(body.input, body.mode);
       if (!result) { reject(commandId, cpuFault("InvalidBatch", "INVALID_RANGE", "input")); return; }
