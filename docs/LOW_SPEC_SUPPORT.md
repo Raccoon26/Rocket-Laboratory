@@ -36,3 +36,7 @@ npm run build
 ## DEV-04C 자원 예약
 
 관리자는 대기·실행 건수 및 입력 보유 바이트와 실행 임시 자원에 독립 상한을 둔다. 저사양 설정은 슬롯을 직렬화하고 단일 Scalar WASM 중심의 더 작은 상한을 적용한다. CPU Worker의 기본 모듈 메모리 16 MiB와 GPU 요청 1 MiB 한도를 유지한다. [예약 용량](COMPUTE_MANAGER.md)
+
+## DEV-04D 저사양 회귀
+
+Intel Core 3 N350과 7.68 GiB RAM에서 CPU 단일 Worker와 합성 GPU·독립 Pool을 검증했다. 저사양 설정의 관리자 직렬화와 4건·입력 2 MiB·예약 6 MiB 상한은 모의 동시 작업으로 확인했다. 4 GiB 실기기 성능은 후속 검증 대상이다. [시험 범위](DEV-04D_COMPLETION.md)

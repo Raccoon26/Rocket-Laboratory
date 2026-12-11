@@ -1,14 +1,9 @@
 import { accuracyId, engineVersions, validId } from "./contracts";
 import type { Capabilities, ComputeMode, CpuPath, DecisionReason, GPUDeviceBinding, Path, Precision, Scope, TaskMetadata } from "./contracts";
 import { maxCpuMagnitude, maxRows, squaredNorm } from "@rocket-laboratory/contracts/synthetic";
-
-export type PerformanceEvidence = Readonly<{
-  basis: "end-to-end";
-  samples: number;
-  scalarMs: number;
-  candidateMs: number;
-  coldExtraMs: number;
-}>;
+import { endToEnd, validPerformance } from "./performance";
+import type { PerformanceEvidence } from "./performance";
+export type { PerformanceEvidence } from "./performance";
 
 export type Eligibility = Readonly<{
   id: string;
@@ -28,8 +23,6 @@ export type Eligibility = Readonly<{
 }>;
 
 export type Decision = { path: Path; reason: DecisionReason; record?: Eligibility };
-const performanceSavings = 0.15;
-const minSavingsMs = 0.25;
 
 export function sameBinding(a: GPUDeviceBinding | null | undefined, b: GPUDeviceBinding | null | undefined): boolean {
   return Boolean(a && b && a.key === b.key && a.epoch === b.epoch && a.generation === b.generation);
@@ -54,25 +47,39 @@ function valid(record: Eligibility): boolean {
     || (record.state !== "approved" && record.state !== "rejected")) return false;
   if (path === "gpu" && (!binding || typeof binding.key !== "string" || binding.key.length === 0 || binding.key.length > 256
     || !positiveInt(binding.epoch) || !positiveInt(binding.generation))) return false;
-  return !performance || (performance.basis === "end-to-end" && positiveInt(performance.samples)
-    && [performance.scalarMs, performance.candidateMs, performance.coldExtraMs].every(value => Number.isFinite(value) && value >= 0)
-    && performance.scalarMs > 0 && performance.candidateMs > 0);
+  if (record.approval === "product" && performance?.basis !== "paired-end-to-end") return false;
+  return performance === undefined || (Boolean(performance) && validPerformance(performance));
 }
 
 export class EligibilityRegistry {
   readonly #records: readonly Eligibility[];
+  readonly #timings = new Map<string, { warm: number; cold: number }>();
 
   constructor(records: readonly Eligibility[] = []) {
     if (records.length > 32 || !records.every(valid) || new Set(records.map(record => record.id)).size !== records.length) {
       throw new TypeError("Invalid eligibility record");
     }
     this.#records = structuredClone(records);
+    for (const { id, performance } of this.#records) {
+      this.#timings.set(id, { warm: endToEnd(performance, true), cold: endToEnd(performance, false) });
+    }
   }
 
-  matching(path: Eligibility["path"], scope: Scope, capabilities: Capabilities, task: TaskMetadata): readonly Eligibility[] {
+  estimatedMs(record: Eligibility, warm: boolean): number {
+    return this.#timings.get(record.id)?.[warm ? "warm" : "cold"] ?? Infinity;
+  }
+
+  matching(path: Eligibility["path"], scope: Scope, capabilities: Capabilities, task: TaskMetadata,
+    nowMs = performance.now()): readonly Eligibility[] {
     const r = task.resources;
     return this.#records.filter(record => {
       const range = record.range;
+      const evidence = record.performance;
+      if (evidence?.basis === "paired-end-to-end"
+        && (evidence.rows !== r.rows || evidence.session !== capabilities.qualificationSession
+          || evidence.lowSpec !== (capabilities.lowSpec === true)
+          || nowMs < evidence.observedAtMs || nowMs >= evidence.expiresAtMs)) return false;
+      if (scope === "product" && !Number.isFinite(this.estimatedMs(record, true))) return false;
       return record.path === path && record.approval === scope && record.state === "approved" && record.accuracy.passed
         && record.environmentKey === capabilities.environmentKey && r.rows >= range.minRows && r.rows <= range.maxRows
         && r.maxMagnitude <= range.maxMagnitude && (!r.containsZero || range.allowZero)
@@ -80,14 +87,6 @@ export class EligibilityRegistry {
         && (path !== "gpu" || !capabilities.gpuDevice || sameBinding(record.binding, capabilities.gpuDevice));
     });
   }
-}
-
-function endToEnd(record: Eligibility, warm: boolean): number {
-  const evidence = record.performance;
-  if (!evidence || evidence.samples < 3) return Infinity;
-  const total = evidence.candidateMs + (warm ? 0 : evidence.coldExtraMs);
-  const savings = evidence.scalarMs - total;
-  return savings >= minSavingsMs && savings >= evidence.scalarMs * performanceSavings ? total : Infinity;
 }
 
 export function decide(
@@ -101,7 +100,7 @@ export function decide(
       if (path === "simd" ? !capabilities.simdCandidate || task.resources.rows < 32_768
         : !capabilities.poolCandidate || task.resources.rows < 32_768) continue;
       for (const entry of registry.matching(path, scope, capabilities, task)) {
-        const ms = endToEnd(entry, path === cpuWarm);
+        const ms = registry.estimatedMs(entry, path === cpuWarm);
         if (ms < best) { best = ms; selected = entry; }
       }
     }
@@ -116,10 +115,10 @@ export function decide(
   if (!eligible.length) return cpu("NO_GPU_QUALIFICATION");
   if (!gpuFits) return cpu("GPU_BUDGET");
   if (mode === "hybrid" && gpuBusy) return cpu("GPU_BUSY");
+  const warm = Boolean(capabilities.gpuDevice);
   const record = mode === "auto" ? eligible
-    .filter(entry => Number.isFinite(endToEnd(entry, Boolean(capabilities.gpuDevice))))
-    .sort((a, b) => endToEnd(a, Boolean(capabilities.gpuDevice)) - endToEnd(b, Boolean(capabilities.gpuDevice)))[0]
-    : eligible[0];
+    .filter(entry => Number.isFinite(registry.estimatedMs(entry, warm)))
+    .sort((a, b) => registry.estimatedMs(a, warm) - registry.estimatedMs(b, warm))[0] : eligible[0];
   return record ? { path: "gpu", reason: "QUALIFIED_GPU", record } : cpu("NO_GPU_ADVANTAGE");
 }
 

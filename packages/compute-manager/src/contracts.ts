@@ -13,7 +13,7 @@ export const engineVersions: Readonly<Record<Path, string>> = {
   scalar: "dev04-wasm-f64-v1",
   simd: "dev04-wasm-f64-v1",
   pool: "dev04-wasm-f64-v1",
-  gpu: "dev04b-wgsl-f32-v1",
+  gpu: "dev04d-webgpu-f32-v2",
 };
 export const accuracyId = "squared-norm-2-reference-v1";
 
@@ -105,6 +105,9 @@ export type Diagnostics = Readonly<{
   evidenceId: string | null;
   queueMs: number;
   policyMs: number;
+  inputValidationMs: number;
+  inputSnapshotMs: number;
+  verificationMs: number;
   totalMs: number;
   timing: Readonly<Timing>;
   fallback: ErrorCode | null;
@@ -123,6 +126,8 @@ export type Submission = { accepted: true; sequence: number; result: Promise<Com
 
 export type Capabilities = Readonly<{
   environmentKey: string;
+  qualificationSession?: string;
+  lowSpec?: boolean;
   cpu: boolean;
   gpuApi: boolean;
   simdCandidate: boolean;

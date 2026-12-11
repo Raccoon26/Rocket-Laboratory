@@ -72,3 +72,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-04C 합성 디스패처
 
 `packages/compute-manager`가 승인·적격성·입력 소유권·제한 큐·실행기·검증·단일 결과 확정을 조율한다. CPU와 GPU 실행기는 독립적이며 CPU 권위 시뮬레이션과 워커 계약은 기존 모듈이 관리한다. [Compute Manager](COMPUTE_MANAGER.md)
+
+## DEV-04D 적격성 경계
+
+관리자는 동일 환경의 범위별 정확성 자료와 만료되는 전체 시간 증거를 확인한다. 제품 팩터리의 가속 레지스트리는 비어 있다. CPU 모듈과 수치해석의 GPU 의존성 없이 검증 페이지에서 합성 GPU와 Hybrid를 실행한다. [적격성](COMPUTE_ELIGIBILITY.md)

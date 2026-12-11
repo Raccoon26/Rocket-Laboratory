@@ -37,6 +37,9 @@ type Job = {
   fallback: ErrorCode | null;
   queueMs: number;
   policyMs: number;
+  inputValidationMs: number;
+  inputSnapshotMs: number;
+  verificationMs: number;
   timing: Timing;
   peakReserved: number;
   observedBytes: number | null;
@@ -82,7 +85,7 @@ export class ComputeManager {
     this.#registry = options.eligibility ?? new EligibilityRegistry();
     this.#budget = resources(options.lowSpec === true);
     this.#serial = mode !== "hybrid" || options.lowSpec === true;
-    this.#capabilities = { ...options.capabilities,
+    this.#capabilities = { ...options.capabilities, lowSpec: options.lowSpec === true,
       poolCandidate: options.capabilities.poolCandidate && !options.lowSpec,
       simdCandidate: options.capabilities.simdCandidate && !options.lowSpec,
       gpuDevice: null, gpuStatus: options.capabilities.gpuApi ? "unprobed" : "unavailable" };
@@ -100,6 +103,7 @@ export class ComputeManager {
     const startedAt = now();
     const metadata = validateRequest(request);
     if (!metadata) return { accepted: false, code: "INVALID_REQUEST" };
+    const inputValidationMs = now() - startedAt;
     if (metadata.runId !== this.options.runId) return { accepted: false, code: "WRONG_RUN" };
     if (this.#seen.has(metadata.taskId)) return { accepted: false, code: "DUPLICATE_TASK" };
     if (this.#seen.size >= admissionLimit) return { accepted: false, code: "RUN_LIMIT" };
@@ -107,7 +111,9 @@ export class ComputeManager {
       return { accepted: false, code: "BACKPRESSURE" };
     }
     const deadline = startedAt + metadata.timeoutMs;
+    const copyStart = now();
     const input = request.input.slice();
+    const inputSnapshotMs = now() - copyStart;
     const accepted = ++this.#accepted;
     let resolve!: Job["resolve"];
     const result = new Promise<Completion>(done => { resolve = done; });
@@ -116,6 +122,7 @@ export class ComputeManager {
       timer: setTimeout(() => this.#finish(job, "TIMED_OUT", "TIMED_OUT"), Math.max(0, deadline - now())),
       controller: new AbortController(), transitions: ["QUEUED"], attempts: [], active: false, final: false,
       chosen: null, actual: null, fallback: null, queueMs: 0, policyMs: 0, timing: idle(), peakReserved: 0,
+      inputValidationMs, inputSnapshotMs, verificationMs: 0,
       observedBytes: null, accuracy: null,
     };
     this.#jobs.set(metadata.taskId, job);
@@ -226,13 +233,17 @@ export class ComputeManager {
         job.timing.initializationMs += prepared.initializationMs;
         this.#capabilities = { ...this.#capabilities, gpuStatus: "ready", gpuDevice: prepared.binding };
         if (!sameBinding(decision.record?.binding, prepared.binding)) throw new ExecutionError("GPU_GENERATION");
+        if (this.scope === "product" && !this.#registry.matching("gpu", this.scope, this.#capabilities, job.metadata)
+          .some(record => record.id === decision.record?.id)) throw new ExecutionError("GPU_GENERATION");
         const result = await gpu.execute(prepared.binding, job.input, signal);
         if (!this.#current(job)) return;
         if (!sameBinding(result.binding, prepared.binding)) throw new ExecutionError("GPU_GENERATION");
         if (result.observedBytes > job.metadata.resources.rows * 16) throw new ExecutionError("GPU_RESOURCE");
         values = result.values;
         this.#recordExecution(job, "gpu", result.timing, result.observedBytes);
+        const verifyAt = now();
         const summary = values instanceof Float32Array && compareGpuSquaredNorm(job.input, values);
+        job.verificationMs += now() - verifyAt;
         if (!summary) throw new ExecutionError("ACCURACY");
         job.accuracy = Object.freeze(summary);
       } else {
@@ -242,7 +253,10 @@ export class ComputeManager {
         this.#cpuWarm = result.path;
         this.#recordExecution(job, result.path, result.timing, result.observedBytes);
         if (result.observedBytes > this.#budget.cpuWasmCeiling) throw new ExecutionError("CPU_FAILURE");
-        if (!(values instanceof Float64Array) || !matchesCpuSquaredNorm(job.input, values)) throw new ExecutionError("ACCURACY");
+        const verifyAt = now();
+        const verified = values instanceof Float64Array && matchesCpuSquaredNorm(job.input, values);
+        job.verificationMs += now() - verifyAt;
+        if (!verified) throw new ExecutionError("ACCURACY");
         job.accuracy = "exact-f64";
       }
       if (this.#current(job)) this.#finish(job, "COMPLETED", values);
@@ -300,6 +314,7 @@ export class ComputeManager {
       queueMs: job.queueMs, policyMs: job.policyMs, totalMs: now() - job.startedAt, timing: Object.freeze({ ...job.timing }),
       ownedInputBytes: job.metadata.resources.bytes, peakReservedBytes: job.peakReserved,
       observedExecutorBytes: job.observedBytes, accuracy: job.accuracy,
+      inputValidationMs: job.inputValidationMs, inputSnapshotMs: job.inputSnapshotMs, verificationMs: job.verificationMs,
     });
     if (this.#recent.length >= recentLimit) this.#recent.shift();
     this.#recent.push(diagnostics);

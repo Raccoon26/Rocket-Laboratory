@@ -277,3 +277,13 @@
 | RL-14-RESOURCES, RL-18-ROBUSTNESS, RL-23-DISK | 제한 큐·자원 예약, 순번, 취소·시한·중복 방지, 병합 후 정리 계획 | 장시간 부하 및 제품 배치 |
 
 [DEV-04C 완료 보고서](DEV-04C_COMPLETION.md)
+
+## DEV-04D 검증 증거
+
+| 요구사항 | 이 단계 검증 | 후속 범위 |
+| --- | --- | --- |
+| RL-03-HARDWARE, RL-05-PRECISION, RL-18-PARITY | CPU Scalar·SIMD·독립 Pool f64와 GPU f32의 독립 참조, 기존 수치해석 | 장치·브라우저 및 커널별 승인 |
+| RL-05-MODES, RL-05-GPU-FALLBACK | 제품 네 모드의 무승인 Scalar, 진단 Hybrid, 모의 장치 손실·취소·대체 | 제품 모델별 정확성 및 성능 측정 |
+| RL-03-HARDWARE, RL-05-PRECISION | 실기기 짝지은 전체 시간, 만료·스키마·범위·세대 조건, CPU 단독 경로와 외부 요청 0건 | 4 GiB 실기기 및 공유 메모리 WASM 스레드 별도 검증 |
+
+[DEV-04D 완료 보고서](DEV-04D_COMPLETION.md)

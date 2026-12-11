@@ -11,7 +11,7 @@ DEV-04A는 선택형 GPU 장치를 확인하고 고정된 합성 점검을 수�
 | 장치 | `requestDevice()`로 기본 장치를 요청. 선택 기능과 상향 제한은 요청하지 않음 |
 | 합성 점검 | 실제 WGSL 컴파일·파이프라인·명령·읽기·기준값 일치 |
 | 하드웨어 확인 | 시스템 장치와 브라우저가 보고하는 vendor, architecture, description, fallback을 함께 기록. 비공개/빈 정보는 `null` |
-| 과학 및 성능 적격성 | DEV-04D 검증 항목. DEV-04A의 `READY`는 고정 정수 점검 통과를 뜻함 |
+| 과학 및 성능 적격성 | `READY`는 고정 정수 점검 통과다. 커널·범위의 정확성과 전체 시간은 [DEV-04D 기준](COMPUTE_ELIGIBILITY.md)에서 별도로 판정한다. |
 
 어댑터와 장치 각각의 기능 목록, 버퍼·스토리지·유니폼·워크그룹·바인딩·텍스처 한도를 구조화한다. 어댑터가 지원하는 `timestamp-query`, `shader-f16`, `subgroups`는 현재 장치에서 활성화된 기능과 별도로 표시한다. 전력 선호는 선택 힌트이며 브라우저가 실제 장치를 결정한다. 장치의 명시적 한도와 프로젝트 자체 작업·메모리 예산을 각각 적용한다. 표준 WGSL은 일반 계산에서 f32 및 선택적 f16을 제공한다. CPU f64 권위 결과는 선택 GPU 점검과 독립적이다. [W3C WebGPU](https://www.w3.org/TR/webgpu/) · [W3C WGSL](https://www.w3.org/TR/WGSL/) · [MDN 어댑터 정보](https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter/info)
 

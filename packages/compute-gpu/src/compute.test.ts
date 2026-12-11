@@ -48,16 +48,23 @@ function mockDevice() {
   let corrupt = false;
   function makeBuffer(descriptor: GPUBufferDescriptor) {
     let mapped = false;
-    return { descriptor, destroy: vi.fn(), unmap: vi.fn(() => { mapped = false; }),
+    let range: ArrayBuffer | undefined;
+    return { descriptor, destroy: vi.fn(), unmap: vi.fn(() => {
+      mapped = false;
+      if (range) structuredClone(range, { transfer: [range] });
+    }),
       get mapState() { return mapped ? "mapped" : "unmapped"; },
       async mapAsync() { await map(); mapped = true; },
       getMappedRange() {
         const rows = uploaded.length / 2;
-        return Float32Array.from({ length: rows }, (_, i) => {
+        range = new ArrayBuffer(rows * 4);
+        const view = new DataView(range);
+        for (let i = 0; i < rows; i++) {
           const x = uploaded[i]!;
           const y = uploaded[i + rows]!;
-          return corrupt ? NaN : x * x + y * y;
-        }).buffer;
+          view.setFloat32(i * 4, corrupt ? NaN : x * x + y * y, true);
+        }
+        return range;
       },
     };
   }
