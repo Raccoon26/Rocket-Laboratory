@@ -1,0 +1,5 @@
+.quantity-field { min-width: 0; }
+.quantity-control { display: flex; align-items: stretch; gap: .4rem; margin: .3rem 0; }
+.quantity-control input { flex: 1 1 7rem; width: 7rem; min-width: 0; font-variant-numeric: tabular-nums; }
+.quantity-control select { flex: 0 0 auto; max-width: 47%; }
+.fixed-unit { font-size: .875rem; max-width: 47%; overflow-wrap: anywhere; padding: .55rem .25rem; }

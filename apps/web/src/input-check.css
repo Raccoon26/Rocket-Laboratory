@@ -44,11 +44,6 @@ label:has(> select), .details-label { display: grid; gap: .35rem; }
 .model-field { grid-template-columns: minmax(0, 1fr); max-width: 29rem; margin-bottom: 1.5rem; }
 .model-field select { width: 100%; min-width: 0; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.1rem; }
-.quantity-field { min-width: 0; }
-.quantity-control { display: flex; align-items: stretch; gap: .4rem; margin: .3rem 0; }
-.quantity-control input { flex: 1 1 7rem; width: 7rem; min-width: 0; font-variant-numeric: tabular-nums; }
-.quantity-control select { flex: 0 0 auto; max-width: 47%; }
-.fixed-unit { font-size: .875rem; max-width: 47%; overflow-wrap: anywhere; padding: .55rem .25rem; }
 input, select, button { min-height: 44px; max-width: 100%; color: var(--text); background: var(--panel); font: inherit;
   padding: .45rem .65rem; border: 1px solid var(--line); border-radius: .35rem; }
 button { cursor: pointer; font-weight: 600; }

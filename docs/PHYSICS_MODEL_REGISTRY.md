@@ -68,3 +68,7 @@ v4.0 후보 실험은 RL-V4-LAB-MODELS 및 RL-V4-LAB-EFFECTS에서 현 등록부
 | DEV-30 | 광학·통계·불확실성 및 개별 검증을 통과한 효과의 조합 |
 
 DEV-09C는 기존 모델과 별도인 개념 설명 자료를 버전·용도·범위·제한·출처와 함께 등록한다. 독립 실험은 ID로 참조하고, 기존 UNVERIFIED 26개와 LIMITED 7개의 검증 상태를 유지한다. [교육 자료 등록부](PROPULSION_EDUCATION.md)
+
+## 조립 화면의 독립 실험 연결
+
+조립 화면은 DEV-07에서 실행을 지원하는 독립 교육 프로필 6개를 기존 모델 ID와 버전으로 제공한다. LIMITED 범위는 각 실험 조건 옆의 세부 정보에서 확인할 수 있다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)

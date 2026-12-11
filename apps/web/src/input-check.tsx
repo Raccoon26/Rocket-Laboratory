@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { decimalFor, defaultQuantity, normalizeQuantity, PROFILES } from "@rocket-laboratory/contracts/inputs";
-import type { Accepted, Catalog, InputIssue, InputSnapshot, NumberFormat, Profile, QuantityDraft, VirtualDetails } from "@rocket-laboratory/contracts/inputs";
+import { decimalFor, defaultQuantity, EXPERIMENT_PROFILES, PROFILES } from "@rocket-laboratory/contracts/inputs";
+import type { Accepted, Catalog, InputIssue, InputSnapshot, Profile, QuantityDraft } from "@rocket-laboratory/contracts/inputs";
 import type { EnvironmentSample } from "@rocket-laboratory/contracts/environment";
 import type { Snapshot } from "@rocket-laboratory/contracts/cpu";
 import type { InputField } from "@rocket-laboratory/contracts/science";
@@ -12,71 +12,15 @@ import { productName } from "@rocket-laboratory/i18n/ui";
 import { CpuRuntimeError, CpuWorker } from "@rocket-laboratory/sim-worker/cpu";
 import { fieldElementId, inputMessage, QuantityInput } from "./quantity-input";
 import { LanguageSelect, useSiteLocale } from "./site-language";
+import { collect, defaults, focusInput, isVirtual, rowKey, workerIssue } from "./input-draft";
+import type { Details, Draft, Issues } from "./input-draft";
 import "./input-check.css";
 
-type Details = Omit<VirtualDetails, "rows">;
-type Draft = { quantities: Record<string, QuantityDraft>; details: Details; rowCount: number };
-type Issues = Record<string, InputIssue>;
 type Result = { input: InputSnapshot; result: EnvironmentSample | Snapshot };
 const settings = { method: "fixed", end: 0.75, step: 0.01, min: 0, max: 0, absolute: 0, relative: 0,
   attempts: 1000, rhs: 12000 } as const;
-const previewRun = ["constant-force", "linear-damping", "free-rotor", "gravity-pair", "circular-orbit", "elliptic-orbit"] as const;
+const previewRun = EXPERIMENT_PROFILES;
 const runProfiles = new Set<Profile>(previewRun);
-const rowKey = (index: number, field: string) => "row-" + index + "-" + field;
-const isVirtual = (profile: Profile) => profile === "virtual-vacuum" || profile === "virtual-gas";
-
-function defaults(catalog: Catalog, decimal: NumberFormat): Draft {
-  const quantities: Draft["quantities"] = {};
-  for (const field of catalog.fields) quantities[field.fieldId] = defaultQuantity(field, decimal);
-  for (const field of catalog.rowFields) quantities[rowKey(0, field.fieldId)] = defaultQuantity(field, decimal);
-  return { quantities, rowCount: catalog.maxRows ? 1 : 0,
-    details: { id: "virtual.lesson", name: "Lab", description: "", weather: "unspecified" } };
-}
-
-function collect(catalog: Catalog, draft: Draft, decimal: NumberFormat): { snapshot: InputSnapshot; issues: Issues } {
-  const issues: Issues = {};
-  function read(field: InputField, key: string) {
-    const value = normalizeQuantity(field, draft.quantities[key]!, decimal);
-    if (value.ok) return value.value;
-    issues[key] = value.issue;
-    return { fieldId: field.fieldId, value: 0, unit: field.unit };
-  }
-  const fields = catalog.fields.map(field => read(field, field.fieldId));
-  const rows = Array.from({ length: draft.rowCount }, (_, index) => {
-    const [heightM, temperatureK, pressurePa, densityKgPerM3] = catalog.rowFields.map(field =>
-      read(field, rowKey(index, field.fieldId)).value);
-    return { heightM: heightM!, temperatureK: temperatureK!, pressurePa: pressurePa!, densityKgPerM3: densityKgPerM3! };
-  });
-  const base = { version: 1, profile: catalog.profile, modelId: catalog.modelId, modelVersion: catalog.modelVersion, fields };
-  return { snapshot: isVirtual(catalog.profile) ? { ...base, virtualDetails: { ...draft.details, rows } } : base, issues };
-}
-
-function workerIssue(error: unknown, catalog: Catalog | null): Issues {
-  if (!(error instanceof CpuRuntimeError)) return { connection: {} };
-  const fault = error.details.fault;
-  const field = fault.field ?? "model";
-  const row = /^rows\.(\d+)\.(height|temperature|pressure|density|idealGas)$/.exec(field);
-  if (row) {
-    return { [rowKey(Number(row[1]), "row-" + (row[2] === "idealGas" ? "pressure" : row[2]))]: { fault } };
-  }
-  if (field === "profile.id") return { "profile-id": { fault } };
-  if (field === "profile.name") return { "profile-name": { fault } };
-  if (field === "profile.description") return { "profile-description": { fault } };
-  if (field === "profile.vacuumWeather") return { "profile-weather": { fault } };
-  if (field === "orbit.periapsis" || field.startsWith("separation")) {
-    const floor = catalog?.fields.find(candidate => candidate.fieldId.endsWith(".min-separation"));
-    if (floor) return { [floor.fieldId]: { fault } };
-  }
-  return { [field]: { fault } };
-}
-
-function focusInput(key: string) {
-  const element = document.getElementById(fieldElementId(key));
-  const section = element?.closest("details");
-  if (section) section.open = true;
-  element?.focus();
-  return Boolean(element);
-}
 
 function resultRows(result: Result["result"], text: InputText): [string, string][] {
   if ("science" in result) return [

@@ -83,3 +83,7 @@ DEV-09A 외형 회귀는 등록부·v1/v2 왕복·유효하지 않은 입력·re
 DEV-09B는 트리·슬롯·복제·이력의 원자성, 리비전 보호와 한도를 검사한다. 브라우저에서 드래그와 직접 편집, 언어·테마, Canvas 대체와 기존 과학 결과를 확인한다. 성능 시험은 `RL_DEV09B_TIMING=1`로 별도 실행한다. [검증 결과](DEV-09B_COMPLETION.md)
 
 DEV-09C는 버전·문자열·참조·데이터 상한, 복제·삭제·실행 취소, 언어와 Canvas 대체, 기존 CPU 결과를 검사한다. 성능은 `RL_DEV09C_TIMING=1`에서 등록부·검증·응답·조립 렌더링을 각각 측정한다. [검증 결과](DEV-09C_COMPLETION.md)
+
+## 승인 입력 연결 회귀
+
+연결 문서의 경계·참조·이력은 Vitest에서, 실제 CPU Worker 등록부와 승인·2D 결과·언어·접근성 경로는 Playwright에서 확인한다. 기본 회귀에는 opt-in 성능 계측을 포함하지 않는다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { engineEducationLimits } from "@rocket-laboratory/contracts/engine-education";
 import type { EngineEducationInput, EngineEducationSetting } from "@rocket-laboratory/contracts/engine-education";
+import type { ExperimentProfile } from "@rocket-laboratory/contracts/inputs";
 import { enginePresets, fuelClasses, fuelPresets, propulsionClasses, propulsionLessons, propulsionSources } from "@rocket-laboratory/contracts/propulsion-catalog";
 import type { FuelClass, PropulsionClass } from "@rocket-laboratory/contracts/propulsion-catalog";
 import type { VehicleIssue } from "@rocket-laboratory/contracts/vehicle";
@@ -10,6 +11,9 @@ import { experimentText } from "@rocket-laboratory/i18n/experiments";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { propulsionText } from "@rocket-laboratory/i18n/propulsion";
 import { propulsionLessonText } from "@rocket-laboratory/i18n/propulsion-lessons";
+import { scienceLinkText } from "@rocket-laboratory/i18n/science-link";
+
+type OpenExperiment = (profile: ExperimentProfile, lesson: PropulsionClass) => void;
 
 interface Draft {
   method: PropulsionClass | "";
@@ -25,7 +29,7 @@ function fromSetting(value?: EngineEducationSetting): Draft {
     description: value?.description ?? "", customMethod: value?.customMethod ?? "", customFuel: value?.customFuel ?? "" };
 }
 
-function Lesson({ kind, locale }: { kind: PropulsionClass; locale: Locale }) {
+function Lesson({ kind, locale, onExperiment }: { kind: PropulsionClass; locale: Locale; onExperiment?: OpenExperiment | undefined }) {
   const text = propulsionText(locale);
   const reading = propulsionLessonText(locale);
   const preset = enginePresets[kind];
@@ -41,6 +45,8 @@ function Lesson({ kind, locale }: { kind: PropulsionClass; locale: Locale }) {
       <dt>{text("related")}</dt><dd>{lesson.relatedExperiments.map(experiment => experimentText(locale, experiment)).join(" · ")}
         {" · "}<a href="./input-check.html">{text("reviewLink")}</a></dd>
     </dl>
+    {onExperiment && lesson.relatedExperiments.map(profile => <button type="button" key={profile}
+      onClick={() => onExperiment(profile, kind)}>{scienceLinkText(locale)("openRelated", { name: experimentText(locale, profile) })}</button>)}
     <h5>{text("reference")}</h5>
     <ul>
       {lesson.sources.map(id => <li key={id}>
@@ -50,15 +56,15 @@ function Lesson({ kind, locale }: { kind: PropulsionClass; locale: Locale }) {
   </article>;
 }
 
-function Reading({ locale, method }: { locale: Locale; method: Draft["method"] }) {
+function Reading({ locale, method, onExperiment }: { locale: Locale; method: Draft["method"]; onExperiment?: OpenExperiment | undefined }) {
   const text = propulsionText(locale);
   const reading = propulsionLessonText(locale);
   const terms = propulsionLessons[method || "solid"].terms;
   return <details className="engine-reading">
     <summary>{text("principles")}</summary>
-    {method ? <Lesson kind={method} locale={locale} /> : propulsionClasses.map(kind => <details key={kind}>
+    {method ? <Lesson kind={method} locale={locale} onExperiment={onExperiment} /> : propulsionClasses.map(kind => <details key={kind}>
       <summary>{text(enginePresets[kind].nameKey)}</summary>
-      <Lesson kind={kind} locale={locale} />
+      <Lesson kind={kind} locale={locale} onExperiment={onExperiment} />
     </details>)}
     <dl className="facts engine-terms">
       {terms.map(term => <div key={term}>
@@ -77,9 +83,10 @@ function failedField(issue: VehicleIssue): Field | undefined {
   return fields.find(field => field === key);
 }
 
-export function EngineEducationEditor({ locale, value, onDirty, onApply, onCancel }: {
+export function EngineEducationEditor({ locale, value, onDirty, onApply, onCancel, onExperiment }: {
   locale: Locale; value?: EngineEducationSetting | undefined; onDirty: (value: boolean) => void;
   onApply: (value: EngineEducationInput | null) => VehicleIssue | null; onCancel: () => void;
+  onExperiment?: OpenExperiment;
 }) {
   const text = propulsionText(locale);
   const reading = propulsionLessonText(locale);
@@ -155,6 +162,6 @@ export function EngineEducationEditor({ locale, value, onDirty, onApply, onCance
       <button type="button" onClick={() => change(fromSetting())}>{text("reset")}</button>
     </div>
     <p className="help">{text("resetHint")}</p>
-    <Reading locale={locale} method={draft.method} />
+    <Reading locale={locale} method={draft.method} onExperiment={onExperiment} />
   </form>;
 }

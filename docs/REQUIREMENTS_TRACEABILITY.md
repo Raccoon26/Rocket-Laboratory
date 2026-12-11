@@ -71,7 +71,7 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-07-VEHICLE | DEV-09, DEV-19 | 외형 항목별 편집·복제·왕복 | 두 렌더러에서 같은 디자인이 유지된다 |
-| RL-07-VEHICLE-BOUNDARY | DEV-02, DEV-09, DEV-19 | 외형 변경 후 물리 입력 비교 | 물리 입력 암묵 변경과 금지 도구가 없다 |
+| RL-07-VEHICLE-BOUNDARY | DEV-02, DEV-09, DEV-19 | 외형 변경 후 물리 입력 비교 | 물리 입력 암묵 변경과 금지 도구가 없다. DEV-09D에서 교육·외형과 승인 입력의 분리를 재검사했다. [증거](DEV-09D_COMPLETION.md) |
 
 ## 8. 사용자 물리값
 
@@ -334,8 +334,8 @@
 | RL-V4-VEHICLE-PARTS | web·desktop | DEV-09A | DEV-09 | 부품 분류의 완전성, 이름·설명·재질·색상·로고의 크기 및 파일 검증을 확인한다. | 검증 · 24개 항목, 예제 로고 참조와 키보드 편집. 파일 검증은 DEV-14. [증거](DEV-09A_COMPLETION.md) |
 | RL-V4-VEHICLE-SHAPE | web·desktop | DEV-09A | DEV-09 | 동일 외형의 2D/3D 스키마 및 렌더 상한과 물리 설정 불변성을 검증한다. | 검증 · 2D와 공통 외형 데이터, CPU 동등성. 3D 표시는 DEV-19. [증거](DEV-09A_COMPLETION.md) |
 | RL-V4-VEHICLE-STAGES | web·desktop | DEV-09B | DEV-09A | 드래그와 키보드 동등성, 단계별 독립 편집, 되돌리기 이력 메모리 상한을 확인한다. | 검증 · 웹 2D 트리·슬롯·배치, 키보드·드래그와 제한된 이력. 설치형 검증은 후속 단계. [증거](DEV-09B_COMPLETION.md) |
-| RL-V4-VEHICLE-PRESETS | web·desktop | DEV-09C | DEV-09B | 프리셋 별 모델 ID·버전·범위·가정·검증 상태와 가상 분류의 표시를 확인한다. | 검증 · 웹 버전형 교육 분류·출처·적용 범위와 개별 엔진 설정. 독립 과학 입력 연결은 DEV-09D. [증거](DEV-09C_COMPLETION.md) |
-| RL-V4-VEHICLE-INPUT | web·desktop | DEV-09D | DEV-07·DEV-09C | 무효 연결·범위 이탈 오류, 승인 입력 불변성과 키보드 오류 탐색을 확인한다. | 계획 · [설계](PHYSICS_INPUT_SYSTEM.md) |
+| RL-V4-VEHICLE-PRESETS | web·desktop | DEV-09C | DEV-09B | 프리셋 별 모델 ID·버전·범위·가정·검증 상태와 가상 분류의 표시를 확인한다. | 검증 · 웹 버전형 교육 분류·출처·적용 범위와 개별 엔진 설정. [증거](DEV-09C_COMPLETION.md) |
+| RL-V4-VEHICLE-INPUT | web·desktop | DEV-09D | DEV-07·DEV-09C | 무효 연결·범위 이탈 오류, 승인 입력 불변성과 키보드 오류 탐색을 확인한다. | 검증 · 웹 독립 프로필 6개, CPU 재검증·명시적 연결·해제, SI 및 과거 기록 불변성, 2D 결과와 오류 포커스. Desktop 검증은 후속 범위다. [계약](SCIENCE_INPUT_LINK.md) · [증거](DEV-09D_COMPLETION.md) |
 | RL-V4-VEHICLE-VIEWS | web·desktop | DEV-09E | DEV-09D | 시각 효과 표기, 실험으로 검증된 물리량만 표시, 모드별 입력·출력 일치와 메모리 상한을 검사한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
 | RL-V4-FACILITY-CATALOG | web·desktop | DEV-10A | DEV-10·DEV-09E | 해안·평원·사막과 주야·구름·안개·비·눈·수증기·급수의 시각 라벨, 편집 접근성과 장면 한계를 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
 | RL-V4-MISSION-CONTROL | web·desktop | DEV-10A | DEV-10·DEV-09E | 실패 분기와 마지막 유효 상태 보존, 키보드 제어와 상태 알림을 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |

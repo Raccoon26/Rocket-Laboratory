@@ -42,3 +42,7 @@ v1 예제를 그대로 읽어 표시한다. 상세 편집에서 바뀐 데이터
 DEV-09B는 v1과 v2를 같은 검증기로 읽고, 슬롯마다 한 부품을 유지한다. 트리·슬롯·배치와 이전 revision 복원 규칙은 [조립 편집기](ASSEMBLY_EDITOR.md)에 기록한다.
 
 엔진 교육 문서는 VehicleDesign 밖에서 버전과 기체·부품 ID를 유지한다. 기존 v1·v2의 조립 JSON 및 외형 revision은 기존 계약을 사용한다. [엔진 교육 데이터](PROPULSION_EDUCATION.md)
+
+## 독립 실험 참조
+
+ScienceLinks v1은 기체 외형에 대한 별도 참조다. v1·v2 조립 JSON과 기존 외형 위치 및 방향의 의미는 유지한다. 기체를 복제하면 복제본에서 실험을 새로 연결할 수 있다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)

@@ -1,14 +1,18 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { branchIds, editAssembly, emptyAssembly, recordAssembly, recordEngineSetting, siblingOrder, startAssemblyHistory, topSelection,
+import { branchIds, editAssembly, emptyAssembly, recordAssembly, recordEngineSetting, recordScienceLink, siblingOrder, startAssemblyHistory, topSelection,
   travelAssembly, worldPlacementEdits } from "@rocket-laboratory/contracts/assembly-editor";
 import type { AssemblyEdit, AssemblyHistory } from "@rocket-laboratory/contracts/assembly-editor";
 import { cloneEngineEducation, emptyEngineEducation } from "@rocket-laboratory/contracts/engine-education";
 import type { EngineEducationInput } from "@rocket-laboratory/contracts/engine-education";
-import { enginePresets } from "@rocket-laboratory/contracts/propulsion-catalog";
+import { enginePresets, propulsionLessons } from "@rocket-laboratory/contracts/propulsion-catalog";
+import type { PropulsionClass } from "@rocket-laboratory/contracts/propulsion-catalog";
+import type { ExperimentProfile } from "@rocket-laboratory/contracts/inputs";
+import { retainLinkedRun } from "@rocket-laboratory/contracts/science-link";
+import type { LinkedRun, ScienceOrigin } from "@rocket-laboratory/contracts/science-link";
 import { cloneVehicle, decodeVehicle, encodeVehicle } from "@rocket-laboratory/contracts/vehicle";
-import type { VehicleDesign, VehicleIssue, VisualPose, VisualVector } from "@rocket-laboratory/contracts/vehicle";
+import type { PhysicsProfile, VehicleDesign, VehicleIssue, VisualPose, VisualVector } from "@rocket-laboratory/contracts/vehicle";
 import { componentRegistry } from "@rocket-laboratory/contracts/component-shapes";
 import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import type { VehicleExample } from "@rocket-laboratory/contracts/vehicle-fixtures";
@@ -19,6 +23,7 @@ import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
 import { assemblyText } from "@rocket-laboratory/i18n/assembly";
 import { componentText } from "@rocket-laboratory/i18n/components";
 import { propulsionText } from "@rocket-laboratory/i18n/propulsion";
+import { scienceLinkText } from "@rocket-laboratory/i18n/science-link";
 import type { VehicleKey } from "@rocket-laboratory/i18n/vehicle";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 import { operateView } from "./view-keyboard";
@@ -26,10 +31,12 @@ import { PartEditor } from "./part-editor";
 import { AssemblyConfirm, AssemblyTree, ConnectionEditor, PartLibrary, PlacementForm, RocketMetadata } from "./assembly-controls";
 import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { moveTarget, useAssemblyGestures } from "./use-assembly-gestures";
+import type { ScienceRequest } from "./science-link-panel";
 import "./render-check.css";
 import "./vehicle-check.css";
 
 const EngineEducationEditor = lazy(async () => ({ default: (await import("./engine-education")).EngineEducationEditor }));
+const ScienceLinkPanel = lazy(async () => ({ default: (await import("./science-link-panel")).ScienceLinkPanel }));
 const views = ["side", "front", "top"] as const;
 const axes = { side: [0, 2], front: [1, 2], top: [0, 1] } as const;
 const qualities = ["low", "standard", "high"] as const;
@@ -65,6 +72,7 @@ function VehicleReview() {
   const component = componentText(locale);
   const assembly = assemblyText(locale);
   const propulsion = propulsionText(locale);
+  const scienceText = scienceLinkText(locale);
   const [rockets, setRockets] = useState(initialRockets);
   const [active, setActive] = useState(() => rockets[0]!.history.present.designId);
   const tab = rockets.find(item => item.history.present.designId === active)!;
@@ -84,6 +92,14 @@ function VehicleReview() {
   const [applied, setApplied] = useState(false);
   const [educationApplied, setEducationApplied] = useState(false);
   const [showEducationDocument, setShowEducationDocument] = useState(false);
+  const [scienceRequest, setScienceRequest] = useState<ScienceRequest | null>(null);
+  const scienceOrigin = scienceRequest?.origin;
+  const scienceSource = scienceOrigin
+    && design.visual.parts.some(part => part.id === scienceOrigin.partId && part.kind === "engine")
+    && (!scienceOrigin.settingId || history.education.engines.some(setting => setting.id === scienceOrigin.settingId
+      && setting.partId === scienceOrigin.partId && setting.lesson.id === scienceOrigin.lessonId));
+  const [scienceRecords, setScienceRecords] = useState<readonly LinkedRun[]>([]);
+  const scienceOpener = useRef<HTMLButtonElement>(null);
   const [settings, setSettings] = useState(initialSettings);
   const [placementMode, setPlacementMode] = useState(false);
   const [snap, setSnap] = useState(false);
@@ -167,6 +183,7 @@ function VehicleReview() {
   function switchRocket(item: OpenRocket) {
     const next = item.history.present;
     setActive(next.designId);
+    setScienceRequest(null);
     const defaultPart = item.example === "catalog" ? "nozzle" : "body";
     chooseParts([next.visual.parts.find(part => part.id === defaultPart)?.id ??
       next.visual.parts.find(part => part.parentId === null)!.id]);
@@ -280,6 +297,30 @@ function VehicleReview() {
     setApplied(true);
   }
 
+  function openScience(profile: ExperimentProfile, lessonId: PropulsionClass) {
+    if (sourcePart?.kind !== "engine") return;
+    const origin: ScienceOrigin = { partId: sourcePart.id, lessonId, lessonVersion: propulsionLessons[lessonId].version,
+      ...(engineSetting?.lesson.id === lessonId ? { settingId: engineSetting.id } : {}) };
+    guard(() => setScienceRequest({ profile, origin }));
+  }
+
+  function saveScience(profile: PhysicsProfile | null, origin: ScienceOrigin | null): VehicleIssue | null {
+    const result = recordScienceLink(history, profile, origin);
+    if (!result.ok) return result.issue;
+    if (result.value !== history) syncTab(result.value);
+    clearFault();
+    return null;
+  }
+
+  function saveScienceRecord(value: LinkedRun) {
+    const limit = retainLinkedRun([], value);
+    if (!limit.ok) { setIssue(limit.issue); return; }
+    setScienceRecords(prior => {
+      const saved = retainLinkedRun(prior, value);
+      return saved.ok ? saved.value : prior;
+    });
+  }
+
   function closeEducation() {
     closeEditor();
     requestAnimationFrame(() => engineButton.current?.focus());
@@ -346,7 +387,8 @@ function VehicleReview() {
     const before = (up ? siblings[siblingIndex - 1] : siblings[siblingIndex + 2])?.id ?? null;
     edit({ type: "order", id: sourcePart.id, before });
   }
-  const reportedIssue = openLimit ? assembly("openLimit") : issue?.path.startsWith("education")
+  const reportedIssue = openLimit ? assembly("openLimit") : issue?.path.startsWith("scienceLink")
+    ? scienceText(issue.code === "limit" ? "limitError" : "referenceError") : issue?.path.startsWith("education")
     ? propulsion(issue.code === "limit" ? "limitError" : "error") : issue && (issue.code === "limit" ? assembly("limitError")
     : ["cycle", "slot", "parent", "root", "duplicate"].includes(issue.code) ? assembly("structureError")
     : issue.path === "name" || issue.path === "identifier" ? assembly("identityError") : assembly("revisionError"));
@@ -369,6 +411,8 @@ function VehicleReview() {
       <div className="editor-actions">
         <button type="button" className="primary" onClick={() => createRocket(false)}>{assembly("newRocket")}</button>
         <button type="button" onClick={() => edit({ type: "add", kind: "group", parent: root.id })}>{assembly("addStage")}</button>
+        <button type="button" ref={scienceOpener} aria-expanded={scienceRequest !== null}
+          onClick={() => guard(() => setScienceRequest(value => value ?? {}))}>{scienceText("open")}</button>
         <button type="button" onClick={() => guard(() => setEditor("metadata"))}>{assembly("documentDetails")}</button>
         <button type="button" onClick={() => travel("undo")} disabled={!history.past.length}
           aria-keyshortcuts="Control+Z Meta+Z">{assembly("undo")}</button>
@@ -394,6 +438,16 @@ function VehicleReview() {
           return ok;
         }} cancel={closeEditor} onDirty={setDirty} />}
     </section>
+    {scienceRequest && <Suspense fallback={<p className="experiment-panel">{text("loading")}</p>}>
+      <ScienceLinkPanel key={design.designId + "/" + (scienceRequest.origin?.partId ?? "") + "/" + (scienceRequest.profile ?? "")}
+        locale={locale} theme={settings.theme} request={scienceSource ? scienceRequest : {
+          ...(scienceRequest.profile && { profile: scienceRequest.profile }),
+        }} vehicle={design} links={history.science}
+        records={scienceRecords} onLink={saveScience} onRecord={saveScienceRecord} onClose={() => {
+          setScienceRequest(null);
+          requestAnimationFrame(() => scienceOpener.current?.focus());
+        }} />
+    </Suspense>}
     <div className="workspace">
       <section className="viewport-panel" aria-label={text("observation")}>
         <div className="view-toolbar">
@@ -449,7 +503,7 @@ function VehicleReview() {
                 }} />
               : editor === "education" && sourcePart.kind === "engine" ? <Suspense fallback={<p className="help">{text("loading")}</p>}>
                 <EngineEducationEditor key={sourcePart.id} value={engineSetting} locale={locale}
-                  onDirty={setDirty} onApply={saveEngineEducation} onCancel={closeEducation} />
+                  onDirty={setDirty} onApply={saveEngineEducation} onCancel={closeEducation} onExperiment={openScience} />
               </Suspense> : <>
                 <label className="check"><input type="checkbox" checked={sourcePart.visible}
                   onChange={event => edit({ type: "visibility", ids: [sourcePart.id], visible: event.target.checked })} />{vehicle("showPart")}</label>

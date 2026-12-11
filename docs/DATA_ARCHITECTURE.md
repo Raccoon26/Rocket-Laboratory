@@ -33,3 +33,7 @@ VehicleDesign v1은 64 KiB JSON의 엄격한 스키마와 배열 순서를 보�
 DEV-09B는 트리·배치 변경을 검증해 하나의 새 외형 revision으로 확정한다. 이전 외형을 복원할 때도 새 revision을 발급한다. 조립 이력과 기존 실험 기록을 각각 보관한다. [이력과 상한](ASSEMBLY_EDITOR.md)
 
 DEV-09C의 EngineEducation v1은 기체와 엔진 ID를 참조하며 별도 educationRevision을 갖는다. 편집 이력에서 외형 JSON과 교육 JSON을 함께 검사하고 보유 바이트를 합산한다. [데이터 계약](PROPULSION_EDUCATION.md)
+
+## 독립 연결 및 기록
+
+ScienceLinks v1은 기체 ID, 연결 당시 외형 revision, 승인 입력, 적용 범위 및 선택적 학습 출처를 기록한다. 기록은 실행 시점의 외형 revision과 승인 입력 사본을 보유하며 탭을 닫아도 현재 페이지 세션의 기록에서 조회할 수 있다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)
