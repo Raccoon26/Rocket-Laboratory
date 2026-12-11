@@ -36,6 +36,7 @@ export class CpuWorker {
   #watchdog: ReturnType<typeof setTimeout> | undefined;
 
   get state(): CpuState { return this.#state; }
+  get runId(): string { return this.#runId; }
 
   async initialize(simd = false): Promise<Capabilities> {
     if (this.#worker && this.#state !== "FAILED" && this.#state !== "DISPOSED") {

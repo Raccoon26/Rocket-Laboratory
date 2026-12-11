@@ -76,3 +76,7 @@ Scalar, 비교용 SIMD, 격리된 독립 Worker Pool을 f64 참조와 대조했�
 ## DEV-06 유휴 Worker 환경 조회
 
 `CpuWorker.queryEnvironment`는 초기화된 READY 상태에서 한 건을 요청하며 실행 중에는 거부한다. 입력 JSON 8 KiB, 출력 4 KiB를 제한한다. 독립 WASM 조회는 입력을 사용 후 지우며 Worker 종료 시 ABI 버퍼를 해제한다. 출력 바이트·선형 메모리·ABI 실행 시간을 제공하며 적분·결과 스냅샷 발행을 호출하지 않는다. 전체 Worker 요청 시간은 호출 측 계측이다. [검증과 측정](DEV-06_COMPLETION.md)
+
+## DEV-08 소비와 수명 주기
+
+Canvas 검토는 CPU Worker의 검증된 스냅샷을 폴링 요청 한 개씩 읽고 끝난 뒤 종료한다. 화면 프레임 예약과 폴링을 독립적으로 관리하며 화면 해제 시 Consumer와 Worker를 정리한다. [2D 경계](RENDER_2D.md)

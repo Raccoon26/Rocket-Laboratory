@@ -1,4 +1,4 @@
-# v3.1 요구사항 추적표
+# v4.0 요구사항 추적표
 
 표의 검증은 각 DEV에 배정된 시험·감사 계획이다. DEV-00의 실제 문서 검증은 [완료 보고서](DEV-00_COMPLETION.md)에 기록한다. 교차 규칙은 이후 모든 관련 DEV에 적용하며 표의 DEV는 최초 적용 또는 주요 재검증 단계를 가리킨다.
 
@@ -319,3 +319,50 @@
 | RL-13-WIREFRAMES, RL-23-DISK | 검토용 입력 화면, 검증 뒤 생성 산출물 정리 | 제품 디자인 검토 및 후속 저장 |
 
 [입력·접근성·저장 검증](DEV-07_COMPLETION.md)
+
+## v4.0 추가 요구사항 추적
+
+각 행의 검증 조건에 더해 [공통 과학 게이트](SCIENTIFIC_VALIDATION.md), [자원 예산](PERFORMANCE_BUDGET.md), [접근성 게이트](UI_UX_DESIGN.md), [로컬 보안 정책](SECURITY_PRIVACY.md)을 적용한다. 계획 상태의 증거는 설계와 선행 기록으로 제한되며 검증은 담당 DEV에서 추가한다.
+
+| 요구사항 ID | 플랫폼 | 담당 | 선행 | 완료 및 검증 조건 | 상태 · 증거 |
+| --- | --- | --- | --- | --- | --- |
+| RL-V4-2D-CONTRACT | web·desktop | DEV-08 | DEV-04·DEV-07 | run·프레임·시간·이벤트 경계와 CPU 입력·승인점 동등성을 대조한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
+| RL-V4-2D-PROJECTION | web·desktop | DEV-08 | DEV-02·DEV-07 | 독립 좌표와 길이 기준, 비유한 값, 높은 DPR, 넓고 좁은 화면을 대조한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
+| RL-V4-2D-REVIEW | web | DEV-08 | DEV-04·DEV-07 | Canvas 실패와 GPU API 차단, 360 px, 로컬 경로 두 가지, 외부 요청 0건을 시험한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
+| RL-V4-2D-BUDGET | web·desktop | DEV-08 | DEV-04·DEV-07 | 화질 간 과학 결과 동등성과 실제 프레임 비용, 해제 뒤 버퍼·예약 작업을 대조한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
+| RL-V4-VEHICLE-TREE | web·desktop | DEV-09 | DEV-08 | 외형 변경의 물리 입력 불변성, 참조·순환·길이 상한과 구버전 호환을 검사한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-PARTS | web·desktop | DEV-09A | DEV-09 | 부품 분류의 완전성, 이름·설명·재질·색상·로고의 크기 및 파일 검증을 확인한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-SHAPE | web·desktop | DEV-09A | DEV-09 | 동일 외형의 2D/3D 스키마 및 렌더 상한과 물리 설정 불변성을 검증한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-STAGES | web·desktop | DEV-09B | DEV-09A | 드래그와 키보드 동등성, 단계별 독립 편집, 되돌리기 이력 메모리 상한을 확인한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-PRESETS | web·desktop | DEV-09C | DEV-09B | 프리셋 별 모델 ID·버전·범위·가정·검증 상태와 가상 분류의 표시를 확인한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-INPUT | web·desktop | DEV-09D | DEV-07·DEV-09C | 무효 연결·범위 이탈 오류, 승인 입력 불변성과 키보드 오류 탐색을 확인한다. | 계획 · [설계](PHYSICS_INPUT_SYSTEM.md) |
+| RL-V4-VEHICLE-VIEWS | web·desktop | DEV-09E | DEV-09D | 시각 효과 표기, 실험으로 검증된 물리량만 표시, 모드별 입력·출력 일치와 메모리 상한을 검사한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-FACILITY-CATALOG | web·desktop | DEV-10A | DEV-10·DEV-09E | 해안·평원·사막과 주야·구름·안개·비·눈·수증기·급수의 시각 라벨, 편집 접근성과 장면 한계를 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-MISSION-CONTROL | web·desktop | DEV-10A | DEV-10·DEV-09E | 실패 분기와 마지막 유효 상태 보존, 키보드 제어와 상태 알림을 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-FLIGHT-EVENTS | web·desktop | DEV-11 | DEV-10A | 가상 시나리오 사건과 모델 사건의 출처, 시각 효과의 별도 표시 및 시간 순서를 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-RECOVERY-SCENES | web·desktop | DEV-11A | DEV-11 | 전개·접촉·회수와 성공·실패·중단의 장면 및 기록을 대조한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |
+| RL-V4-RECOVERY-PARTS | web·desktop | DEV-11A | DEV-09E·DEV-11 | 부품의 개수·위치·각도·재질·전개 변경과 과학 입력 불변을 확인한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |
+| RL-V4-RECOVERY-HISTORY | web·desktop | DEV-11B | DEV-11A | 과거 임무 입력·결과의 불변성 및 기체 revision 보존을 확인한다. 영구 저장은 DEV-14에서 검증한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |
+| RL-V4-LAB-MODELS | web·desktop | DEV-26~DEV-30 | DEV-05·DEV-06·M2 | 모델별 ID·버전·SI·출처·가정·유효 범위·독립 참조·오차·보존량·검증 상태를 연결한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
+| RL-V4-LAB-EFFECTS | web·desktop | DEV-30 | DEV-26~DEV-29 | 검증된 개별 또는 결합 범위만 실행하며 가상 조건의 표현과 기준 대비 차이를 확인한다. | 계획 · [설계](PHYSICS_ENGINE.md) |
+| RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 계획 · [설계](DATA_ARCHITECTURE.md) |
+| RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 계획 · [설계](RECORDING_EXPORT.md) |
+| RL-V4-SCIENCE-LIBRARY | web·desktop | DEV-16·DEV-31 | DEV-13·DEV-15 | 자료 링크·버전과 다국어·오프라인 제공, 등록부와 사용 상태 일치를 검증한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
+| RL-V4-CAMERA-PRESETS | web·desktop | DEV-12 | DEV-08·DEV-11A | 카메라 변경 전후 동일 과학 상태·시간·기록과 키보드 조작을 확인한다. | 계획 · [설계](CAMERA_SYSTEM.md) |
+| RL-V4-CAMERA-MULTI | web·desktop | DEV-12·DEV-25·DEV-35 | DEV-12·DEV-23 | 동시성·디스플레이·입력 장치별 자원 상한과 단일 화면 대체를 확인한다. | 계획 · [설계](CAMERA_SYSTEM.md) |
+| RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 계획 · [설계](RECORDING_EXPORT.md) |
+| RL-V4-RECORD-3D | web·desktop | DEV-24 | DEV-15·DEV-23 | 가용 코덱·해상도별 시험, GPU 메모리/장치 손실 및 원본 과학 기록 보존을 확인한다. | 계획 · [설계](RECORDING_EXPORT.md) |
+| RL-V4-GRAPHICS-BACKEND | web·desktop | DEV-18·DEV-23 | M1 | 기능·실기기·시각 회귀·장치 손실/복구를 확인하고 그래픽 GPU 지원을 연산 적격성과 별도로 판정한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-VEHICLE | web·desktop | DEV-19 | DEV-09E·DEV-18 | 2D/3D 버전·식별·외형 데이터 일치와 자산 예산을 검증한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-WORLD | web·desktop | DEV-20 | DEV-18 | LOD·거리 기반 품질·컬링·인스턴싱·캐시와 좌표 원점 이동이 과학 값을 바꾸지 않는지 확인한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-EVENTS | web·desktop | DEV-21 | DEV-11A·DEV-19·DEV-20 | 2D/3D 사건 일치, 효과의 과학 출처 표기와 유무에 따른 상태 동등성을 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
+| RL-V4-GRAPHICS-LIGHT | web·desktop | DEV-22 | DEV-12·DEV-21 | 효과의 시각·음향 대체와 프레임·메모리 예산, 검증 근거가 있는 데이터의 구분을 확인한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-ASSETS | web·desktop | DEV-18·DEV-20·DEV-23 | M1 | 2D 로드의 3D 자산 요청 0건, 출처·라이선스·재배포 권리와 저장 상한을 검증한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-QUALITY | web·desktop | DEV-25 | DEV-04D·DEV-24 | FHD/QHD/4K·30/60/120 FPS·무제한 후보를 실제 기기와 RTX 3090/4090급 표본에서 측정한다. | 계획 · [설계](PERFORMANCE_BUDGET.md) |
+| RL-V4-DESKTOP-SHARED | desktop | DEV-32 | M3 | 웹과 설치형 간 동일 계약·모델·단위·UI·렌더러·자료의 호환과 기기별 지원을 입증한다. | 계획 · [설계](DESKTOP_ARCHITECTURE.md) |
+| RL-V4-DESKTOP-COMPUTE | desktop | DEV-33 | DEV-32 | WASM과 동일 입력/출력·시간·오차 및 별도 전체 실행 성능 검증과 기존 CPU 대체를 시험한다. | 계획 · [설계](DESKTOP_ARCHITECTURE.md) |
+| RL-V4-DESKTOP-FILES | desktop | DEV-34 | DEV-32·DEV-14 | 최소 권한, 오류와 비정상 종료 후 복구, 명시적 버전 마이그레이션·재검증을 시험한다. | 계획 · [설계](DESKTOP_ARCHITECTURE.md) |
+| RL-V4-DESKTOP-GRAPHICS | desktop | DEV-35 | DEV-33·DEV-34 | WebView 실측, 회복 및 연속 실행, 기기별 메모리·GPU·저장 예산을 검증한다. | 계획 · [설계](DESKTOP_ARCHITECTURE.md) |
+| RL-V4-DESKTOP-PACKAGE | desktop | DEV-36 | DEV-35 | 격리된 환경 설치·업데이트·복구, 오프라인 시작·웹과 설치형 파일 왕복 및 배포 비용을 검증한다. | 계획 · [설계](DESKTOP_ARCHITECTURE.md) |
+
+[DEV-08 완료 보고서](DEV-08_COMPLETION.md)에 기존 RL-06-STATE, RL-06-VIEW2D, RL-05-GPU-FALLBACK, RL-13-UX, RL-13-RESPONSIVE의 해당 단계 증거를 연결한다.

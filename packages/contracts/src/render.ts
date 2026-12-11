@@ -1,0 +1,30 @@
+import type { FrameDefinition, ScienceState } from "./science";
+
+export type View = "side" | "front" | "top";
+export type Quality = "low" | "standard" | "high";
+export type Layer = "background" | "grid" | "environment" | "objects" | "axes" | "scale" | "labels" | "selection" | "diagnostics";
+export type Vector3 = ScienceState["position"];
+
+export interface RenderSnapshot {
+  readonly states: readonly ScienceState[];
+  readonly eventId: number | null;
+}
+
+export interface RenderSettings {
+  readonly view: View;
+  readonly quality: Quality;
+  readonly theme: "dark" | "light";
+  readonly hiddenLayers: readonly Layer[];
+}
+
+export interface SceneRenderer {
+  initialize(): boolean;
+  begin(runId: string, frame: FrameDefinition): boolean;
+  receive(snapshot: RenderSnapshot): boolean;
+  finish(): void;
+  resize(width: number, height: number, pixelRatio: number): void;
+  setSettings(settings: RenderSettings): void;
+  draw(): void;
+  reset(): void;
+  dispose(): void;
+}

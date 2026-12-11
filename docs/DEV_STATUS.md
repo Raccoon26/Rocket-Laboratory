@@ -14,10 +14,11 @@
 | DEV-05 | 질점·강체·중력·기초 궤도 교육 모델 | [완료 보고서](DEV-05_COMPLETION.md) |
 | DEV-06 | 독립 표준 대기·지구 기하·합성 자전 및 가상 환경 입력 검증 | [완료 보고서](DEV-06_COMPLETION.md) |
 | DEV-07 | 직접 수치 입력, 정규 SI 변환과 교육 모델·환경 Worker 재검증 | [완료 보고서](DEV-07_COMPLETION.md) |
-| DEV-08~31 | 미착수 | [의존 관계·종료 기준](ROADMAP.md) |
-| M1·M2·M3 | 미공개 | 각 단계 검증 게이트 |
+| DEV-08 | 독립 Canvas 2D 및 v4.0 설계 | [완료 보고서](DEV-08_COMPLETION.md) |
+| DEV-09~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
+| M1·M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
 | 기기·브라우저·코덱·성능 | 설계 목표 및 후보 | [호환성](BROWSER_COMPATIBILITY.md) · [성능 예산](PERFORMANCE_BUDGET.md) |
 | UI | 사용자 검토용 8개 와이어프레임·토큰 | [화면 설계](UI_UX_DESIGN.md) · [디자인 시스템](DESIGN_SYSTEM.md) |
 
-DEV-00부터 DEV-06까지 PR #1~#11이 main에 반영됐다. DEV-08 진입은 [DEV-07 완료 조건](DEV-07_COMPLETION.md)을 따른다. 사용자 디자인 검토 뒤 제품 UI에 착수한다. 물리 모델 및 제품 성능·호환성은 해당 DEV에서 검증한다.
+DEV-00부터 DEV-07까지 PR #1~#12가 main에 반영됐다. DEV-08 기술 화면은 사용자 디자인 검토용이다. 물리 모델 및 제품 성능·호환성은 해당 DEV에서 검증한다.

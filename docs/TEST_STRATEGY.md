@@ -69,3 +69,7 @@ Rust의 공식 표·독립 좌표·대기층 경계·가상 입력·ABI 검증�
 ## DEV-07 검증
 
 Vitest의 전각·지수·범위·단위 왕복, Rust 생성자와 환경 계약, Playwright의 키보드·IME·가상 행 오류 초점·두 정적 경로 및 CPU Worker 재검증을 함께 실행한다. 선택 실측 `RL_DEV07_TIMING=1`은 별도 판정 기준 없이 성능 표본을 기록한다. [검증 기록](DEV-07_COMPLETION.md)
+
+## DEV-08 렌더러 검증
+
+Vitest는 독립 좌표 및 축척, 상태·프레임 순번, 버퍼·그리드 상한을 확인한다. Playwright는 GPU API 차단 상태, 양 정적 경로, Canvas 실패·좁은 화면·키보드·해제 및 실제 Worker 결과를 확인한다. opt-in 계측은 DEV-08 보고서에 통합한다. [검증 기록](DEV-08_COMPLETION.md)

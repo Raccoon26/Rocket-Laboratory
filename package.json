@@ -13,6 +13,7 @@
     "packages/contracts",
     "packages/compute-gpu",
     "packages/compute-manager",
+    "packages/render-2d",
     "packages/sim-worker",
     "packages/i18n"
   ],

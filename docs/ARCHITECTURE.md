@@ -88,3 +88,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-07 사용자 입력 경계
 
 React 편집본, 지역별 파싱, canonical `InputSnapshot`, CPU v2 Worker와 Rust 등록부를 단계별로 분리한다. 환경 조회와 교육용 적분은 각각 기존 진입점에서 동일 스냅샷을 재검증한다. 그래픽 모듈은 입력에 의존하지 않는다. [공통 입력 계약](PHYSICS_INPUT_SYSTEM.md)
+
+## v4.0 모듈 및 실행 경계
+
+공통 조립·기체 revision은 가상 시설·교육 사건·회수 기록과 ID로 연결한다. 검증된 과학 입력 승인과 외형 편집은 별도 경계를 통과한다. DEV-08 Canvas는 CPU Worker의 공통 상태를 읽으며 3D 자산 없이 구성된다. Desktop Edition의 Native Rust, 파일·인코딩·OS 통합은 M3 이후 어댑터로 연결한다. [2D](RENDER_2D.md) · [회수와 재사용](RECOVERY_AND_REUSE.md) · [Desktop](DESKTOP_ARCHITECTURE.md)
