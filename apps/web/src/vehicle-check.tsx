@@ -17,6 +17,8 @@ import { componentRegistry } from "@rocket-laboratory/contracts/component-shapes
 import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import type { VehicleExample } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import { buildAssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
+import { defaultVehicleView, presentationFor, vehicleViewModes } from "@rocket-laboratory/contracts/vehicle-view";
+import type { QuantityView, VehicleViewMode } from "@rocket-laboratory/contracts/vehicle-view";
 import type { Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
 import { productName, uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
@@ -24,6 +26,7 @@ import { assemblyText } from "@rocket-laboratory/i18n/assembly";
 import { componentText } from "@rocket-laboratory/i18n/components";
 import { propulsionText } from "@rocket-laboratory/i18n/propulsion";
 import { scienceLinkText } from "@rocket-laboratory/i18n/science-link";
+import { vehicleViewText } from "@rocket-laboratory/i18n/vehicle-view";
 import type { VehicleKey } from "@rocket-laboratory/i18n/vehicle";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 import { operateView } from "./view-keyboard";
@@ -32,6 +35,7 @@ import { AssemblyConfirm, AssemblyTree, ConnectionEditor, PartLibrary, Placement
 import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { moveTarget, useAssemblyGestures } from "./use-assembly-gestures";
 import type { ScienceRequest } from "./science-link-panel";
+import { VehicleQuantityView, VehicleViewChooser, VehicleViewControls } from "./vehicle-observation";
 import "./render-check.css";
 import "./vehicle-check.css";
 
@@ -73,6 +77,7 @@ function VehicleReview() {
   const assembly = assemblyText(locale);
   const propulsion = propulsionText(locale);
   const scienceText = scienceLinkText(locale);
+  const viewText = vehicleViewText(locale);
   const [rockets, setRockets] = useState(initialRockets);
   const [active, setActive] = useState(() => rockets[0]!.history.present.designId);
   const tab = rockets.find(item => item.history.present.designId === active)!;
@@ -101,6 +106,8 @@ function VehicleReview() {
   const [scienceRecords, setScienceRecords] = useState<readonly LinkedRun[]>([]);
   const scienceOpener = useRef<HTMLButtonElement>(null);
   const [settings, setSettings] = useState(initialSettings);
+  const [view, setView] = useState(defaultVehicleView);
+  const [advanced, setAdvanced] = useState(false);
   const [placementMode, setPlacementMode] = useState(false);
   const [snap, setSnap] = useState(false);
   const [step, setStep] = useState(0.25);
@@ -110,6 +117,11 @@ function VehicleReview() {
   const baseScene = useMemo(() => buildAssemblyScene(design), [design]);
   const scene = useMemo(() => preview ? buildAssemblyScene(preview) : baseScene, [baseScene, preview]);
   const picked = useMemo(() => new Set(selected), [selected]);
+  const visualMode = vehicleViewModes[view.mode].visual;
+  const canvasPlacement = visualMode && view.mode !== "exploded";
+  const movingOnCanvas = canvasPlacement && placementMode;
+  const presentation = useMemo(() => advanced || view.mode !== "exterior" ? presentationFor(scene, view, picked) : null,
+    [advanced, scene, view, picked]);
   const sourcePart = parts.find(part => part.id === selected.at(-1));
   const engineSetting = history.education.engines.find(entry => entry.partId === sourcePart?.id);
   const movable = selected.filter(id => id !== root.id);
@@ -141,11 +153,12 @@ function VehicleReview() {
     }, scale: (units: number) => translate("scale").replace("{value}", number.format(units)) };
   }, [locale, parts, root.id]);
 
-  const canvasInput = useMemo(() => ({ scene, labels, settings, ids: selected, primary: sourcePart?.id ?? null,
-    placementMode, gridStep: snap ? step : null }), [scene, labels, settings, selected, sourcePart?.id, placementMode, snap, step]);
+  const canvasInput = useMemo(() => ({ scene, labels, settings, view, ids: selected, primary: sourcePart?.id ?? null,
+    placementMode: movingOnCanvas, gridStep: snap ? step : null }),
+  [scene, labels, settings, view, selected, sourcePart?.id, movingOnCanvas, snap, step]);
   const cancelCanvas = useCallback(() => cancelGestures.current(), []);
   const { canvas, renderer, status } = useAssemblyCanvas(canvasInput, cancelCanvas);
-  const gestures = useAssemblyGestures({ design, scene, baseScene, renderer, canvas, placementMode, dirty, multi,
+  const gestures = useAssemblyGestures({ design, scene, baseScene, renderer, canvas, placementMode: movingOnCanvas, dirty, multi,
     selected: picked, movable, root: root.id, destination, snap, step, select, chooseParts, edit, perform });
   useEffect(() => { cancelGestures.current = gestures.cancel; }, [gestures.cancel]);
   const ready = status === "ready";
@@ -188,8 +201,10 @@ function VehicleReview() {
     chooseParts([next.visual.parts.find(part => part.id === defaultPart)?.id ??
       next.visual.parts.find(part => part.parentId === null)!.id]);
     setPlacementMode(false);
+    setView(defaultVehicleView);
     clearFault();
     gestures.cancel();
+    renderer.current?.setAssemblyView(defaultVehicleView);
     renderer.current?.restoreView();
   }
 
@@ -304,6 +319,20 @@ function VehicleReview() {
     guard(() => setScienceRequest({ profile, origin }));
   }
 
+  function goToExperiments() {
+    if (scienceRequest) {
+      document.querySelector<HTMLSelectElement>("#vehicle-experiments .science-link-form select")?.focus();
+      return;
+    }
+    guard(() => setScienceRequest({}));
+  }
+
+  function changeView(mode: VehicleViewMode) {
+    if (mode === view.mode) return;
+    gestures.cancel();
+    setView(before => ({ ...before, mode }));
+  }
+
   function saveScience(profile: PhysicsProfile | null, origin: ScienceOrigin | null): VehicleIssue | null {
     const result = recordScienceLink(history, profile, origin);
     if (!result.ok) return result.issue;
@@ -361,7 +390,7 @@ function VehicleReview() {
       ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1],
     };
     const direction = Object.hasOwn(offsets, event.key) ? offsets[event.key] : undefined;
-    if (!event.nativeEvent.isComposing && placementMode && direction && movable.length && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    if (!event.nativeEvent.isComposing && movingOnCanvas && direction && movable.length && !event.altKey && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
       const delta = [0, 0, 0] as [number, number, number];
       const [h, v] = axes[settings.view];
@@ -393,7 +422,9 @@ function VehicleReview() {
     : ["cycle", "slot", "parent", "root", "duplicate"].includes(issue.code) ? assembly("structureError")
     : issue.path === "name" || issue.path === "identifier" ? assembly("identityError") : assembly("revisionError"));
   const count = new Intl.NumberFormat(locale);
-  return <main className="review vehicle-review" data-theme={settings.theme} onKeyDown={keyboard}
+  const noVisibleSelection = presentation && (view.mode === "component" || visualMode && view.scope === "selected" && view.mode !== "exterior")
+    && !presentation.parts.some(item => item.affected && item.source.appearance);
+  return <main className="review vehicle-review" data-theme={settings.theme} data-editor-mode={advanced ? "advanced" : "basic"} onKeyDown={keyboard}
     onDragOver={event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); event.dataTransfer.dropEffect = "none"; } }}
     onDrop={event => { if (event.dataTransfer.files.length) event.preventDefault(); }}>
     <header className="page-header">
@@ -404,6 +435,13 @@ function VehicleReview() {
           onChange={event => setSettings({ ...settings, theme: event.target.value as RenderSettings["theme"] })}>
           <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
         </select></label>
+        <div className="editor-mode-switch">
+          <span id="editor-mode-label">{viewText("detailsMode")}</span>
+          <div role="group" aria-labelledby="editor-mode-label">
+            <button type="button" aria-pressed={!advanced} onClick={() => setAdvanced(false)}>{viewText("basic")}</button>
+            <button type="button" aria-pressed={advanced} onClick={() => setAdvanced(true)}>{viewText("advanced")}</button>
+          </div>
+        </div>
       </div>
     </header>
     {reportedIssue && <p role="alert" className="assembly-error">{reportedIssue}</p>}
@@ -412,7 +450,7 @@ function VehicleReview() {
         <button type="button" className="primary" onClick={() => createRocket(false)}>{assembly("newRocket")}</button>
         <button type="button" onClick={() => edit({ type: "add", kind: "group", parent: root.id })}>{assembly("addStage")}</button>
         <button type="button" ref={scienceOpener} aria-expanded={scienceRequest !== null}
-          onClick={() => guard(() => setScienceRequest(value => value ?? {}))}>{scienceText("open")}</button>
+          onClick={goToExperiments}>{scienceText("open")}</button>
         <button type="button" onClick={() => guard(() => setEditor("metadata"))}>{assembly("documentDetails")}</button>
         <button type="button" onClick={() => travel("undo")} disabled={!history.past.length}
           aria-keyshortcuts="Control+Z Meta+Z">{assembly("undo")}</button>
@@ -438,16 +476,6 @@ function VehicleReview() {
           return ok;
         }} cancel={closeEditor} onDirty={setDirty} />}
     </section>
-    {scienceRequest && <Suspense fallback={<p className="experiment-panel">{text("loading")}</p>}>
-      <ScienceLinkPanel key={design.designId + "/" + (scienceRequest.origin?.partId ?? "") + "/" + (scienceRequest.profile ?? "")}
-        locale={locale} theme={settings.theme} request={scienceSource ? scienceRequest : {
-          ...(scienceRequest.profile && { profile: scienceRequest.profile }),
-        }} vehicle={design} links={history.science}
-        records={scienceRecords} onLink={saveScience} onRecord={saveScienceRecord} onClose={() => {
-          setScienceRequest(null);
-          requestAnimationFrame(() => scienceOpener.current?.focus());
-        }} />
-    </Suspense>}
     <div className="workspace">
       <section className="viewport-panel" aria-label={text("observation")}>
         <div className="view-toolbar">
@@ -455,44 +483,63 @@ function VehicleReview() {
             <option value="" disabled>{assembly("chooseExample")}</option>
             {vehicleExamples.map(id => <option key={id} value={id}>{id === "catalog" ? component(id) : vehicle(id)}</option>)}
           </select></label>
-          <label>{text("direction")}<select value={settings.view} disabled={!ready}
+          <VehicleViewChooser locale={locale} mode={view.mode} select={changeView} />
+          <label>{text("direction")}<select value={settings.view} disabled={!ready || !visualMode}
             onChange={event => { gestures.cancel(); setSettings({ ...settings, view: event.target.value as View }); }}>
             {views.map(view => <option key={view} value={view}>{text(view)}</option>)}
           </select></label>
           <div className="zoom-controls" role="group" aria-label={text("viewTools")}>
-            <button disabled={!ready} onClick={() => renderer.current?.zoom(1.25)}>{text("zoomIn")}</button>
-            <button disabled={!ready} onClick={() => renderer.current?.zoom(0.8)}>{text("zoomOut")}</button>
-            <button disabled={!ready} onClick={() => renderer.current?.restoreView()}>{text("resetView")}</button>
-            <button disabled={!ready || !sourcePart} onClick={() => renderer.current?.center()}>{text("center")}</button>
-            <button type="button" disabled={!ready} aria-pressed={placementMode} className="placement-toggle" onClick={() => {
+            <button disabled={!ready || !visualMode} onClick={() => renderer.current?.zoom(1.25)}>{text("zoomIn")}</button>
+            <button disabled={!ready || !visualMode} onClick={() => renderer.current?.zoom(0.8)}>{text("zoomOut")}</button>
+            <button disabled={!ready || !visualMode} onClick={() => renderer.current?.restoreView()}>{text("resetView")}</button>
+            <button disabled={!ready || !visualMode || !sourcePart} onClick={() => renderer.current?.center()}>{text("center")}</button>
+            <button type="button" disabled={!ready || !canvasPlacement} aria-pressed={movingOnCanvas} className="placement-toggle" onClick={() => {
               gestures.cancel(); setPlacementMode(value => !value);
             }}>{assembly("moveParts")}</button>
           </div>
         </div>
-        <div className="viewport" role="region" aria-label={text("viewport")} tabIndex={ready ? 0 : undefined}
-          data-placement={placementMode || undefined} data-drop={gestures.marker === "canvas" || undefined}
-          aria-describedby={ready ? "vehicle-keys" : undefined} onKeyDown={viewKeyboard}
-          onDragOver={gestures.canvasDragOver} onDrop={gestures.canvasDrop} onDragLeave={gestures.canvasLeave}>
-          <canvas ref={canvas} aria-hidden="true" hidden={status === "unavailable"} onPointerDownCapture={gestures.pointerDown}
+        <VehicleViewControls locale={locale} view={view} setView={setView} exterior={() => changeView("exterior")} />
+        <div className="viewport" role="region" aria-label={text("viewport")} tabIndex={ready && visualMode ? 0 : undefined}
+          data-view={view.mode} data-placement={movingOnCanvas || undefined} data-drop={gestures.marker === "canvas" || undefined}
+          aria-describedby={ready && visualMode ? "vehicle-keys" : undefined} onKeyDown={visualMode ? viewKeyboard : undefined}
+          onDragOver={canvasPlacement ? gestures.canvasDragOver : undefined} onDrop={canvasPlacement ? gestures.canvasDrop : undefined}
+          onDragLeave={gestures.canvasLeave}>
+          <canvas ref={canvas} aria-hidden="true" hidden={status === "unavailable" || !visualMode} onPointerDownCapture={gestures.pointerDown}
             onPointerMove={gestures.pointerMove} onPointerUp={gestures.pointerUp} onPointerCancel={gestures.cancelPointer}
             onLostPointerCapture={gestures.cancelPointer} />
-          {!ready && <p className="viewport-message" role="status">{status === "loading" ? text("loading") : vehicle("noCanvas")}</p>}
-          {ready && parts.length === 1 && <p className="viewport-message empty-assembly">{assembly("empty")}</p>}
+          {visualMode && !ready && <p className="viewport-message" role="status">{status === "loading" ? text("loading") : vehicle("noCanvas")}</p>}
+          {visualMode && ready && parts.length === 1 && <p className="viewport-message empty-assembly">{assembly("empty")}</p>}
+          {visualMode && noVisibleSelection && <p className="viewport-message empty-assembly">{viewText("emptySelection")}</p>}
+          {!visualMode && <VehicleQuantityView mode={view.mode as QuantityView} locale={locale}
+            link={history.science.current} openExperiment={goToExperiments} />}
         </div>
-        {ready && <p id="vehicle-keys" className="help">{placementMode ? assembly("directHelp") : text("viewHelp")}</p>}
+        <p className="help vehicle-view-status" aria-live="polite">{view.mode === "cutaway" ? viewText("cutHelp")
+          : view.mode === "exploded" ? viewText("explodedHelp") : view.mode === "exterior" ? "" : viewText(view.mode)}</p>
+        {ready && visualMode && <p id="vehicle-keys" className="help">{movingOnCanvas ? assembly("directHelp") : text("viewHelp")}
+          {!canvasPlacement && <> {viewText("placementHelp")}</>}</p>}
         {parts.length === 1 && !ready && <p className="help">{assembly("empty")}</p>}
         {preview && <p className="help" role="status">{component("preview")}</p>}
       </section>
       <aside className="inspector" aria-label={assembly("workspace")}>
         <PartLibrary locale={locale} groups={groups} destination={destination.id} onDestination={setDestination}
           name={labels.part} edit={edit} dragStart={gestures.dragStart} dragEnd={gestures.stopDrag} />
-        <AssemblyTree key={active} parts={scene.parts} locale={locale} name={labels.part} selected={picked} choose={select}
+        <AssemblyTree key={active} parts={scene.parts} locale={locale} name={labels.part} selected={picked} choose={select} advanced={advanced}
           multi={multi} setMulti={setMulti} clear={() => guard(() => chooseParts([]))} dragStart={gestures.dragStart}
           dragEnd={gestures.stopDrag} dragOver={gestures.treeDragOver} dropOn={gestures.treeDrop} dropMarker={gestures.marker} />
         {shownPart && sourcePart && <section aria-label={vehicle("selected")}>
           <h2>{labels.part(shownPart.id, shownPart.name)}</h2>
           {parent && <p className="help">{vehicle("parent")} · {labels.part(parent.id, parent.name)}</p>}
           {selected.length > 1 && <p className="help" aria-live="polite">{assembly("selectedCount", { count: count.format(selected.length) })}</p>}
+          {advanced && <details className="advanced-assembly">
+            <summary>{viewText("technical")}</summary>
+            <dl className="facts">
+              <dt>{text("objectId")}</dt><dd>{sourcePart.id}</dd>
+              <dt>{assembly("connections")}</dt><dd>{sourcePart.slotId ?? "—"}</dd>
+              <dt>{text("positionAxes")}</dt><dd>{sourcePart.pose.offset.join(", ")}</dd>
+              <dt>{text("orientation")}</dt><dd>{sourcePart.pose.orientation.join(", ")}</dd>
+            </dl>
+            <p className="help">{assembly("placementHelp")}</p>
+          </details>}
           {editor === "shape"
             ? <PartEditor key={sourcePart.id} design={design} part={sourcePart} locale={locale}
               onPreview={setPreview} onApply={saveAppearance} onCancel={closeEditor} onDirty={setDirty} />
@@ -539,6 +586,23 @@ function VehicleReview() {
           <ConnectionEditor key={sourcePart.id + "/" + sourcePart.parentId + "/" + sourcePart.slotId}
             design={design} part={sourcePart} name={labels.part} locale={locale} edit={edit} />
         </section>}
+        {advanced && <details className="advanced-assembly">
+          <summary>{viewText("revisions")}</summary>
+          <dl className="facts" data-assembly-revisions>
+            <dt>{vehicle("data")}</dt><dd>v{design.version} · {count.format(design.visualRevision)}</dd>
+            <dt>{propulsion("document")}</dt><dd>v{history.education.version} · {count.format(history.education.educationRevision)}</dd>
+            <dt>{scienceText("linkData")}</dt><dd>v{history.science.version} · {count.format(history.science.revision)}</dd>
+            {issue && <><dt>{text("errorCode")}</dt><dd>{issue.code} · {issue.path}</dd></>}
+          </dl>
+        </details>}
+        {advanced && <details className="advanced-assembly">
+          <summary>{viewText("viewBudget")}</summary>
+          <dl className="facts">
+            <dt>{viewText("vertices")}</dt><dd>{count.format(presentation?.parts.reduce((sum, item) =>
+              sum + (item.source.appearance?.vertices.length ?? 0), 0) ?? 0)}</dd>
+            <dt>{text("quality")}</dt><dd>{text(settings.quality)}</dd>
+          </dl>
+        </details>}
         <details>
           <summary>{text("display")}</summary>
           <div className="assembly-fields">
@@ -572,6 +636,16 @@ function VehicleReview() {
           </details>}
       </aside>
     </div>
+    {scienceRequest && <div id="vehicle-experiments"><Suspense fallback={<p className="experiment-panel">{text("loading")}</p>}>
+      <ScienceLinkPanel key={design.designId + "/" + (scienceRequest.origin?.partId ?? "") + "/" + (scienceRequest.profile ?? "")}
+        locale={locale} theme={settings.theme} request={scienceSource ? scienceRequest : {
+          ...(scienceRequest.profile && { profile: scienceRequest.profile }),
+        }} vehicle={design} links={history.science}
+        records={scienceRecords} onLink={saveScience} onRecord={saveScienceRecord} onClose={() => {
+          setScienceRequest(null);
+          requestAnimationFrame(() => scienceOpener.current?.focus());
+        }} />
+    </Suspense></div>}
     {confirm && <AssemblyConfirm cancel={assembly(confirm.action === "discard" ? "stay" : "cancel")}
       accept={assembly(confirm.action === "discard" ? "discard" : confirm.action === "close" ? "closeRocket" : "remove")}
       onCancel={() => setConfirm(null)} onAccept={acceptConfirmation}>

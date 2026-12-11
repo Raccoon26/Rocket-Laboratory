@@ -37,3 +37,7 @@ DEV-09C의 EngineEducation v1은 기체와 엔진 ID를 참조하며 별도 educ
 ## 독립 연결 및 기록
 
 ScienceLinks v1은 기체 ID, 연결 당시 외형 revision, 승인 입력, 적용 범위 및 선택적 학습 출처를 기록한다. 기록은 실행 시점의 외형 revision과 승인 입력 사본을 보유하며 탭을 닫아도 현재 페이지 세션의 기록에서 조회할 수 있다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)
+
+## 공통 관찰과 원본 보존
+
+관찰 상태는 편집 이력이나 승인 입력에 저장하지 않는다. 분해 이동량 및 화면 투영은 원본 외형과 별도의 렌더링 데이터다. [관찰 계약](VEHICLE_VIEW_MODES.md) · [검증 기록](DEV-09E_COMPLETION.md)

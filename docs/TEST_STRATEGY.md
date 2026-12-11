@@ -87,3 +87,7 @@ DEV-09C는 버전·문자열·참조·데이터 상한, 복제·삭제·실행 �
 ## 승인 입력 연결 회귀
 
 연결 문서의 경계·참조·이력은 Vitest에서, 실제 CPU Worker 등록부와 승인·2D 결과·언어·접근성 경로는 Playwright에서 확인한다. 기본 회귀에는 opt-in 성능 계측을 포함하지 않는다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)
+
+## 통합 관찰 검증
+
+단위 시험은 관찰 계약과 데이터 보존을 담당한다. Playwright는 Canvas 픽셀의 보기 전환·외관 복원과, 기본·고급 상태, 실제 CPU 승인·같은 실험 결과 및 360px 대체 화면을 확인한다. [관찰 계약](VEHICLE_VIEW_MODES.md) · [검증 기록](DEV-09E_COMPLETION.md)

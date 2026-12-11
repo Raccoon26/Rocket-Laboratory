@@ -61,13 +61,13 @@ export function PartLibrary({ locale, groups, destination, onDestination, name, 
   </details>;
 }
 
-export function AssemblyTree({ parts, locale, name, selected, choose, multi, setMulti, clear, dragStart, dragEnd,
+export function AssemblyTree({ parts, locale, name, selected, choose, multi, setMulti, clear, dragStart, dragEnd, advanced = false,
   dragOver, dropOn, dropMarker }: {
   parts: readonly AssemblyPart[]; locale: Locale; name: NameOfPart; selected: ReadonlySet<string>;
   choose: (id: string, toggle: boolean) => void; multi: boolean; setMulti: (value: boolean) => void; clear: () => void;
   dragStart: (event: DragEvent, value: AssemblyDrag) => void; dragEnd: () => void;
   dragOver: (event: DragEvent, part: AssemblyPart) => void; dropOn: (event: DragEvent, part: AssemblyPart) => void;
-  dropMarker: string | null;
+  dropMarker: string | null; advanced?: boolean;
 }) {
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const text = assemblyText(locale);
@@ -106,6 +106,7 @@ export function AssemblyTree({ parts, locale, name, selected, choose, multi, set
               <span>{partName}</span><small>{vehicle(part.visible ? "shown" : "hidden")}</small>
             </button>
           </div>
+          {advanced && <code className="tree-part-id">{part.id}</code>}
           {expanded && children.has(part.id) && renderTree(part.id)}
         </li>;
       })}

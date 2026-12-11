@@ -1,14 +1,16 @@
 import type { FrameDefinition } from "@rocket-laboratory/contracts/science";
-import type { RenderSettings, RenderSnapshot, SceneRenderer } from "@rocket-laboratory/contracts/render";
+import type { RenderSettings, RenderSnapshot, SceneRenderer, View } from "@rocket-laboratory/contracts/render";
 import { bufferSize, initialCamera, move, project, qualities, viewAxes, zoom } from "./projection";
 import type { Camera, Size } from "./projection";
 import { SnapshotConsumer } from "./scene";
 import { drawScene } from "./drawing";
 import type { DisplayLabels } from "./drawing";
 import type { AssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
-import type { AssemblyLabels } from "./assembly-drawing";
-import { pickAssembly } from "./assembly-drawing";
+import type { AssemblyLabels, ProjectedAssembly } from "./assembly-drawing";
+import { pickAssembly, projectAssembly } from "./assembly-drawing";
 import type { VisualVector } from "@rocket-laboratory/contracts/vehicle";
+import { defaultVehicleView, presentationFor } from "@rocket-laboratory/contracts/vehicle-view";
+import type { VehiclePresentation, VehicleViewSettings } from "@rocket-laboratory/contracts/vehicle-view";
 
 export type CanvasFailure = "initialization" | "drawing" | "context-lost";
 
@@ -23,6 +25,11 @@ export class CanvasRenderer implements SceneRenderer {
   #selected: string | null = null;
   #labels: DisplayLabels | null = null;
   #assembly: AssemblyScene | null = null;
+  #viewSettings = defaultVehicleView;
+  #presentation: VehiclePresentation | null = null;
+  #projected: { view: View; size: Size; zoom: number; drawing: ProjectedAssembly } | null = null;
+  #overviewCamera: Camera | null = null;
+  #fitRequested = false;
   #assemblyLabels: AssemblyLabels | null = null;
   #part: string | null = null;
   #parts: ReadonlySet<string> | undefined;
@@ -74,12 +81,16 @@ export class CanvasRenderer implements SceneRenderer {
   finish() { this.#scene.finish(); }
 
   resize(width: number, height: number, pixelRatio: number) {
-    this.#size = { width, height };
+    if (this.#size.width !== width || this.#size.height !== height) {
+      this.#size = { width, height };
+      this.#fitRequested ||= this.#viewSettings.mode === "component";
+    } else if (this.#dpr === pixelRatio) return;
     this.#dpr = pixelRatio;
     this.#invalidate();
   }
 
   setSettings(settings: RenderSettings) {
+    if (settings.view !== this.#settings.view) this.#fitRequested ||= this.#viewSettings.mode === "component";
     this.#settings = { ...settings, hiddenLayers: [...settings.hiddenLayers] };
     this.#invalidate();
   }
@@ -90,8 +101,23 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   setAssembly(scene: AssemblyScene | null) {
+    if (scene === this.#assembly) return;
     this.#assembly = scene;
-    this.#invalidate();
+    this.#invalidateAssembly();
+  }
+
+  setAssemblyView(settings: VehicleViewSettings) {
+    if (settings === this.#viewSettings) return;
+    if (settings.mode === "component" && this.#viewSettings.mode !== "component") {
+      this.#overviewCamera = this.#camera;
+      this.#fitRequested = true;
+    } else if (settings.mode !== "component" && this.#overviewCamera) {
+      this.#camera = this.#overviewCamera;
+      this.#overviewCamera = null;
+      this.#fitRequested = false;
+    }
+    this.#viewSettings = settings;
+    this.#invalidateAssembly();
   }
 
   setAssemblyLabels(labels: AssemblyLabels) {
@@ -100,15 +126,19 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   selectPart(id: string | null) {
+    if (this.#part === id && !this.#parts) return;
     this.#part = id;
     this.#parts = undefined;
-    this.#invalidate();
+    this.#fitRequested ||= this.#viewSettings.mode === "component";
+    this.#invalidateAssembly();
   }
 
   selectAssemblyParts(ids: readonly string[], primary: string | null) {
+    if (this.#part === primary && ids.length === this.#parts?.size && ids.every(id => this.#parts?.has(id))) return;
     this.#part = primary;
     this.#parts = new Set(ids);
-    this.#invalidate();
+    this.#fitRequested ||= this.#viewSettings.mode === "component";
+    this.#invalidateAssembly();
   }
 
   setPlacementMode(active: boolean, gridStep: number | null = null) {
@@ -118,9 +148,10 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   pickPart(clientX: number, clientY: number) {
+    if (!this.#assembly) return null;
     const { left, top } = this.canvas.getBoundingClientRect();
-    return this.#assembly ? pickAssembly(this.#assembly, { x: clientX - left, y: clientY - top },
-      this.#settings.view, this.#size, this.#camera) : null;
+    const drawing = this.#assemblyDrawing(this.#display());
+    return pickAssembly(drawing, { x: clientX - left - this.#camera.x, y: clientY - top - this.#camera.y });
   }
 
   displayDelta(x: number, y: number): VisualVector {
@@ -150,12 +181,24 @@ export class CanvasRenderer implements SceneRenderer {
 
   restoreView() {
     this.#camera = initialCamera;
+    this.#fitRequested = this.#viewSettings.mode === "component";
     this.#invalidate();
   }
 
   center() {
-    const body = this.#assembly ? this.#assembly.parts.find(part => part.id === this.#part)
-      : this.#scene.latest?.bodies.find(body => body.id === this.#selected);
+    if (this.#assembly) {
+      if (this.#viewSettings.mode === "component") this.#fitRequested = true;
+      else if (this.#part) {
+        const reference = this.#assembly.parts.find(part => part.id === this.#part);
+        const origin = { x: 0, y: 0, zoom: this.#camera.zoom };
+        const point = this.#assemblyDrawing(this.#display()).centers.get(this.#part)
+          ?? (reference && project(reference.position, this.#settings.view, this.#size, origin));
+        if (point) this.#camera = move(origin, this.#size.width / 2 - point.x, this.#size.height / 2 - point.y);
+      }
+      this.#invalidate();
+      return;
+    }
+    const body = this.#scene.latest?.bodies.find(body => body.id === this.#selected);
     if (!body) return;
     const zero = { x: 0, y: 0, zoom: this.#camera.zoom };
     const point = project(body.position, this.#settings.view, this.#size, zero);
@@ -176,7 +219,8 @@ export class CanvasRenderer implements SceneRenderer {
       if (this.canvas.width !== buffer.width) this.canvas.width = buffer.width;
       if (!buffer.width || !buffer.height) return;
       ctx.setTransform(buffer.width / this.#size.width, 0, 0, buffer.height / this.#size.height, 0, 0);
-      const assembly = this.#assembly && { scene: this.#assembly, selected: this.#part,
+      const view = this.#assembly ? this.#display() : null;
+      const assembly = view && { view, projected: this.#assemblyDrawing(view), selected: this.#part,
         ...(this.#parts ? { selectedParts: this.#parts } : {}),
         ...(this.#assemblyGrid === null ? {} : { gridStep: this.#assemblyGrid }), labels: this.#assemblyLabels };
       drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly);
@@ -189,6 +233,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.#scene.reset();
     this.#selected = null;
     this.#assembly = null;
+    this.#clearAssemblyView();
     this.#part = null;
     this.#parts = undefined;
     this.restoreView();
@@ -212,6 +257,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.#scene.reset();
     this.#selected = null;
     this.#assembly = null;
+    this.#clearAssemblyView();
     this.#part = null;
     this.#parts = undefined;
     this.#placementMode = false;
@@ -219,6 +265,59 @@ export class CanvasRenderer implements SceneRenderer {
     this.#assemblyLabels = null;
     this.#lastDraw = -Infinity;
     this.canvas.width = this.canvas.height = 0;
+  }
+
+  #clearAssemblyView() {
+    this.#viewSettings = defaultVehicleView;
+    this.#presentation = null;
+    this.#projected = null;
+    this.#overviewCamera = null;
+    this.#fitRequested = false;
+  }
+
+  #invalidateAssembly() {
+    this.#presentation = null;
+    this.#projected = null;
+    this.#invalidate();
+  }
+
+  #display() {
+    return this.#presentation ??= presentationFor(this.#assembly!, this.#viewSettings,
+      this.#parts ?? new Set(this.#part === null ? [] : [this.#part]));
+  }
+
+  #assemblyDrawing(display: VehiclePresentation) {
+    const { view } = this.#settings;
+    const size = this.#size;
+    if (this.#fitRequested && size.width > 0 && size.height > 0) this.#fitSelection(display);
+    const zoom = this.#camera.zoom;
+    const cached = this.#projected;
+    if (cached?.view === view && cached.size === size && cached.zoom === zoom) return cached.drawing;
+    const drawing = projectAssembly(display, view, size, { x: 0, y: 0, zoom });
+    this.#projected = { view, size, zoom, drawing };
+    return drawing;
+  }
+
+  #fitSelection(display: VehiclePresentation) {
+    const [horizontal, vertical] = viewAxes[this.#settings.view];
+    let left = Infinity;
+    let right = -Infinity;
+    let bottom = Infinity;
+    let top = -Infinity;
+    for (const { source } of display.parts) {
+      for (const point of source.appearance?.vertices ?? []) {
+        left = Math.min(left, point[horizontal]);
+        right = Math.max(right, point[horizontal]);
+        bottom = Math.min(bottom, point[vertical]);
+        top = Math.max(top, point[vertical]);
+      }
+    }
+    if (Number.isFinite(left)) {
+      const { width, height } = this.#size;
+      const target = Math.min(width * 0.8 / Math.max(0.05, right - left), height * 0.72 / Math.max(0.05, top - bottom), 240);
+      this.#camera = { zoom: target, x: -(left + right) * target / 2, y: (bottom + top) * target / 2 };
+    }
+    this.#fitRequested = false;
   }
 
   #measure = () => {

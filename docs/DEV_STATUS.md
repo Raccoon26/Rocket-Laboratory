@@ -20,7 +20,8 @@
 | DEV-09B | PASS · 웹 다단 조립과 배치 편집 | [완료 보고서](DEV-09B_COMPLETION.md) |
 | DEV-09C | PASS · 웹 엔진 교육 분류와 엔진별 설정 | [완료 보고서](DEV-09C_COMPLETION.md) |
 | DEV-09D | PASS · 독립 물리 입력 승인·연결 및 2D 관찰 | [완료 보고서](DEV-09D_COMPLETION.md) |
-| DEV-09E~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
+| DEV-09E | 통합 2D 조립 편집기와 독립 물리량 표시 범위 | [검증 기록](DEV-09E_COMPLETION.md) |
+| DEV-10~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
 | M1·M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
 | 기기·브라우저·코덱·성능 | 설계 목표 및 후보 | [호환성](BROWSER_COMPATIBILITY.md) · [성능 예산](PERFORMANCE_BUDGET.md) |

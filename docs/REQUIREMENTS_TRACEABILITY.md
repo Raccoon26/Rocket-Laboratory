@@ -71,7 +71,7 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-07-VEHICLE | DEV-09, DEV-19 | 외형 항목별 편집·복제·왕복 | 두 렌더러에서 같은 디자인이 유지된다 |
-| RL-07-VEHICLE-BOUNDARY | DEV-02, DEV-09, DEV-19 | 외형 변경 후 물리 입력 비교 | 물리 입력 암묵 변경과 금지 도구가 없다. DEV-09D에서 교육·외형과 승인 입력의 분리를 재검사했다. [증거](DEV-09D_COMPLETION.md) |
+| RL-07-VEHICLE-BOUNDARY | DEV-02, DEV-09, DEV-19 | 외형 변경 후 물리 입력 비교 | 물리 입력 암묵 변경과 금지 도구가 없다. DEV-09E에서 관찰과 편집 모드를 바꾼 뒤 승인 입력과 CPU 결과 동등성을 재검사했다. [증거](DEV-09E_COMPLETION.md) |
 
 ## 8. 사용자 물리값
 
@@ -118,7 +118,7 @@
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-13-UX | DEV-00, DEV-07, DEV-08, DEV-17 | 와이어프레임·단위 가독성 검토 | 주 화면이 시뮬레이션과 핵심 행동을 우선한다 |
+| RL-13-UX | DEV-00, DEV-07, DEV-08, DEV-09E, DEV-17 | 와이어프레임·단위 가독성 검토 | 주 화면이 핵심 조작과 관찰을 우선한다. DEV-09E는 기본·고급 모드, 키보드 전환, 360px 및 다섯 언어를 검증했다. [증거](DEV-09E_COMPLETION.md) |
 | RL-13-RESPONSIVE | DEV-00, DEV-08, DEV-16, DEV-17 | 대비·리플로우·보조 기기 및 기기 검토 | 양 테마 및 주요 동선이 확인된다 |
 | RL-13-VISUAL-RESTRAINT | DEV-00, DEV-17, DEV-25 | 화면 디자인·효과·표 데이터 검토 | 실험에 필요한 정보와 출처가 보이는 상태를 유지한다 |
 | RL-13-WIREFRAMES | DEV-00, DEV-01 | 8개 화면·토큰과 검토 시점 대조 | 사용자가 실제 UI 구현 전에 방향을 볼 수 있다 |
@@ -336,7 +336,7 @@
 | RL-V4-VEHICLE-STAGES | web·desktop | DEV-09B | DEV-09A | 드래그와 키보드 동등성, 단계별 독립 편집, 되돌리기 이력 메모리 상한을 확인한다. | 검증 · 웹 2D 트리·슬롯·배치, 키보드·드래그와 제한된 이력. 설치형 검증은 후속 단계. [증거](DEV-09B_COMPLETION.md) |
 | RL-V4-VEHICLE-PRESETS | web·desktop | DEV-09C | DEV-09B | 프리셋 별 모델 ID·버전·범위·가정·검증 상태와 가상 분류의 표시를 확인한다. | 검증 · 웹 버전형 교육 분류·출처·적용 범위와 개별 엔진 설정. [증거](DEV-09C_COMPLETION.md) |
 | RL-V4-VEHICLE-INPUT | web·desktop | DEV-09D | DEV-07·DEV-09C | 무효 연결·범위 이탈 오류, 승인 입력 불변성과 키보드 오류 탐색을 확인한다. | 검증 · 웹 독립 프로필 6개, CPU 재검증·명시적 연결·해제, SI 및 과거 기록 불변성, 2D 결과와 오류 포커스. Desktop 검증은 후속 범위다. [계약](SCIENCE_INPUT_LINK.md) · [증거](DEV-09D_COMPLETION.md) |
-| RL-V4-VEHICLE-VIEWS | web·desktop | DEV-09E | DEV-09D | 시각 효과 표기, 실험으로 검증된 물리량만 표시, 모드별 입력·출력 일치와 메모리 상한을 검사한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-VIEWS | web·desktop | DEV-09E | DEV-09D | 시각 효과 표기, 실험으로 검증된 물리량만 표시, 모드별 입력·출력 일치와 메모리 상한을 검사한다. | 검증 · 웹 외형 6개 모드, 승인 질량·힘 입력 및 온도 조회 안내, 모드 전환과 원본·과학 입력 불변성. [계약](VEHICLE_VIEW_MODES.md) · [증거](DEV-09E_COMPLETION.md) |
 | RL-V4-FACILITY-CATALOG | web·desktop | DEV-10A | DEV-10·DEV-09E | 해안·평원·사막과 주야·구름·안개·비·눈·수증기·급수의 시각 라벨, 편집 접근성과 장면 한계를 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
 | RL-V4-MISSION-CONTROL | web·desktop | DEV-10A | DEV-10·DEV-09E | 실패 분기와 마지막 유효 상태 보존, 키보드 제어와 상태 알림을 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
 | RL-V4-FLIGHT-EVENTS | web·desktop | DEV-11 | DEV-10A | 가상 시나리오 사건과 모델 사건의 출처, 시각 효과의 별도 표시 및 시간 순서를 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
@@ -353,7 +353,7 @@
 | RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 계획 · [설계](RECORDING_EXPORT.md) |
 | RL-V4-RECORD-3D | web·desktop | DEV-24 | DEV-15·DEV-23 | 가용 코덱·해상도별 시험, GPU 메모리/장치 손실 및 원본 과학 기록 보존을 확인한다. | 계획 · [설계](RECORDING_EXPORT.md) |
 | RL-V4-GRAPHICS-BACKEND | web·desktop | DEV-18·DEV-23 | M1 | 기능·실기기·시각 회귀·장치 손실/복구를 확인하고 그래픽 GPU 지원을 연산 적격성과 별도로 판정한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
-| RL-V4-GRAPHICS-VEHICLE | web·desktop | DEV-19 | DEV-09E·DEV-18 | 2D/3D 버전·식별·외형 데이터 일치와 자산 예산을 검증한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-VEHICLE | web·desktop | DEV-19 | DEV-09E·DEV-18 | 2D/3D 버전·식별·외형 데이터 일치와 자산 예산을 검증한다. | DEV-09E 공통 관찰 계약, DEV-19 고품질 3D 검증 예정. [설계](RENDERING_ARCHITECTURE.md) · [관찰 계약](VEHICLE_VIEW_MODES.md) |
 | RL-V4-GRAPHICS-WORLD | web·desktop | DEV-20 | DEV-18 | LOD·거리 기반 품질·컬링·인스턴싱·캐시와 좌표 원점 이동이 과학 값을 바꾸지 않는지 확인한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
 | RL-V4-GRAPHICS-EVENTS | web·desktop | DEV-21 | DEV-11A·DEV-19·DEV-20 | 2D/3D 사건 일치, 효과의 과학 출처 표기와 유무에 따른 상태 동등성을 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
 | RL-V4-GRAPHICS-LIGHT | web·desktop | DEV-22 | DEV-12·DEV-21 | 효과의 시각·음향 대체와 프레임·메모리 예산, 검증 근거가 있는 데이터의 구분을 확인한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |

@@ -10,6 +10,7 @@
     "./vehicle": "./src/vehicle.ts",
     "./component-shapes": "./src/component-shapes.ts",
     "./vehicle-scene": "./src/vehicle-scene.ts",
+    "./vehicle-view": "./src/vehicle-view.ts",
     "./assembly-editor": "./src/assembly-editor.ts",
     "./propulsion-catalog": "./src/propulsion-catalog.ts",
     "./engine-education": "./src/engine-education.ts",
