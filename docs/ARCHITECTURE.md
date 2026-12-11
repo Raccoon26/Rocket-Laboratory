@@ -12,10 +12,10 @@ packages/render-{2d,3d}/    공통 스냅샷 소비 · 각 모드 자산
 packages/{analysis,storage,export,i18n}/
 tests/{fixtures,browser,science}/
 docs/                       설계 · 게이트 · 검증 증거
-.github/workflows/          CI 및 정적 배포 (후속 DEV)
+.github/workflows/          검증 CI · 정적 배포는 후속 DEV
 ```
 
-DEV-01에서 실제 도구와 경계를 확인해 생성할 디렉터리 계획이다. DEV-00의 작업 디렉터리는 루트 문서와 docs에 한정된다.
+DEV-01에서 디렉터리와 기반 도구를 만들었다. 모듈별 제품 기능은 해당 후속 DEV에서 구현한다.
 
 ```mermaid
 flowchart LR
@@ -42,3 +42,9 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 | 표시·프리셋·조작 | [렌더링](RENDERING_ARCHITECTURE.md), [기체](VEHICLE_CUSTOMIZATION.md), [비행 연출](FLIGHT_VISUALIZATION.md), [카메라](CAMERA_SYSTEM.md), [화면](UI_UX_DESIGN.md), [토큰](DESIGN_SYSTEM.md) |
 | 로컬 분석·저장·내보내기 | [데이터](DATA_ARCHITECTURE.md), [녹화](RECORDING_EXPORT.md) |
 | 릴리스·언어·신뢰 | [호환성](BROWSER_COMPATIBILITY.md), [오프라인](OFFLINE_ARCHITECTURE.md), [보안](SECURITY_PRIVACY.md), [배포](DEPLOYMENT.md), [현지화](LOCALIZATION.md), [라이선스](LICENSES.md), [테스트](TEST_STRATEGY.md) |
+
+## DEV-01 구현 경계
+
+`apps/web`은 `i18n`의 상태 문자열을 사용하며 점검 액션에서만 `sim-worker`를 가져온다. `sim-worker`는 `contracts`의 합성 fixture 계약과 `crates/wasm`의 생성 WASM을 사용한다. 이 경로에 GPU·렌더러·외부 네트워크는 필요하지 않다. lint는 CPU 기반 패키지에서 GPU·렌더러·상위 웹 앱의 직접 가져오기를 막는다.
+
+`crates/math`와 `crates/physics`에는 소유권 경계만 설정했다. 후속 의존 방향은 WASM 어댑터 → Physics → Math다. renderer·storage·analysis·export는 공통 계약/기록만 소비하며 역방향 의존을 추가하지 않는다. 구현 전 패키지에는 경계 README만 있다. `tests/{fixtures,browser,science}`, `scripts`, `.github/workflows`를 두었다. [개발 환경](DEVELOPMENT_SETUP.md)

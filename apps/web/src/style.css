@@ -1,0 +1,21 @@
+body {
+  margin: 0;
+  padding: 1.5rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+button {
+  min-height: 44px;
+  padding-inline: .75rem;
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

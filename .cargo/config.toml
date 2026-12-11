@@ -1,0 +1,6 @@
+[build]
+jobs = 2
+incremental = true
+
+[env]
+RUST_TEST_THREADS = { value = "1", force = false }

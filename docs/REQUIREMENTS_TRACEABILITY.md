@@ -199,3 +199,16 @@
 | RL-23-RETAIN | DEV-00, DEV-01, DEV-31 | 보존 항목·Git 변경 확인 | 검증 증거와 가치 있는 캐시 및 사용자 작업이 보존된다 |
 | RL-23-ARTIFACTS | DEV-00, DEV-01, DEV-31 | ignore 테스트와 CI 절차 검토 | 임시 산출물은 커밋되지 않고 필수 Artifact만 남는다 |
 | RL-23-DISK | DEV-00, DEV-01, DEV-31 | 동일 범위 전후 파일 수·바이트 비교 | 정리·보존 내역이 수치와 함께 최종 보고된다 |
+
+## DEV-01 검증 증거
+
+| 기존 요구사항 ID | 확인한 DEV-01 범위 | 후속 검증 |
+| --- | --- | --- |
+| RL-03-ZERO, RL-03-PRIVACY | 루트와 저장소 하위 경로에서 상태 페이지의 같은 출처 자산만 요청 | 계정 없는 전체 2D, 오프라인·로컬 데이터 흐름 |
+| RL-05-WASM, RL-14-TOOLING | 고정 Cargo/npm 워크스페이스, CPU Worker/WASM smoke 및 병렬도 제한 | SIMD·멀티코어·WebGPU·실기기 |
+| RL-13-WIREFRAMES | 개발 점검 화면만 제공, 실제 UI의 검토 조건 유지 | 사용자 디자인 검토 및 제품 화면 검증 |
+| RL-15-STACK, RL-15-DEPENDENCIES | 버전·라이선스·lockfile·CI와 GPU 비의존 기반 경로 점검 | 2D 핵심 기능과 선택 기술의 호환성 |
+| RL-20-MERGE | 현행 승인·병합 절차 및 금지 규칙을 AGENTS.md에 반영 | 각 DEV의 원격 상태·권한에 같은 절차 적용 |
+| RL-23-NO-REPEAT, RL-23-RETAIN, RL-23-ARTIFACTS, RL-23-DISK | 제한 테스트·증거 보존·일회성 임시 경로와 전후 저장량 | 이후 DEV에 동일 정책 적용 |
+
+기존 81개 ID와 각각의 검증·완료 조건은 유지한다. 표의 결과는 기반 구축 범위에 해당한다. [DEV-01 완료 보고서](DEV-01_COMPLETION.md)
