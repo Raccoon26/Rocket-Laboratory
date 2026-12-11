@@ -45,3 +45,7 @@ ScienceLinks v1은 기체 ID, 연결 당시 외형 revision, 승인 입력, 적�
 ## 가상 사건과 외형 캡처
 
 가상 사건 v1은 출처, 세션 ID, 순번과 장면 시간을 기록한다. 확정 외형의 읽기 전용 참조와 가상 사건은 현재 앱 세션에 머문다. 독립 과학 계약과 실험 기록은 기존 소유자가 관리한다. [장면 계약](LAUNCH_VISUALIZATION.md) · [검증 기록](DEV-10_COMPLETION.md)
+
+## 시설과 관제 메모리 경계
+
+SpaceportDesign v1과 준비 시점 LaunchSetup은 조립·과학 데이터와 분리된다. 현재 시설을 편집해도 과거에 기록한 시설 ID와 외형 revision의 의미가 유지된다. [시설 계약](SPACEPORT_DESIGNER.md) · [가상 관제](MISSION_CONTROL.md)

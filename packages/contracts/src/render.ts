@@ -2,6 +2,7 @@ import type { FrameDefinition, ScienceState } from "./science";
 import type { AssemblyScene } from "./vehicle-scene";
 import type { VehicleViewSettings } from "./vehicle-view";
 import type { LaunchDisplay } from "./launch";
+import type { SpaceportEnvironment } from "./spaceport";
 
 export type View = "side" | "front" | "top";
 export type Quality = "low" | "standard" | "high";
@@ -18,6 +19,7 @@ export interface RenderSettings {
   readonly quality: Quality;
   readonly theme: "dark" | "light";
   readonly hiddenLayers: readonly Layer[];
+  readonly environment?: SpaceportEnvironment;
 }
 
 export interface SceneRenderer {

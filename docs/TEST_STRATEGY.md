@@ -95,3 +95,7 @@ DEV-09C는 버전·문자열·참조·데이터 상한, 복제·삭제·실행 �
 ## 가상 발사 회귀
 
 Vitest에서 장면 순서와 세션 중복·과거 명령·자원 한도를 검사한다. Playwright에서 루트·하위 경로의 Canvas 렌더링, 화면 시계, 실패·취소·중지, 입력 및 기록 보존과 사용자 환경을 확인한다. [장면 계약](LAUNCH_VISUALIZATION.md) · [검증 기록](DEV-10_COMPLETION.md)
+
+## 시설과 관제 회귀
+
+Vitest는 시설 네임스페이스·버전·범위·이력 및 가상 사건 한도를 검증한다. Playwright는 드래그·숫자 편집, 이전 장면, 수동 보류와 탭 복귀, 360px 및 과학 기록 보호를 검사한다. [시설 계약](SPACEPORT_DESIGNER.md) · [가상 관제](MISSION_CONTROL.md)

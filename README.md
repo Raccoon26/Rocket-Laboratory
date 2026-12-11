@@ -82,3 +82,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-10 가상 발사 장면
 
 `npm run dev` 후 [가상 발사 장면](http://127.0.0.1:5173/launch-check.html)을 열어 예제 기체를 고르거나, [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **발사 장면 보기**를 눌러 확정한 외형을 가져옵니다. **장면 준비 → 발사 장면 시작**으로 카운트다운과 점화·이탈·상승 애니메이션을 볼 수 있습니다. 사건 목록에서 중지·취소와 두 가지 가상 실패를 확인할 수 있습니다. [사용자 검토와 장면 계약](docs/LAUNCH_VISUALIZATION.md) · [검증 기록](docs/DEV-10_COMPLETION.md)
+
+## DEV-10A 우주발사장 만들기와 관제 화면
+
+`npm run dev` 후 [우주발사장 만들기](http://127.0.0.1:5173/launch-check.html#spaceport)를 열거나 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 같은 버튼을 선택합니다. 시설을 배치하고 **관제 화면 → 장면 준비 → 발사 장면 시작**으로 확인합니다. 장면의 일시정지·재개·중지·취소와 이전 사건은 관제 화면에서 볼 수 있습니다. [시설 편집](docs/SPACEPORT_DESIGNER.md) · [가상 관제](docs/MISSION_CONTROL.md) · [검증 기록](docs/DEV-10A_COMPLETION.md)

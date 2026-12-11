@@ -29,3 +29,7 @@ VehicleViewSettings와 VehiclePresentation은 표시 소스, 선택, 대상 범�
 ## 가상 지상 장면
 
 LaunchDisplay는 화면 진행률, 효과 수준과 보조 시설 표시를 전달한다. 2D 발사 장면은 조립 투영을 재사용하고, 기체의 화면상 이동에는 평행이동을 적용한다. [장면 계약](LAUNCH_VISUALIZATION.md) · [검증 기록](DEV-10_COMPLETION.md)
+
+## 시설 표현의 투영 경계
+
+독립 시설 문서를 공통 표시 장면으로 변환한다. 재생 중 기체 투영과 시설 투영을 각각 보관한다. 시설 편집 화면과 관제는 동일 Canvas 관찰 및 해제 경로를 사용한다. [시설 계약](SPACEPORT_DESIGNER.md) · [가상 관제](MISSION_CONTROL.md)

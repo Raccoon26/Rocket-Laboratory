@@ -5,7 +5,8 @@ import type { Camera, Point, Size } from "./projection";
 import type { SnapshotConsumer } from "./scene";
 import { drawAssembly } from "./assembly-drawing";
 import type { AssemblyDisplay } from "./assembly-drawing";
-import { drawLaunch } from "./launch-drawing";
+import { drawLaunch, drawSpaceportSky } from "./launch-drawing";
+import type { SpaceportDrawing } from "./launch-drawing";
 import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
 
 const palettes = {
@@ -26,7 +27,7 @@ export interface DisplayLabels {
 
 export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Camera, settings: RenderSettings,
   scene: SnapshotConsumer, selected: string | null, labels: DisplayLabels | null, assembly: AssemblyDisplay | null,
-  launch?: { readonly display: LaunchDisplay; readonly anchor: Point }): void {
+  launch?: { readonly display: LaunchDisplay; readonly anchor: Point; readonly site?: SpaceportDrawing }): void {
   const { view, theme, quality, hiddenLayers } = settings;
   const { width, height } = size;
   const colors = palettes[theme];
@@ -52,12 +53,15 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
   ctx.lineWidth = 1;
   ctx.clearRect(0, 0, width, height);
   if (launch && assembly) {
-    drawLaunch(ctx, size, camera, settings, assembly, launch.display, launch.anchor, text, visible);
+    drawLaunch(ctx, size, camera, settings, assembly, launch.display, launch.anchor, text, visible, launch.site);
     return;
   }
   if (visible("background")) {
-    ctx.fillStyle = colors.background;
-    ctx.fillRect(0, 0, width, height);
+    if (settings.environment) drawSpaceportSky(ctx, size, settings.environment);
+    else {
+      ctx.fillStyle = colors.background;
+      ctx.fillRect(0, 0, width, height);
+    }
   }
   if (visible("grid")) {
     const spacing = assembly?.gridStep ? assembly.gridStep * camera.zoom : 0;

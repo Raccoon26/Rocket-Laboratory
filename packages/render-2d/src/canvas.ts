@@ -1,7 +1,7 @@
 import type { FrameDefinition } from "@rocket-laboratory/contracts/science";
 import type { RenderSettings, RenderSnapshot, SceneRenderer, View } from "@rocket-laboratory/contracts/render";
 import { bufferSize, initialCamera, move, project, qualities, viewAxes, zoom } from "./projection";
-import type { Camera, Size } from "./projection";
+import type { Camera, Point, Size } from "./projection";
 import { SnapshotConsumer } from "./scene";
 import { drawScene } from "./drawing";
 import type { DisplayLabels } from "./drawing";
@@ -12,6 +12,8 @@ import type { VisualVector } from "@rocket-laboratory/contracts/vehicle";
 import { defaultVehicleView, presentationFor } from "@rocket-laboratory/contracts/vehicle-view";
 import type { VehiclePresentation, VehicleViewSettings } from "@rocket-laboratory/contracts/vehicle-view";
 import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
+import type { SpaceportCapture } from "@rocket-laboratory/contracts/spaceport";
+import type { SpaceportDrawing } from "./launch-drawing";
 
 export type CanvasFailure = "initialization" | "drawing" | "context-lost";
 
@@ -33,6 +35,8 @@ export class CanvasRenderer implements SceneRenderer {
   #fitRequested = false;
   #launchDisplay: LaunchDisplay | null = null;
   #launchAnchor: VisualVector = [0, 0, 0];
+  #siteCache: { source: SpaceportCapture; size: Size; zoom: number; view: View; facilities: boolean;
+    presentation: VehiclePresentation; drawing: ProjectedAssembly } | null = null;
   #assemblyLabels: AssemblyLabels | null = null;
   #part: string | null = null;
   #parts: ReadonlySet<string> | undefined;
@@ -115,6 +119,7 @@ export class CanvasRenderer implements SceneRenderer {
   setLaunchDisplay(display: LaunchDisplay | null) {
     if (this.#launchDisplay === display) return;
     if (Boolean(display) !== Boolean(this.#launchDisplay)) this.#fitRequested = Boolean(display);
+    if (display?.spaceport !== this.#launchDisplay?.spaceport) this.#siteCache = null;
     this.#launchDisplay = display;
     this.#invalidate();
   }
@@ -237,7 +242,9 @@ export class CanvasRenderer implements SceneRenderer {
         ...(this.#parts ? { selectedParts: this.#parts } : {}),
         ...(this.#assemblyGrid === null ? {} : { gridStep: this.#assemblyGrid }), labels: this.#assemblyLabels };
       const anchor = this.#launchDisplay && project(this.#launchAnchor, this.#settings.view, this.#size, this.#camera);
-      const launch = this.#launchDisplay && anchor ? { display: this.#launchDisplay, anchor } : undefined;
+      const site = anchor && this.#launchDisplay?.spaceport
+        ? this.#spaceportDrawing(this.#launchDisplay.spaceport, anchor, this.#launchDisplay.facilities) : null;
+      const launch = this.#launchDisplay && anchor ? { display: this.#launchDisplay, anchor, ...(site && { site }) } : undefined;
       drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly, launch);
     } catch {
       this.#fail("drawing");
@@ -290,6 +297,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.#fitRequested = false;
     this.#launchDisplay = null;
     this.#launchAnchor = [0, 0, 0];
+    this.#siteCache = null;
   }
 
   #invalidateAssembly() {
@@ -313,6 +321,28 @@ export class CanvasRenderer implements SceneRenderer {
     const drawing = projectAssembly(display, view, size, { x: 0, y: 0, zoom });
     this.#projected = { view, size, zoom, drawing };
     return drawing;
+  }
+
+  #spaceportDrawing(source: SpaceportCapture, anchor: Point, facilities: boolean): SpaceportDrawing {
+    const size = this.#size;
+    const { view } = this.#settings;
+    const zoom = this.#camera.zoom;
+    const origin = { x: 0, y: 0, zoom };
+    let cached = this.#siteCache;
+    if (!cached || cached.source !== source || cached.size !== size || cached.view !== view ||
+      cached.zoom !== zoom || cached.facilities !== facilities) {
+      let scene = source.scene;
+      if (!facilities) {
+        const pads = new Set(source.design.facilities.filter(part => part.kind === "pad").map(part => part.id));
+        scene = { ...scene, parts: scene.parts.filter(part => pads.has(part.id)) };
+      }
+      const presentation = presentationFor(scene, defaultVehicleView, new Set());
+      cached = { source, size, zoom, view, facilities, presentation, drawing: projectAssembly(presentation, view, size, origin) };
+      this.#siteCache = cached;
+    }
+    const pad = project(source.pad ?? [0, 0, 0], view, size, origin)!;
+    return { assembly: { view: cached.presentation, projected: cached.drawing, selected: null, labels: null },
+      pan: { x: anchor.x - pad.x, y: anchor.y - pad.y } };
   }
 
   #fitSelection(display: VehiclePresentation) {

@@ -1,0 +1,21 @@
+.spaceport-review select { max-width: 100%; min-width: 0; }
+.spaceport-review .view-toolbar select, .spaceport-review label select, .facility-fields select { width: 100%; }
+.spaceport-viewport canvas { touch-action: pan-y; }
+.spaceport-viewport[data-moving=true] canvas { touch-action: none; cursor: move; }
+.spaceport-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.spaceport-grid { padding: 0 12px 8px; }
+.facility-form { display: grid; gap: 8px; margin-top: 10px; }
+.facility-form input { width: 100%; min-height: 44px; color: var(--text); background: var(--panel);
+  min-width: 0; border: 1px solid var(--edge); border-radius: 4px; font: inherit; padding: 5px 8px; }
+.facility-form input[aria-invalid=true] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.facility-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+.facility-fields small { display: block; color: var(--muted); }
+.facility-list { min-inline-size: 0; max-height: 245px; overflow-y: auto; padding: 0 8px 8px; margin: 12px 0 0; }
+.facility-list .check { overflow-wrap: anywhere; }
+.spaceport-review details { margin-top: 8px; }
+.mission-checks dt { padding-block: 3px; }
+.mission-checks dd { padding-block: 3px; }
+.launch-progress { display: block; width: 100%; accent-color: var(--accent); }
+@media (max-width: 420px) {
+  .facility-fields { grid-template-columns: minmax(0, 1fr); }
+}

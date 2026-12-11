@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { launchMoment, launchPlaying, updateLaunch } from "@rocket-laboratory/contracts/launch";
+import { launchAdvancing, launchBounds, launchMoment, updateLaunch } from "@rocket-laboratory/contracts/launch";
 import type { LaunchCommand, LaunchMoment, LaunchSession } from "@rocket-laboratory/contracts/launch";
 
 export function useLaunchPlayback(active: boolean) {
   const latest = useRef<LaunchSession | null>(null);
   const draw = useRef<(moment: LaunchMoment) => void>(() => {});
   const [session, setSession] = useState<LaunchSession | null>(null);
-  const playingId = session && launchPlaying(session.phase) ? session.id : null;
+  const [previous, setPrevious] = useState<readonly LaunchSession[]>([]);
+  const playingId = session && launchAdvancing(session) ? session.id : null;
+
+  const archive = useCallback((current: LaunchSession | null) => {
+    if (current) setPrevious(records => [...records, current].slice(-launchBounds.archive));
+  }, []);
 
   const replace = useCallback((next: LaunchSession) => {
+    if (latest.current?.id !== next.id) archive(latest.current);
     latest.current = next;
     setSession(next);
     draw.current(launchMoment(next));
-  }, []);
+  }, [archive]);
 
   const command = useCallback((type: Exclude<LaunchCommand["type"], "tick">) => {
     const current = latest.current;
@@ -20,6 +26,13 @@ export function useLaunchPlayback(active: boolean) {
     const next = updateLaunch(current, { type, sessionId: current.id });
     if (current !== next) replace(next);
   }, [replace]);
+
+  const reset = useCallback(() => {
+    archive(latest.current);
+    latest.current = null;
+    setSession(null);
+    draw.current(launchMoment(null));
+  }, [archive]);
 
   useEffect(() => {
     if (!active || !playingId) return;
@@ -31,7 +44,7 @@ export function useLaunchPlayback(active: boolean) {
     function advance(now: number) {
       frame = null;
       const current = latest.current;
-      if (document.hidden || !current || current.id !== playingId || !launchPlaying(current.phase)) return;
+      if (document.hidden || !current || current.id !== playingId || !launchAdvancing(current)) return;
       const next = updateLaunch(current, { type: "tick", sessionId: playingId, elapsedMs: base + now - start });
       latest.current = next;
       draw.current(launchMoment(next));
@@ -39,7 +52,7 @@ export function useLaunchPlayback(active: boolean) {
         shownMs = next.elapsedMs;
         setSession(next);
       }
-      if (launchPlaying(next.phase)) frame = requestAnimationFrame(advance);
+      if (launchAdvancing(next)) frame = requestAnimationFrame(advance);
     }
 
     function suspend() {
@@ -49,7 +62,7 @@ export function useLaunchPlayback(active: boolean) {
 
     function resume() {
       const current = latest.current;
-      if (document.hidden || frame !== null || !current || current.id !== playingId || !launchPlaying(current.phase)) return;
+      if (document.hidden || frame !== null || !current || current.id !== playingId || !launchAdvancing(current)) return;
       base = current.elapsedMs;
       start = performance.now();
       frame = requestAnimationFrame(advance);
@@ -68,5 +81,5 @@ export function useLaunchPlayback(active: boolean) {
     };
   }, [active, playingId]);
 
-  return { session, draw, replace, command };
+  return { session, previous, draw, replace, command, reset };
 }

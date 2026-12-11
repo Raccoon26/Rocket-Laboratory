@@ -1,5 +1,6 @@
 import { launchEffectBudget } from "@rocket-laboratory/contracts/launch";
 import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
+import type { SpaceportEnvironment } from "@rocket-laboratory/contracts/spaceport";
 import type { Layer, RenderSettings } from "@rocket-laboratory/contracts/render";
 import { drawAssembly } from "./assembly-drawing";
 import type { AssemblyDisplay } from "./assembly-drawing";
@@ -10,9 +11,24 @@ const palettes = {
   light: { sky: "#d3e6ff", haze: "#e7eff8", ground: "#7181a2", deck: "#667598", tower: "#455674", accent: "#224c83" },
 };
 
+export interface SpaceportDrawing {
+  readonly assembly: AssemblyDisplay;
+  readonly pan: Point;
+}
+
+export function drawSpaceportSky(ctx: CanvasRenderingContext2D, size: Size, environment: SpaceportEnvironment) {
+  const sky = ctx.createLinearGradient(0, 0, 0, size.height);
+  const low = { plain: "#577b74", coast: "#4d839f", desert: "#aa8a68" }[environment.terrain];
+  sky.addColorStop(0, environment.daylight === "night" ? "#172540" : environment.sky === "clear" ? "#83acd1" : "#8b9fb3");
+  sky.addColorStop(1, environment.daylight === "night" ? "#384962" : low);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, size.width, size.height);
+}
+
 export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Camera, settings: RenderSettings,
   assembly: AssemblyDisplay, display: LaunchDisplay, anchor: Point,
-  label: (value: string, x: number, y: number, maxWidth: number) => void, visible: (layer: Layer) => boolean) {
+  label: (value: string, x: number, y: number, maxWidth: number) => void, visible: (layer: Layer) => boolean,
+  site?: SpaceportDrawing) {
   const { width, height } = size;
   const colors = palettes[settings.theme];
   const scale = Math.max(0.6, Math.min(1.5, camera.zoom / 40));
@@ -21,12 +37,17 @@ export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Ca
   const lift = display.moment.lift * height * 0.42;
   const ground = y + 43 * scale;
   const horizon = Math.max(0, Math.min(ground, height));
-  const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, colors.sky);
-  sky.addColorStop(1, colors.haze);
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = colors.ground;
+  const environment = display.spaceport?.design.environment;
+  if (environment) drawSpaceportSky(ctx, size, environment);
+  else {
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, colors.sky);
+    sky.addColorStop(1, colors.haze);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.fillStyle = environment?.terrain === "coast" ? "#3d6982"
+    : environment?.terrain === "desert" ? (environment.daylight === "night" ? "#564d49" : "#9c805f") : colors.ground;
   ctx.fillRect(0, horizon, width, height - horizon);
   ctx.strokeStyle = colors.tower;
   ctx.beginPath();
@@ -34,11 +55,14 @@ export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Ca
   ctx.lineTo(width, ground);
   ctx.stroke();
 
-  ctx.fillStyle = colors.deck;
-  ctx.fillRect(x - 56 * scale, y, 112 * scale, 9 * scale);
-  ctx.fillRect(x - 44 * scale, y + 9 * scale, 14 * scale, 34 * scale);
-  ctx.fillRect(x + 30 * scale, y + 9 * scale, 14 * scale, 34 * scale);
-  if (display.facilities) {
+  if (site) drawAssembly(ctx, site.assembly, size, site.pan, colors.accent, label, visible);
+  else {
+    ctx.fillStyle = colors.deck;
+    ctx.fillRect(x - 56 * scale, y, 112 * scale, 9 * scale);
+    ctx.fillRect(x - 44 * scale, y + 9 * scale, 14 * scale, 34 * scale);
+    ctx.fillRect(x + 30 * scale, y + 9 * scale, 14 * scale, 34 * scale);
+  }
+  if (!site && display.facilities) {
     const outer = x - 93 * scale;
     const inner = x - 69 * scale;
     const base = ground;
@@ -59,8 +83,31 @@ export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Ca
     ctx.fillRect(x + 185 * scale, ground - 15 * scale, 50 * scale, 15 * scale);
   }
   const budget = launchEffectBudget(settings.quality, display.effects);
-  if (budget && display.moment.plume > 0) drawEffects(ctx, display, x, y - lift, scale, budget);
+  const weather = environment && environment.sky !== "clear" ? Math.floor(budget / 3) : 0;
+  if (weather && environment) drawWeather(ctx, size, display.moment.sceneMs, environment.sky, weather);
+  if (budget > weather && display.moment.plume > 0) drawEffects(ctx, display, x, y - lift, scale, budget - weather);
   drawAssembly(ctx, assembly, size, { x: camera.x, y: camera.y - lift }, colors.accent, label, visible);
+}
+
+function drawWeather(ctx: CanvasRenderingContext2D, size: Size, sceneMs: number, sky: SpaceportEnvironment["sky"], budget: number) {
+  ctx.save();
+  ctx.globalAlpha = sky === "fog" ? 0.12 : 0.32;
+  ctx.fillStyle = "#dfebf4";
+  ctx.strokeStyle = "#cadcec";
+  for (let i = 0; i < budget; i++) {
+    const x = (i * 173 + (sky === "cloudy" ? sceneMs * 0.008 : 0)) % size.width;
+    const y = (i * 61 + sceneMs * (sky === "rain" ? 0.1 : 0.022)) % size.height;
+    if (sky === "fog" || sky === "cloudy") {
+      const cloudWidth = sky === "fog" ? size.width * 0.7 : 65;
+      ctx.fillRect(x - cloudWidth / 2, y / 2, cloudWidth, sky === "fog" ? 20 : 8);
+    } else if (sky === "rain") {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 3, y + 9);
+      ctx.stroke();
+    } else ctx.fillRect(x, y, 3, 3);
+  }
+  ctx.restore();
 }
 
 function drawEffects(ctx: CanvasRenderingContext2D, display: LaunchDisplay, x: number, y: number, scale: number, budget: number) {
