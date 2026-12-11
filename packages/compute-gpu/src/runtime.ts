@@ -59,6 +59,13 @@ export class GpuRuntime {
     return structuredClone(this.#attempt?.report ?? emptyReport(this.environment.scope, 0, "default"));
   }
 
+  deviceLease() {
+    const attempt = this.#attempt;
+    if (attempt?.report.state !== "READY" || !attempt.device || attempt.controller.signal.aborted) return null;
+    return { device: attempt.device, signal: attempt.controller.signal, generation: attempt.report.generation,
+      adapter: attempt.report.adapter };
+  }
+
   initialize(preference: PowerPreference = "default"): Promise<GpuReport> {
     return this.#attempt?.task ?? (this.#attempt ? Promise.resolve(this.report) : this.#start(preference));
   }

@@ -13,6 +13,14 @@ const gpuCheck = {
     const { CpuWorker } = await import("@rocket-laboratory/sim-worker/cpu");
     return new CpuWorker();
   },
+  async cpuPool() {
+    const { CpuPool } = await import("@rocket-laboratory/sim-worker/cpu");
+    return new CpuPool();
+  },
+  async compute() {
+    const { GpuComputeWorker, computeWithCpuFallback } = await import("@rocket-laboratory/compute-gpu/compute");
+    return { worker: new GpuComputeWorker(), fallback: computeWithCpuFallback };
+  },
 };
 
 declare global {

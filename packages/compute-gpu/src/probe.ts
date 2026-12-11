@@ -1,9 +1,5 @@
 import { probeBudget } from "./capabilities";
 
-// The DOM library exposes WebGPU interfaces but omits these Web IDL namespaces.
-declare const GPUBufferUsage: Readonly<{ STORAGE: number; COPY_SRC: number; COPY_DST: number; MAP_READ: number }>;
-declare const GPUMapMode: Readonly<{ READ: number }>;
-
 const source = `
 @group(0) @binding(0) var<storage, read_write> results: array<u32, 4>;
 
