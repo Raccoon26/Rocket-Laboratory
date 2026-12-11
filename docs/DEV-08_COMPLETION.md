@@ -104,4 +104,19 @@ Rust Workspace 68개, Vitest 170개, Playwright 48개로 기본 시험 286개를
 
 ### GitHub 및 정리
 
-CI 통과와 main 병합·동기화 뒤 저장소에서 생성된 Rust·WASM·정적 웹·테스트 캐시의 정리 실측치를 기록한다.
+**PASS.** [현지화 PR #16](https://github.com/Raccoon26/Rocket-Laboratory/pull/16)의 검증 커밋 `a05b9f67c50e`와 [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48784404493) 성공을 확인하고 main에 정상 병합했다(`866bc126ca46`). CI Artifact는 0개다. 로컬 main을 fast-forward한 뒤 정리했다. 현지화가 반영된 Canvas의 선택 Edge 계측도 통과했고, Canvas 사용 가능 여부에 따른 계산 결과가 일치했다.
+
+Cargo 기본 경로와 WASM에서 별도 지정하는 경로가 모두 `E:\Rocket-Laboratory\target`임을 확인했고 `cargo clean`을 실행했다. 아래 표는 동일한 경로의 정리 직전·직후 파일 수와 논리 바이트다.
+
+| 경로 | 정리 전 파일 | 정리 전 바이트 | 정리 후 파일 | 정리 후 바이트 |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,914,453 | 0 | 0 |
+| `dist` | 64 | 2,065,678 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 1,433 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 45 | 851,432 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 합계 | 2,787 | 670,424,742 | 0 | 0 |
+
+2,787개 파일을 제거해 670,424,742바이트를 확보했다. Rust 빌드 캐시와 증분 데이터의 잔존량은 **0바이트**다. `node_modules`의 설치된 의존성, Cargo 다운로드 캐시·설치 도구, 소스·테스트 코드·과학 기준 데이터·lockfile과 사용자 파일을 보존했다. 브라우저 실행별 임시 산출물은 테스트 래퍼에서 종료 직후 정리했다. 정리 뒤에는 로컬 빌드나 테스트를 실행하지 않았다.
