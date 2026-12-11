@@ -48,3 +48,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 `apps/web`은 `i18n`의 상태 문자열을 사용하며 점검 액션에서만 `sim-worker`를 가져온다. `sim-worker`는 `contracts`의 합성 fixture 계약과 `crates/wasm`의 생성 WASM을 사용한다. 이 경로에 GPU·렌더러·외부 네트워크는 필요하지 않다. lint는 CPU 기반 패키지에서 GPU·렌더러·상위 웹 앱의 직접 가져오기를 막는다.
 
 `crates/math`와 `crates/physics`에는 소유권 경계만 설정했다. 후속 의존 방향은 WASM 어댑터 → Physics → Math다. renderer·storage·analysis·export는 공통 계약/기록만 소비하며 역방향 의존을 추가하지 않는다. 구현 전 패키지에는 경계 README만 있다. `tests/{fixtures,browser,science}`, `scripts`, `.github/workflows`를 두었다. [개발 환경](DEVELOPMENT_SETUP.md)
+
+## DEV-02 구현 경계
+
+`crates/math`는 의존성 없는 CPU f64 수학·SI 연산을 제공한다. `crates/contracts`와 `packages/contracts`가 하나의 구조 명세·단위표를 공유한다. Rust 계약은 math의 수치 경계를 사용하며 TypeScript의 wire 경계는 WASM이나 브라우저 렌더러 없이 실행된다. 기존 브라우저 smoke 모듈은 계속 기본 export를 사용한다. Renderer는 공통 3D 스냅샷을 읽는 방향으로 연결한다. [공통 과학 계약](SCIENCE_CONTRACT.md)

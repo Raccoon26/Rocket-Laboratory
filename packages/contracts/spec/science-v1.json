@@ -1,0 +1,579 @@
+{
+  "version": 1,
+  "limits": {
+    "textBytes": 65536,
+    "idLength": 64,
+    "arrayItems": 64,
+    "extensions": 8,
+    "entries": 16,
+    "extensionString": 256,
+    "maxSequence": 9007199254740991,
+    "rotationNormSquaredError": 2e-12,
+    "trackedCommands": 4096
+  },
+  "types": {
+    "TimeScale": {
+      "enum": [
+        "simulation",
+        "TAI",
+        "TT",
+        "UTC"
+      ]
+    },
+    "Axis": {
+      "enum": [
+        "x",
+        "-x",
+        "y",
+        "-y",
+        "z",
+        "-z"
+      ]
+    },
+    "Verification": {
+      "enum": [
+        "VALIDATED",
+        "LIMITED",
+        "EXPERIMENTAL",
+        "UNVERIFIED"
+      ]
+    },
+    "ErrorCode": {
+      "enum": [
+        "INVALID_PAYLOAD",
+        "UNSUPPORTED_VERSION",
+        "INVALID_ID",
+        "INVALID_RANGE",
+        "OUT_OF_RANGE",
+        "INVALID_UNIT",
+        "INVALID_ROTATION",
+        "INVALID_FRAME",
+        "INVALID_SEQUENCE",
+        "DUPLICATE",
+        "LIMIT_EXCEEDED",
+        "RUN_MISMATCH",
+        "TIME_MISMATCH",
+        "NUMERIC_ERROR",
+        "INTERNAL_ERROR"
+      ]
+    },
+    "Fault": {
+      "fields": {
+        "code": "ErrorCode",
+        "field": "string?"
+      }
+    },
+    "Interval": {
+      "fields": {
+        "min": "f64",
+        "max": "f64",
+        "minInclusive": "bool",
+        "maxInclusive": "bool"
+      }
+    },
+    "SimulationTime": {
+      "fields": {
+        "version": "f64",
+        "epochId": "string",
+        "scale": "TimeScale",
+        "seconds": "f64",
+        "validSeconds": "Interval",
+        "outputSeq": "uint",
+        "eventSeq": "uint"
+      }
+    },
+    "PlaybackTime": {
+      "fields": {
+        "playbackSeconds": "f64"
+      }
+    },
+    "FrameDefinition": {
+      "fields": {
+        "version": "f64",
+        "frameId": "string",
+        "originId": "string",
+        "referenceFrameId": "string?",
+        "axes": "[Axis;3]",
+        "handedness": "string",
+        "positionUnit": "string"
+      }
+    },
+    "FrameTransform": {
+      "fields": {
+        "version": "f64",
+        "sourceFrameId": "string",
+        "targetFrameId": "string",
+        "epochId": "string",
+        "scale": "TimeScale",
+        "validSeconds": "Interval",
+        "translationM": "[f64;3]",
+        "orientation": "[f64;4]"
+      }
+    },
+    "Rotation": {
+      "fields": {
+        "orientation": "[f64;4]",
+        "angularVelocity": "[f64;3]?"
+      }
+    },
+    "StateUnits": {
+      "fields": {
+        "position": "string",
+        "velocity": "string",
+        "angle": "string?",
+        "angularVelocity": "string?"
+      }
+    },
+    "ExtensionValue": {
+      "union": [
+        "f64",
+        "bool",
+        "string"
+      ]
+    },
+    "ExtensionEntry": {
+      "fields": {
+        "key": "string",
+        "value": "ExtensionValue"
+      }
+    },
+    "ModelExtension": {
+      "fields": {
+        "modelId": "string",
+        "entries": "ExtensionEntry[]"
+      }
+    },
+    "ScienceState": {
+      "fields": {
+        "version": "f64",
+        "stateId": "string",
+        "bodyId": "string?",
+        "runId": "string",
+        "seq": "uint",
+        "time": "SimulationTime",
+        "frameId": "string",
+        "position": "[f64;3]",
+        "velocity": "[f64;3]",
+        "rotation": "Rotation?",
+        "units": "StateUnits",
+        "verification": "Verification",
+        "extensions": "ModelExtension[]?",
+        "diagnostic": "Fault?"
+      }
+    },
+    "Capabilities": {
+      "fields": {
+        "cpuF64": "bool",
+        "gpuAvailable": "bool",
+        "snapshotVersions": "uint[]"
+      }
+    },
+    "MessageBody": {
+      "tag": "kind",
+      "variants": {
+        "init": {},
+        "shutdown": {},
+        "initialized": {
+          "capabilities": "Capabilities"
+        },
+        "snapshot": {
+          "state": "ScienceState"
+        },
+        "terminated": {},
+        "error": {
+          "fault": "Fault"
+        }
+      }
+    },
+    "WorkerMessage": {
+      "fields": {
+        "protocolVersion": "f64",
+        "runId": "string",
+        "commandId": "string",
+        "seq": "uint",
+        "body": "MessageBody"
+      }
+    },
+    "InputField": {
+      "fields": {
+        "version": "f64",
+        "fieldId": "string",
+        "labelKey": "string",
+        "unit": "string",
+        "displayUnits": "string[]",
+        "dimension": "[f64;7]",
+        "defaultValue": "f64",
+        "range": "Interval",
+        "errorCodes": "ErrorCode[]",
+        "warningCodes": "ErrorCode[]",
+        "modelId": "string",
+        "verification": "Verification"
+      }
+    }
+  },
+  "unitKinds": [
+    "linear",
+    "angle",
+    "angular-velocity",
+    "frequency",
+    "absolute-temperature",
+    "temperature-interval"
+  ],
+  "units": [
+    {
+      "symbol": "m",
+      "dimension": [1, 0, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "kg",
+      "dimension": [0, 1, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "s",
+      "dimension": [0, 0, 1, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "A",
+      "dimension": [0, 0, 0, 1, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "mol",
+      "dimension": [0, 0, 0, 0, 0, 1, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "cd",
+      "dimension": [0, 0, 0, 0, 0, 0, 1],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "m^2",
+      "dimension": [2, 0, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "m^3",
+      "dimension": [3, 0, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "m/s",
+      "dimension": [1, 0, -1, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "m/s^2",
+      "dimension": [1, 0, -2, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "N",
+      "dimension": [1, 1, -2, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "Pa",
+      "dimension": [-1, 1, -2, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "J",
+      "dimension": [2, 1, -2, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "W",
+      "dimension": [2, 1, -3, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "kg/m^3",
+      "dimension": [-3, 1, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "1",
+      "dimension": [0, 0, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "J/K",
+      "dimension": [2, 1, -2, 0, -1, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "J/(kg*K)",
+      "dimension": [2, 0, -2, 0, -1, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "W/(m*K)",
+      "dimension": [1, 1, -3, 0, -1, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "W/m^2",
+      "dimension": [0, 1, -3, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "mm",
+      "dimension": [1, 0, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 0.001,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "cm",
+      "dimension": [1, 0, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 0.01,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "km",
+      "dimension": [1, 0, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1000,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "g",
+      "dimension": [0, 1, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 0.001,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "ms",
+      "dimension": [0, 0, 1, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 0.001,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "min",
+      "dimension": [0, 0, 1, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 60,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "h",
+      "dimension": [0, 0, 1, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 3600,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "L",
+      "dimension": [3, 0, 0, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 0.001,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "km/h",
+      "dimension": [1, 0, -1, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 0.2777777777777778,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "kPa",
+      "dimension": [-1, 1, -2, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1000,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "kJ",
+      "dimension": [2, 1, -2, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1000,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "kW",
+      "dimension": [2, 1, -3, 0, 0, 0, 0],
+      "kind": "linear",
+      "scale": 1000,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "rad",
+      "dimension": [0, 0, 0, 0, 0, 0, 0],
+      "kind": "angle",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "deg",
+      "dimension": [0, 0, 0, 0, 0, 0, 0],
+      "kind": "angle",
+      "scale": 0.017453292519943295,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "rad/s",
+      "dimension": [0, 0, -1, 0, 0, 0, 0],
+      "kind": "angular-velocity",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "deg/s",
+      "dimension": [0, 0, -1, 0, 0, 0, 0],
+      "kind": "angular-velocity",
+      "scale": 0.017453292519943295,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "Hz",
+      "dimension": [0, 0, -1, 0, 0, 0, 0],
+      "kind": "frequency",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "kHz",
+      "dimension": [0, 0, -1, 0, 0, 0, 0],
+      "kind": "frequency",
+      "scale": 1000,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "K",
+      "dimension": [0, 0, 0, 0, 1, 0, 0],
+      "kind": "absolute-temperature",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "degC",
+      "dimension": [0, 0, 0, 0, 1, 0, 0],
+      "kind": "absolute-temperature",
+      "scale": 1,
+      "shift": 273.15,
+      "canonical": false
+    },
+    {
+      "symbol": "degF",
+      "dimension": [0, 0, 0, 0, 1, 0, 0],
+      "kind": "absolute-temperature",
+      "scale": 0.5555555555555556,
+      "shift": 459.67,
+      "canonical": false
+    },
+    {
+      "symbol": "K_delta",
+      "dimension": [0, 0, 0, 0, 1, 0, 0],
+      "kind": "temperature-interval",
+      "scale": 1,
+      "shift": 0,
+      "canonical": true
+    },
+    {
+      "symbol": "degC_delta",
+      "dimension": [0, 0, 0, 0, 1, 0, 0],
+      "kind": "temperature-interval",
+      "scale": 1,
+      "shift": 0,
+      "canonical": false
+    },
+    {
+      "symbol": "degF_delta",
+      "dimension": [0, 0, 0, 0, 1, 0, 0],
+      "kind": "temperature-interval",
+      "scale": 0.5555555555555556,
+      "shift": 0,
+      "canonical": false
+    }
+  ],
+  "rustBoxedTypes": [
+    "ScienceState"
+  ]
+}
