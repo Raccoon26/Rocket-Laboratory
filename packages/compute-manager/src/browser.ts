@@ -96,6 +96,10 @@ class BrowserGpu implements GpuExecutor {
   async prepare(signal: AbortSignal) {
     const start = performance.now();
     try {
+      signal.throwIfAborted();
+      if (this.#closed) throw new ExecutionError("CLOSED");
+      // The Worker checks the expected generation again before executing.
+      if (this.#prepared) return { binding: identify(this.#prepared), initializationMs: 0 };
       if (!this.#worker) {
         const { GpuComputeWorker } = await import("@rocket-laboratory/compute-gpu/compute");
         signal.throwIfAborted();
@@ -103,9 +107,14 @@ class BrowserGpu implements GpuExecutor {
         this.#worker = new GpuComputeWorker();
       }
       const report = await this.#worker.prepare({ signal });
+      signal.throwIfAborted();
+      if (this.#closed) throw new ExecutionError("CLOSED");
       this.#prepared = report;
       return { binding: identify(report), initializationMs: performance.now() - start };
-    } catch (error) { throw gpuError(error); }
+    } catch (error) {
+      this.#prepared = null;
+      throw gpuError(error);
+    }
   }
 
   async execute(binding: GPUDeviceBinding, input: Float64Array<ArrayBuffer>, signal: AbortSignal) {
@@ -119,7 +128,10 @@ class BrowserGpu implements GpuExecutor {
       return { binding: announced, values: result.values, observedBytes: result.gpuBytes,
         timing: { initializationMs: initialize, transferMs: result.boundaryMs + writeBuffer + readCopy,
           executionMs: Math.max(0, workerTotal - initialize - writeBuffer - readCopy) } };
-    } catch (error) { throw gpuError(error); }
+    } catch (error) {
+      this.#prepared = null;
+      throw gpuError(error);
+    }
   }
 
   async close(): Promise<void> {

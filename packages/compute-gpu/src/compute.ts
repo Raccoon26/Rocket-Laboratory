@@ -3,6 +3,8 @@ import type { ErrorCode, ErrorSummary, Kernel } from "./kernels";
 import { until } from "./probe";
 import type { GpuReport, GpuRuntime } from "./runtime";
 
+const nativeLittleEndian = new Uint8Array(Uint16Array.of(1).buffer)[0] === 1;
+
 type Lease = NonNullable<ReturnType<GpuRuntime["deviceLease"]>>;
 export type PreparedDevice = {
   generation: number;
@@ -226,8 +228,9 @@ export class GpuCompute {
       await until(staging.mapAsync(GPUMapMode.READ, 0, outputBytes), signal);
       const queueAndMap = performance.now() - start;
       start = performance.now();
-      const mapped = new DataView(staging.getMappedRange(0, outputBytes));
-      const values = Float32Array.from({ length: rows }, (_, i) => mapped.getFloat32(i * 4, true));
+      const mapped = staging.getMappedRange(0, outputBytes);
+      // unmap() detaches the mapped buffer. Return an owned copy of just the output range.
+      const values = nativeLittleEndian ? new Float32Array(mapped.slice(0)) : decodeLittleEndian(mapped, rows);
       const readCopy = performance.now() - start;
       return { values, timings: { writeBuffer, submission, queueAndMap, readCopy } };
     } catch {
@@ -239,6 +242,11 @@ export class GpuCompute {
       source?.destroy();
     }
   }
+}
+
+function decodeLittleEndian(mapped: ArrayBuffer, rows: number): Float32Array<ArrayBuffer> {
+  const view = new DataView(mapped);
+  return Float32Array.from({ length: rows }, (_, i) => view.getFloat32(i * 4, true));
 }
 
 function adapterIdentity({ adapter }: Lease): Computation["adapter"] {

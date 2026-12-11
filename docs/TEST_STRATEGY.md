@@ -43,3 +43,17 @@ Vitest는 정밀도·경계·한도·오류·자원 정리·시간 초과·세�
 ## DEV-04C 관리자 회귀
 
 모의 실행기로 모드, 콜드 비용, 장치 세대, 우선순위, 큐·동시성, 중복·취소·시한, 대체와 검증 실패를 확인한다. 기본 브라우저 테스트에는 GPU 차단과 CPU 전용 로딩 경계를 포함한다. 별도 실기기 경로는 `RL_REAL_WEBGPU=1`에서 `npm run test:browser -- -g "real compute manager"`로 실행한다. [측정 및 검증 범위](DEV-04C_COMPLETION.md)
+
+## DEV-04D 연산 기반 게이트
+
+기본 테스트는 제품의 무승인 가속 차단, 모의 손실과 단일 대체, 성능 표본·변동·초기화·만료·세대 규칙을 검사한다. `RL_ELIGIBILITY_MEASURE=1`의 선택 실행은 실제 시간 측정에 쓰며 물리 GPU 시험에는 `RL_REAL_WEBGPU=1`도 필요하다. 아래 테스트를 기존 브라우저 채널에서 실행하고 그동안 다른 브라우저 시험과 Rust 컴파일은 중단한다.
+
+```powershell
+$env:RL_ELIGIBILITY_MEASURE='1'
+$env:RL_REAL_WEBGPU='1'
+$env:RL_BROWSER_HEADED='1'
+$env:RL_BROWSER_CHANNEL='msedge'
+npm.cmd run test:browser -- tests/browser/compute-eligibility.spec.ts
+```
+
+[검증 표본과 해석](DEV-04D_COMPLETION.md)

@@ -64,3 +64,7 @@ flowchart LR
 ## DEV-04C CPU 실행기
 
 합성 작업 관리자의 CPU 실행기는 기존 Worker·SIMD·Pool을 호출한다. 승인 근거가 없으면 단일 Scalar Worker를 쓴다. 작업 취소로 종료할 수 있는 관리자의 합성 CPU Worker는 기존 시뮬레이션 Worker와 독립적이다. [Compute Manager](COMPUTE_MANAGER.md)
+
+## DEV-04D CPU 경로 검증
+
+Scalar, 비교용 SIMD, 격리된 독립 Worker Pool을 f64 참조와 대조했다. Edge의 SIMD 옵션 Pool에서 한쪽만 SIMD를 쓰는 혼합 실행을 관측했고 Chrome에서는 Scalar Pool을 관측했다. 공유 메모리 WASM 스레드는 미구현이다. 기본 제품 경로는 단일 Scalar Worker다. [측정 및 자원](DEV-04D_COMPLETION.md)

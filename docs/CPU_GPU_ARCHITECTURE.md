@@ -29,4 +29,4 @@ CPU Scalar 및 기존 SIMD WASM과 동일한 배열 제곱합을 GPU f32로 시�
 
 ## DEV-04C 정책 구현
 
-Auto·CPU·GPU Priority·Hybrid는 합성 작업에 적용된다. f64 요청은 CPU에서 실행된다. 장치가 있어도 승인 범위와 독립 참조 검증을 확인하며, Auto는 콜드 비용을 포함한 전체 시간의 이점을 별도로 요구한다. 출하 GPU 적격성 데이터는 DEV-04D 범위다. [모드와 실제 증거](COMPUTE_MANAGER.md)
+Auto·CPU·GPU Priority·Hybrid는 합성 작업에 적용된다. f64 요청은 CPU에서 실행한다. DEV-04D의 제품 레지스트리는 비어 있으며 실행 환경·입력 범위·독립 정확성·장치 세대·만료와 짝지은 전체 시간 자료를 승인에 요구한다. [실행 경로와 최종 게이트](COMPUTE_ELIGIBILITY.md)

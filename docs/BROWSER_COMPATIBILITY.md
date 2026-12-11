@@ -39,3 +39,7 @@ Edge 루트 및 Chrome 저장소 하위 경로에서 Secure Context·비격리 �
 ## DEV-04C 작업 관리자
 
 GPU 없는 루트·저장소 하위 경로에서 CPU 전용 실행과 GPU 모듈 무요청을 시험한다. 비격리 Edge 및 Chrome의 승인된 합성 Hybrid 표본은 하드웨어와 권위 CPU 경로의 독립성을 확인하는 범위로 기록한다. [검증 표본](DEV-04C_COMPLETION.md)
+
+## DEV-04D 실제 브라우저와 회귀
+
+Windows Edge 루트·Chrome 저장소 하위 경로에서 Intel gen-12lp 비대체 WebGPU와 합성 Hybrid를 검증했다. 비격리 단일 Worker와 로컬 격리 Pool을 확인했다. 기본 브라우저 스모크의 GPU 부재와 손실은 비활성 또는 모의 조건이다. Firefox·Safari·모바일·운영 Pages·소프트웨어 GPU는 이번 실측 범위 밖이다. [실측 표](DEV-04D_COMPLETION.md)
