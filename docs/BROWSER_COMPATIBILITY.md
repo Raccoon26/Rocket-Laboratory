@@ -1,0 +1,21 @@
+# 브라우저·기술 호환성
+
+기본 검증 대상은 최신 안정 Chromium(Chrome·Edge), Firefox, Safari macOS, Android Chrome, iOS Safari다. 버전 번호·OS·실제 기기는 DEV-01에서 스냅샷을 고정하고 릴리스에서 다시 기록한다. Playwright WebKit은 실제 Safari 실기기 시험을 보완한다. API 노출 여부만으로 기능 성공을 판단하지 않는다.
+
+| 후보 | 판단 및 런타임 검사 | 대체 경로·번들 비용 |
+| --- | --- | --- |
+| React / TypeScript / Vite | 초기 UI/계약/빌드 후보. 만든 정적 산출물에서 모듈·Worker·WASM 로딩 검증 | React는 앱 셸에 포함, TS·Vite는 개발용, 새 플러그인 측정 |
+| Rust Test / Rust / WebAssembly / Web Workers | f64 CPU 및 브라우저 전용 Worker가 기본. WASM instantiate/Worker 왕복 smoke | 비-WASM·Worker 차단은 지원 바깥으로 명확히 표시. SIMD와 격리 기반 threads는 단일 일반 WASM으로 대체 |
+| Canvas 2D | 기본 2D 렌더러. context 생성·리사이즈 시험 | OffscreenCanvas 비필수. 메인 2D와 DOM 상태/접근 가능한 표 |
+| WebGPU / WGSL | 선택 계산·3D. GPUAdapter·Device·limits·컴파일·손실·결과 시험 | CPU 물리, 3D WebGL 2 또는 Canvas 2D. GPU 셰이더는 선택 청크 |
+| Three.js / WebGL 2 | 선택 3D. 내장 그래픽·모바일 컨텍스트와 복구 검증 | 2D로 복귀. 3D 코드·자산 별도 측정 |
+| ECharts | 분석 화면 lazy 후보. 필요 모듈만 가져오고 리사이즈·렌더 비용과 접근성 확인 | 표와 경량 차트. 기본 화면에서 차트 번들 제외 |
+| IndexedDB / OPFS | 쓰기·읽기·quota probe. OPFS는 선택, 동기 핸들은 지원 Worker에서만 | OPFS 미지원은 청크 IndexedDB. 제한된 저장은 세션+백업. 저장·오프라인 제약 표시 |
+| Service Worker / PWA | HTTPS 또는 개발용 localhost에서 cache 설치→재시작 오프라인 확인. 설치 UI는 선택 | 브라우저 탭 캐시 동작. SW가 차단되면 온라인 핵심 및 오프라인 상태 안내 |
+| i18next / Intl | 화면별 언어 리소스·지역 숫자·날짜 서식 확인 | 기본 팩과 용어 키 폴백. 필요한 언어만 요청 |
+| MediaRecorder / WebCodecs | 컨테이너·코덱·프로필별 기능 감지 후 짧은 실제 출력 | 미지원 조합 제외, 다른 영상 포맷 또는 PNG/기록. mux 라이브러리 선택 로딩 |
+| Vitest / Playwright / GitHub Actions | 단위·다중 엔진 E2E·정적 배포 후보, 지원 Node와 runner 비용 확인 | 런타임 번들 0. 로컬 제한된 병렬도 및 실제 기기 수동 검증 |
+
+의존성 입점 기준은 최근 보안·유지보수 상태, 고정 버전과 라이선스, 선택 청크의 gzip/Brotli 크기, 초기 실행 지연·회복성이다. 숫자 번들 크기는 lockfile과 산출물이 생긴 뒤 기여량으로 평가한다. 후보 라이선스는 [라이선스 표](LICENSES.md) 참고.
+
+[MDN WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) · [장치 손실](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost) · [교차 출처 격리](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) · [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) · [OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) · [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) · [MediaRecorder 감지](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static)

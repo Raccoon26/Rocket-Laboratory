@@ -1,0 +1,44 @@
+# 전체 아키텍처
+
+## 릴리스 기준 구조
+
+```text
+apps/web/                   화면 · 브라우저 부팅 · PWA · 라우팅
+packages/contracts/         메시지 · 입력 정의 · 파일 포맷 · 기능 계약
+packages/sim-worker/        실행 제어 · 기록 전송 · WASM 연결 · 기능 감지
+crates/{math,physics,wasm}/  단위·수학 · 모델/솔버 · 얇은 호스트 바인딩
+packages/compute-gpu/       선택 WebGPU 계산 · 모델별 적격성 확인
+packages/render-{2d,3d}/    공통 스냅샷 소비 · 각 모드 자산
+packages/{analysis,storage,export,i18n}/
+tests/{fixtures,browser,science}/
+docs/                       설계 · 게이트 · 검증 증거
+.github/workflows/          CI 및 정적 배포 (후속 DEV)
+```
+
+DEV-01에서 실제 도구와 경계를 확인해 생성할 디렉터리 계획이다. DEV-00의 작업 디렉터리는 루트 문서와 docs에 한정된다.
+
+```mermaid
+flowchart LR
+  UI[React 화면] -->|명령과 설정| W[Simulation Worker]
+  W --> CPU[Rust WASM CPU]
+  W <-->|검증된 병렬 작업| GPU[선택 WebGPU]
+  W -->|불변 스냅샷| R[Canvas 2D 또는 지연 로딩 3D]
+  W -->|기록 청크와 이벤트| S[로컬 Writer]
+  S --> D[(IndexedDB · 선택 OPFS)]
+  D --> A[분석 · 재생 · 로컬 영상 내보내기]
+  P[정적 자산 · Service Worker] --> UI
+```
+
+## 계약 및 상태 경계
+
+UI와 Worker는 버전, runId, 단조 증가 seq, 명령 ID 및 구조화 오류를 공유한다. 명령은 Init, Start, Pause, Resume, Cancel, Subscribe, Checkpoint로 구분한다. 프리플라이트는 입력·모델·환경·seed·버전을 고정한다. 새 runId에서 시작하며 이전 런 메시지는 폐기한다. 중복 명령은 같은 상태 전이로 합류한다. 권위 상태·시간·이벤트는 Worker만 갱신한다. requestAnimationFrame과 UI 렌더 속도는 물리 시계를 변경하지 않는다.
+
+Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 dispose 계약을 공유한다. UI는 최신 표시 프레임을 합칠 수 있다. Writer에는 순서 있는 기록 스트림과 backpressure를 적용한다. Typed Array를 이동할 때 표시·저장에 소비되는 버퍼의 소유권을 분리하고 최고 대기량을 제한한다. Shutdown과 GPU 오류는 관련 자원을 취소·반환한다.
+
+| 소유권 | 문서 |
+| --- | --- |
+| 물리 상태·모델·수치해석 | [엔진](PHYSICS_ENGINE.md), [모델 등록부](PHYSICS_MODEL_REGISTRY.md), [과학 검증](SCIENTIFIC_VALIDATION.md) |
+| 계산·기기 자원 | [CPU·GPU](CPU_GPU_ARCHITECTURE.md), [저사양](LOW_SPEC_SUPPORT.md), [성능 예산](PERFORMANCE_BUDGET.md) |
+| 표시·프리셋·조작 | [렌더링](RENDERING_ARCHITECTURE.md), [기체](VEHICLE_CUSTOMIZATION.md), [비행 연출](FLIGHT_VISUALIZATION.md), [카메라](CAMERA_SYSTEM.md), [화면](UI_UX_DESIGN.md), [토큰](DESIGN_SYSTEM.md) |
+| 로컬 분석·저장·내보내기 | [데이터](DATA_ARCHITECTURE.md), [녹화](RECORDING_EXPORT.md) |
+| 릴리스·언어·신뢰 | [호환성](BROWSER_COMPATIBILITY.md), [오프라인](OFFLINE_ARCHITECTURE.md), [보안](SECURITY_PRIVACY.md), [배포](DEPLOYMENT.md), [현지화](LOCALIZATION.md), [라이선스](LICENSES.md), [테스트](TEST_STRATEGY.md) |
