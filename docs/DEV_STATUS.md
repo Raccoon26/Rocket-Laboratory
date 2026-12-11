@@ -15,7 +15,7 @@
 | DEV-06 | 독립 표준 대기·지구 기하·합성 자전 및 가상 환경 입력 검증 | [완료 보고서](DEV-06_COMPLETION.md) |
 | DEV-07 | 직접 수치 입력, 정규 SI 변환과 교육 모델·환경 Worker 재검증 | [완료 보고서](DEV-07_COMPLETION.md) |
 | DEV-08 | PASS · 독립 Canvas 2D 및 v4.0 설계 | [완료 보고서](DEV-08_COMPLETION.md) |
-| DEV-09 | 버전형 조립 데이터와 2D 외형 검토 | [완료 보고서](DEV-09_COMPLETION.md) |
+| DEV-09 | PASS · 버전형 조립 데이터와 2D 외형 검토 | [완료 보고서](DEV-09_COMPLETION.md) |
 | DEV-09A~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
 | M1·M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
