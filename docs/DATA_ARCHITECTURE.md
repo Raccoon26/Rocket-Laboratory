@@ -25,3 +25,7 @@ DEV-09의 조립 구성, DEV-11B의 회수·정비 이력과 DEV-13의 비교·�
 ## DEV-09 외형 직렬화
 
 VehicleDesign v1은 64 KiB JSON의 엄격한 스키마와 배열 순서를 보존한다. ID·revision과 별도 PhysicsProfile, 실행 시점 ExperimentRecord를 분리하여 비교한다. [스키마와 복제 규칙](VEHICLE_ASSEMBLY.md)
+
+## 편집 중 외형과 확정 revision
+
+미리보기는 선택한 부품의 변경을 기존 조립 데이터에 검증하여 만든다. 적용 시 검증된 복사본을 확정하고 이전 revision과 실험 기록을 보존한다. v1에서 v2로 올리는 규칙과 직렬화 상한은 공통 계약에 둔다. [VehicleDesign v2](COMPONENT_SHAPES.md)

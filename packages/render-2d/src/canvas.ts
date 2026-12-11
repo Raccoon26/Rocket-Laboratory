@@ -115,7 +115,8 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   center() {
-    const body = this.#scene.latest?.bodies.find(body => body.id === this.#selected);
+    const body = this.#assembly ? this.#assembly.parts.find(part => part.id === this.#part)
+      : this.#scene.latest?.bodies.find(body => body.id === this.#selected);
     if (!body) return;
     const zero = { x: 0, y: 0, zoom: this.#camera.zoom };
     const point = project(body.position, this.#settings.view, this.#size, zero);

@@ -5,3 +5,18 @@
 .part-list small { color: var(--muted); font-size: 14px; }
 .vehicle-review pre { max-height: 300px; overflow: auto; font-size: 14px; }
 .assembly-error { max-width: 1520px; margin: 0 auto 12px; }
+.shape-editor, .shape-number { display: grid; min-inline-size: 0; gap: 6px; }
+.shape-editor { gap: 10px; margin-top: 12px; }
+.shape-editor .help, .shape-editor h2 { margin: 0; }
+.shape-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.shape-editor input, .shape-editor select { min-width: 0; width: 100%; font: inherit; }
+.shape-editor input:not([type="checkbox"]) {
+  background: var(--panel); color: var(--text); border: 1px solid var(--edge); min-height: 44px;
+  padding: 5px 8px; border-radius: 4px;
+}
+.shape-editor input[aria-invalid="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.shape-editor input[type="checkbox"] { width: 20px; }
+.shape-editor fieldset { min-inline-size: 0; padding: 8px; }
+.shape-number small { color: var(--muted); font-size: 14px; }
+.editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.vehicle-review .part-list { max-height: 360px; overflow-y: auto; padding: 2px; }

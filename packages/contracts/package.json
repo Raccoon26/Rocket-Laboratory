@@ -8,6 +8,7 @@
     "./science": "./src/science.ts",
     "./render": "./src/render.ts",
     "./vehicle": "./src/vehicle.ts",
+    "./component-shapes": "./src/component-shapes.ts",
     "./vehicle-scene": "./src/vehicle-scene.ts",
     "./vehicle-fixtures": "./src/vehicle-fixtures.ts",
     "./units": "./src/units.ts",

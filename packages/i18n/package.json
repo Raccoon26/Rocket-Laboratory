@@ -9,6 +9,7 @@
     "./experiments": "./src/experiments.ts",
     "./locale": "./src/locale.ts",
     "./ui": "./src/ui.ts",
-    "./vehicle": "./src/vehicle.ts"
+    "./vehicle": "./src/vehicle.ts",
+    "./components": "./src/components.ts"
   }
 }
