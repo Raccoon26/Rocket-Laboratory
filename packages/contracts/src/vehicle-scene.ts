@@ -41,14 +41,14 @@ function add(a: VisualVector, b: VisualVector): VisualVector {
   return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 }
 
-function rotate([vx, vy, vz]: VisualVector, [w, x, y, z]: VisualRotation): VisualVector {
+export function rotateVisual([vx, vy, vz]: VisualVector, [w, x, y, z]: VisualRotation): VisualVector {
   const tx = 2 * (y * vz - z * vy);
   const ty = 2 * (z * vx - x * vz);
   const tz = 2 * (x * vy - y * vx);
   return [vx + w * tx + y * tz - z * ty, vy + w * ty + z * tx - x * tz, vz + w * tz + x * ty - y * tx];
 }
 
-function compose(parent: VisualPose, local: VisualPose): VisualPose {
+export function composeVisual(parent: VisualPose, local: VisualPose): VisualPose {
   const [a, b, c, d] = parent.orientation;
   const [w, x, y, z] = local.orientation;
   const ww = a * w - b * x - c * y - d * z;
@@ -56,7 +56,7 @@ function compose(parent: VisualPose, local: VisualPose): VisualPose {
   const yy = a * y - b * z + c * w + d * x;
   const zz = a * z + b * y - c * x + d * w;
   const norm = Math.hypot(ww, xx, yy, zz);
-  return { offset: add(parent.offset, rotate(local.offset, parent.orientation)),
+  return { offset: add(parent.offset, rotateVisual(local.offset, parent.orientation)),
     orientation: [ww / norm, xx / norm, yy / norm, zz / norm] };
 }
 
@@ -72,15 +72,15 @@ export function buildAssemblyScene(design: VehicleDesign): AssemblyScene {
   const parts: AssemblyPart[] = [];
   function visit(parentId: string | null, parentPose: VisualPose, ancestors: readonly string[], parentVisible: boolean) {
     for (const part of (children.get(parentId) ?? []).sort((a, b) => a.order - b.order)) {
-      const anchor = part.slotId === null ? parentPose : compose(parentPose, slots.get(part.slotId)!.pose);
-      const pose = compose(anchor, part.pose);
+      const anchor = part.slotId === null ? parentPose : composeVisual(parentPose, slots.get(part.slotId)!.pose);
+      const pose = composeVisual(anchor, part.pose);
       const visible = parentVisible && part.visible;
       const item = { id: part.id, name: part.name, kind: part.kind, parentId, ancestors, visible, position: pose.offset };
       if (part.appearance) {
         const { shape, size: [x, y, z], color, surface, profile, logoId } = part.appearance;
         const mesh = profile ? outlineMesh(profile, [x, y, z])
           : { vertices: shapes[shape].map(([a, b, c]) => [a * x, b * y, c * z] as const) };
-        const vertices = mesh.vertices.map(vertex => add(pose.offset, rotate(vertex, pose.orientation)));
+        const vertices = mesh.vertices.map(vertex => add(pose.offset, rotateVisual(vertex, pose.orientation)));
         parts.push({ ...item, appearance: { ...mesh, vertices, color, surface, ...(logoId ? { logoId } : {}) } });
       } else parts.push(item);
       visit(part.id, pose, [...ancestors, part.id], visible);

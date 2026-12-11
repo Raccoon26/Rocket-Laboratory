@@ -29,3 +29,5 @@ VehicleDesign v1은 64 KiB JSON의 엄격한 스키마와 배열 순서를 보�
 ## 편집 중 외형과 확정 revision
 
 미리보기는 선택한 부품의 변경을 기존 조립 데이터에 검증하여 만든다. 적용 시 검증된 복사본을 확정하고 이전 revision과 실험 기록을 보존한다. v1에서 v2로 올리는 규칙과 직렬화 상한은 공통 계약에 둔다. [VehicleDesign v2](COMPONENT_SHAPES.md)
+
+DEV-09B는 트리·배치 변경을 검증해 하나의 새 외형 revision으로 확정한다. 이전 외형을 복원할 때도 새 revision을 발급한다. 조립 이력과 기존 실험 기록을 각각 보관한다. [이력과 상한](ASSEMBLY_EDITOR.md)

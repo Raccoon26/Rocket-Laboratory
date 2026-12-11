@@ -333,7 +333,7 @@
 | RL-V4-VEHICLE-TREE | web·desktop | DEV-09 | DEV-08 | 외형 변경의 물리 입력 불변성, 참조·순환·길이 상한 및 버전 판별을 검사한다. | 구현 · [검증 기록](DEV-09_COMPLETION.md) |
 | RL-V4-VEHICLE-PARTS | web·desktop | DEV-09A | DEV-09 | 부품 분류의 완전성, 이름·설명·재질·색상·로고의 크기 및 파일 검증을 확인한다. | 검증 · 24개 항목, 예제 로고 참조와 키보드 편집. 파일 검증은 DEV-14. [증거](DEV-09A_COMPLETION.md) |
 | RL-V4-VEHICLE-SHAPE | web·desktop | DEV-09A | DEV-09 | 동일 외형의 2D/3D 스키마 및 렌더 상한과 물리 설정 불변성을 검증한다. | 검증 · 2D와 공통 외형 데이터, CPU 동등성. 3D 표시는 DEV-19. [증거](DEV-09A_COMPLETION.md) |
-| RL-V4-VEHICLE-STAGES | web·desktop | DEV-09B | DEV-09A | 드래그와 키보드 동등성, 단계별 독립 편집, 되돌리기 이력 메모리 상한을 확인한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-STAGES | web·desktop | DEV-09B | DEV-09A | 드래그와 키보드 동등성, 단계별 독립 편집, 되돌리기 이력 메모리 상한을 확인한다. | 검증 · 웹 2D 트리·슬롯·배치, 키보드·드래그와 제한된 이력. 설치형 검증은 후속 단계. [증거](DEV-09B_COMPLETION.md) |
 | RL-V4-VEHICLE-PRESETS | web·desktop | DEV-09C | DEV-09B | 프리셋 별 모델 ID·버전·범위·가정·검증 상태와 가상 분류의 표시를 확인한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
 | RL-V4-VEHICLE-INPUT | web·desktop | DEV-09D | DEV-07·DEV-09C | 무효 연결·범위 이탈 오류, 승인 입력 불변성과 키보드 오류 탐색을 확인한다. | 계획 · [설계](PHYSICS_INPUT_SYSTEM.md) |
 | RL-V4-VEHICLE-VIEWS | web·desktop | DEV-09E | DEV-09D | 시각 효과 표기, 실험으로 검증된 물리량만 표시, 모드별 입력·출력 일치와 메모리 상한을 검사한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |

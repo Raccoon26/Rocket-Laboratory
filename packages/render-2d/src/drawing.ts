@@ -53,7 +53,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
     ctx.fillRect(0, 0, width, height);
   }
   if (visible("grid")) {
-    const step = scale(camera.zoom, qualities[quality].grid, true).pixels;
+    const spacing = assembly?.gridStep ? assembly.gridStep * camera.zoom : 0;
+    const minimum = Math.max(12, Math.max(width, height) / 95);
+    const step = spacing > 0 ? spacing * Math.max(1, Math.ceil(minimum / spacing))
+      : scale(camera.zoom, qualities[quality].grid, true).pixels;
     ctx.strokeStyle = colors.grid;
     ctx.beginPath();
     for (const x of gridPositions(origin.x, step, width)) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }

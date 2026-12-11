@@ -1,12 +1,14 @@
 import type { FrameDefinition } from "@rocket-laboratory/contracts/science";
 import type { RenderSettings, RenderSnapshot, SceneRenderer } from "@rocket-laboratory/contracts/render";
-import { bufferSize, initialCamera, move, project, qualities, zoom } from "./projection";
+import { bufferSize, initialCamera, move, project, qualities, viewAxes, zoom } from "./projection";
 import type { Camera, Size } from "./projection";
 import { SnapshotConsumer } from "./scene";
 import { drawScene } from "./drawing";
 import type { DisplayLabels } from "./drawing";
 import type { AssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
 import type { AssemblyLabels } from "./assembly-drawing";
+import { pickAssembly } from "./assembly-drawing";
+import type { VisualVector } from "@rocket-laboratory/contracts/vehicle";
 
 export type CanvasFailure = "initialization" | "drawing" | "context-lost";
 
@@ -23,6 +25,9 @@ export class CanvasRenderer implements SceneRenderer {
   #assembly: AssemblyScene | null = null;
   #assemblyLabels: AssemblyLabels | null = null;
   #part: string | null = null;
+  #parts: ReadonlySet<string> | undefined;
+  #placementMode = false;
+  #assemblyGrid: number | null = null;
   #pending: number | null = null;
   #lastDraw = -Infinity;
   #drag: { id: number; x: number; y: number } | null = null;
@@ -96,7 +101,41 @@ export class CanvasRenderer implements SceneRenderer {
 
   selectPart(id: string | null) {
     this.#part = id;
+    this.#parts = undefined;
     this.#invalidate();
+  }
+
+  selectAssemblyParts(ids: readonly string[], primary: string | null) {
+    this.#part = primary;
+    this.#parts = new Set(ids);
+    this.#invalidate();
+  }
+
+  setPlacementMode(active: boolean, gridStep: number | null = null) {
+    this.#placementMode = active;
+    this.#assemblyGrid = gridStep !== null && Number.isFinite(gridStep) && gridStep > 0 ? gridStep : null;
+    this.#invalidate();
+  }
+
+  pickPart(clientX: number, clientY: number) {
+    const { left, top } = this.canvas.getBoundingClientRect();
+    return this.#assembly ? pickAssembly(this.#assembly, { x: clientX - left, y: clientY - top },
+      this.#settings.view, this.#size, this.#camera) : null;
+  }
+
+  displayDelta(x: number, y: number): VisualVector {
+    const [horizontal, vertical] = viewAxes[this.#settings.view];
+    const delta: [number, number, number] = [0, 0, 0];
+    delta[horizontal] = x / this.#camera.zoom;
+    delta[vertical] = -y / this.#camera.zoom;
+    return delta;
+  }
+
+  displayPoint(clientX: number, clientY: number, reference: VisualVector): VisualVector {
+    const start = this.canvas.getBoundingClientRect();
+    const projected = project(reference, this.#settings.view, this.#size, this.#camera)!;
+    const [dx, dy, dz] = this.displayDelta(clientX - start.left - projected.x, clientY - start.top - projected.y);
+    return [reference[0] + dx, reference[1] + dy, reference[2] + dz];
   }
 
   pan(x: number, y: number) {
@@ -137,7 +176,9 @@ export class CanvasRenderer implements SceneRenderer {
       if (this.canvas.width !== buffer.width) this.canvas.width = buffer.width;
       if (!buffer.width || !buffer.height) return;
       ctx.setTransform(buffer.width / this.#size.width, 0, 0, buffer.height / this.#size.height, 0, 0);
-      const assembly = this.#assembly && { scene: this.#assembly, selected: this.#part, labels: this.#assemblyLabels };
+      const assembly = this.#assembly && { scene: this.#assembly, selected: this.#part,
+        ...(this.#parts ? { selectedParts: this.#parts } : {}),
+        ...(this.#assemblyGrid === null ? {} : { gridStep: this.#assemblyGrid }), labels: this.#assemblyLabels };
       drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly);
     } catch {
       this.#fail("drawing");
@@ -149,6 +190,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.#selected = null;
     this.#assembly = null;
     this.#part = null;
+    this.#parts = undefined;
     this.restoreView();
   }
 
@@ -171,6 +213,9 @@ export class CanvasRenderer implements SceneRenderer {
     this.#selected = null;
     this.#assembly = null;
     this.#part = null;
+    this.#parts = undefined;
+    this.#placementMode = false;
+    this.#assemblyGrid = null;
     this.#assemblyLabels = null;
     this.#lastDraw = -Infinity;
     this.canvas.width = this.canvas.height = 0;
@@ -215,7 +260,7 @@ export class CanvasRenderer implements SceneRenderer {
 
   #lost = () => this.#fail("context-lost");
   #down = (event: PointerEvent) => {
-    if (event.button !== 0 || this.#drag) return;
+    if (event.button !== 0 || this.#drag || this.#placementMode) return;
     this.canvas.setPointerCapture(event.pointerId);
     this.#drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
   };
