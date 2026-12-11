@@ -21,6 +21,10 @@ const gpuCheck = {
     const { GpuComputeWorker, computeWithCpuFallback } = await import("@rocket-laboratory/compute-gpu/compute");
     return { worker: new GpuComputeWorker(), fallback: computeWithCpuFallback };
   },
+  async manager(options: Parameters<typeof import("@rocket-laboratory/compute-manager").createBrowserComputeManager>[0]) {
+    const { createBrowserComputeManager } = await import("@rocket-laboratory/compute-manager");
+    return createBrowserComputeManager(options);
+  },
 };
 
 declare global {

@@ -7,6 +7,7 @@
     ".": "./src/foundation.ts",
     "./science": "./src/science.ts",
     "./units": "./src/units.ts",
-    "./cpu": "./src/cpu.ts"
+    "./cpu": "./src/cpu.ts",
+    "./synthetic": "./src/synthetic.ts"
   }
 }

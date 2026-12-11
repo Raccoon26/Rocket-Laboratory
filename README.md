@@ -3,7 +3,7 @@ Rocket Laboratory
 
 Rocket Laboratory v3.1은 가상의 우주비행 실험을 브라우저에서 설계·실행·분석하는 민간 항공우주공학 교육 플랫폼입니다. 2D 공개 버전을 먼저 개발하며, 2D와 3D는 하나의 3차원 물리 상태를 공유합니다. 연산·저장·영상 처리는 기기에서 이루어지도록 설계합니다.
 
-현재 단계는 DEV-04B 합성 GPU 계산 검증입니다. 제품 UI와 물리 모델에는 각각의 검토·검증 단계가 있습니다.
+현재 단계는 DEV-04C CPU·GPU 합성 작업 관리자 검증입니다. 제품 UI와 물리 모델에는 각각의 검토·검증 단계가 있습니다.
 
 | 문서 | 내용 |
 | --- | --- |
@@ -38,3 +38,7 @@ DEV-04A의 `gpu-check.html`은 요청 시 Window와 전용 Worker에서 WebGPU�
 ## 선택 GPU 배열 계산
 
 DEV-04B의 검증 페이지에서 DEV-04와 같은 배열 제곱합을 전용 WebGPU Worker의 f32 계산으로 실행합니다. 독립 f64 기준과 CPU WASM 결과를 비교합니다. GPU 실패 시 요청한 합성 계산만 CPU로 대체할 수 있습니다. [GPU 계산 모듈](docs/GPU_COMPUTE.md) · [DEV-04B 완료 보고서](docs/DEV-04B_COMPLETION.md)
+
+## 합성 계산 관리자
+
+검증 페이지의 Compute Manager가 CPU와 GPU 합성 작업에 Auto·CPU·GPU Priority·Hybrid 정책을 적용합니다. 기본값은 Auto이며 제품 GPU 적격성 데이터는 DEV-04D 검증 범위입니다. [실행 정책과 상한](docs/COMPUTE_MANAGER.md) · [DEV-04C 완료 보고서](docs/DEV-04C_COMPLETION.md)

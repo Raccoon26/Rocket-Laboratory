@@ -267,3 +267,13 @@
 | RL-14-RESOURCES, RL-23-DISK | 자원 한도, 병합 후 Rust·정적 산출물 확인 및 정리 계획 | 장시간 제품 자원 실측 |
 
 [DEV-04B 완료 보고서](DEV-04B_COMPLETION.md)
+
+## DEV-04C 검증 증거
+
+| 요구사항 | 이번 단계 증거 | 후속 검증 |
+| --- | --- | --- |
+| RL-05-MODES, RL-05-SPLIT, RL-03-HARDWARE | 네 정책, f64 우선, 무승인 GPU 비활성, 실기기 합성 Hybrid | 실제 제품 UI 연결 |
+| RL-05-PRECISION, RL-05-GPU-FALLBACK, RL-18-PARITY | CPU 재검증, 적격성 범위와 세대 검사, 실패 시 한 번의 CPU 재실행 | DEV-04D 과학·성능 승인 |
+| RL-14-RESOURCES, RL-18-ROBUSTNESS, RL-23-DISK | 제한 큐·자원 예약, 순번, 취소·시한·중복 방지, 병합 후 정리 계획 | 장시간 부하 및 제품 배치 |
+
+[DEV-04C 완료 보고서](DEV-04C_COMPLETION.md)

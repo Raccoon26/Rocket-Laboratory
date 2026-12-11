@@ -4,6 +4,11 @@ import { until } from "./probe";
 import type { GpuReport, GpuRuntime } from "./runtime";
 
 type Lease = NonNullable<ReturnType<GpuRuntime["deviceLease"]>>;
+export type PreparedDevice = {
+  generation: number;
+  adapter: Computation["adapter"];
+  initializeMs: number;
+};
 type StageTimings = {
   initialize: number;
   pipeline: number;
@@ -70,7 +75,18 @@ export class GpuCompute {
     this.runtime.dispose();
   }
 
-  async run(kernel: Kernel, input: ArrayBuffer, recover: boolean, cancel: AbortSignal): Promise<Computation> {
+  async prepare(recover: boolean, cancel: AbortSignal): Promise<PreparedDevice> {
+    const start = performance.now();
+    try {
+      const lease = await this.#ready(recover, cancel);
+      return { generation: lease.generation, adapter: adapterIdentity(lease), initializeMs: performance.now() - start };
+    } catch (error) {
+      if (cancel.aborted) { this.dispose(); throw new ComputeError("CANCELLED"); }
+      throw error;
+    }
+  }
+
+  async run(kernel: Kernel, input: ArrayBuffer, recover: boolean, cancel: AbortSignal, expectedGeneration?: number): Promise<Computation> {
     if (this.#busy) throw new ComputeError("BUSY");
     this.#busy = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -83,19 +99,16 @@ export class GpuCompute {
       const conversion = performance.now() - start;
       cancel.throwIfAborted();
       const initStart = performance.now();
-      let lease = this.runtime.deviceLease();
-      if (!lease) {
-        this.#pipeline = null;
-        const report = await until(recover ? this.runtime.recover() : this.runtime.initialize(), cancel);
-        lease = this.runtime.deviceLease();
-        if (!lease) throw this.#unavailable(report);
+      const lease = expectedGeneration === undefined ? await this.#ready(recover, cancel) : this.runtime.deviceLease();
+      if (!lease || (expectedGeneration !== undefined && lease.generation !== expectedGeneration)) {
+        throw new ComputeError("DEVICE_LOST");
       }
       const initialize = performance.now() - initStart;
       const descriptor = kernels[kernel];
       const groups = requireLimits(lease.device, rows, descriptor.groupSize);
       const signal = AbortSignal.any([cancel, deadline.signal, lease.signal]);
       timer = setTimeout(() => deadline.abort(), this.timeoutMs);
-      const { device, generation, adapter } = lease;
+      const { device, generation } = lease;
       const pipelineStart = performance.now();
       const pipeline = await this.#prepare(lease, kernel, signal);
       const pipelineMs = performance.now() - pipelineStart;
@@ -106,7 +119,7 @@ export class GpuCompute {
       const timings = { ...executed.timings, initialize, pipeline: pipelineMs, conversion,
         reference: performance.now() - referenceStart, workerTotal: performance.now() - start };
       return { kernel, generation, precision: "f32", gpuBytes: rows * 16, values: executed.values, error, timings,
-        adapter: adapter && { vendor: adapter.vendor, architecture: adapter.architecture, fallback: adapter.fallback } };
+        adapter: adapterIdentity(lease) };
     } catch (error) {
       if (cancel.aborted || deadline.signal.aborted) {
         // Submitted commands cannot be recalled. Retire the generation rather than
@@ -133,6 +146,17 @@ export class GpuCompute {
       clearTimeout(timer);
       this.#busy = false;
     }
+  }
+
+  async #ready(recover: boolean, cancel: AbortSignal): Promise<Lease> {
+    cancel.throwIfAborted();
+    const ready = this.runtime.deviceLease();
+    if (ready) return ready;
+    this.#pipeline = null;
+    const report = await until(recover ? this.runtime.recover() : this.runtime.initialize(), cancel);
+    const created = this.runtime.deviceLease();
+    if (!created) throw this.#unavailable(report);
+    return created;
   }
 
   #unavailable(report: GpuReport): ComputeError {
@@ -215,4 +239,8 @@ export class GpuCompute {
       source?.destroy();
     }
   }
+}
+
+function adapterIdentity({ adapter }: Lease): Computation["adapter"] {
+  return adapter && { vendor: adapter.vendor, architecture: adapter.architecture, fallback: adapter.fallback };
 }

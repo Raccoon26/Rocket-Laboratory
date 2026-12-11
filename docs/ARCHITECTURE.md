@@ -68,3 +68,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-04B 합성 GPU 계산
 
 검증 페이지에서만 선택 청크를 로드해 전용 Worker의 `GpuCompute`를 호출한다. 장치와 세대는 기존 `GpuRuntime`에서 얻고, WGSL 등록부·f32 변환·버퍼·파이프라인·f64 비교는 계산 모듈이 담당한다. 합성 진단의 CPU 대체는 명시적으로 주입한 함수에서 한 번만 수행한다. [GPU 계산 경계](GPU_COMPUTE.md)
+
+## DEV-04C 합성 디스패처
+
+`packages/compute-manager`가 승인·적격성·입력 소유권·제한 큐·실행기·검증·단일 결과 확정을 조율한다. CPU와 GPU 실행기는 독립적이며 CPU 권위 시뮬레이션과 워커 계약은 기존 모듈이 관리한다. [Compute Manager](COMPUTE_MANAGER.md)

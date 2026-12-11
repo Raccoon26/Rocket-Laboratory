@@ -12,6 +12,7 @@
     "apps/web",
     "packages/contracts",
     "packages/compute-gpu",
+    "packages/compute-manager",
     "packages/sim-worker",
     "packages/i18n"
   ],
