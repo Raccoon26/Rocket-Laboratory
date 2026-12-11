@@ -296,3 +296,14 @@
 | RL-05-PRECISION, RL-18-PARITY | 네이티브 Rust와 실 브라우저 f64 WASM, 기존 CPU·GPU 합성 회귀 | 새 GPU 커널별 별도 승인 |
 
 [모델 승인 근거와 완료 보고서](DEV-05_COMPLETION.md)
+
+## DEV-06 검증 증거
+
+| 요구사항 | 검증 범위 | 후속 범위 |
+| --- | --- | --- |
+| RL-03-CLAIMS, RL-04-BASIS, RL-18-SCIENCE-GATES, RL-18-VALIDATION-STATE | 1976 표준 대기와 WGS84의 독립 기준, 폐구간·층 경계·세부 LIMITED | 상층, 실측 대기 및 실제 지구 자세 |
+| RL-06-STATE, RL-08-UNITS, RL-08-REJECT, RL-08-FIELD | 고도 기준과 SI 온도·기압·밀도, 공통 시간·프레임, 가상 프로필 오류 검증 | 편집 UI, 지속 저장 |
+| RL-03-PRIVACY, RL-05-PRECISION, RL-18-PARITY, RL-18-ROBUSTNESS | 로컬 CPU 네이티브·WASM, 적분과 별도 유휴 조회, 외부·GPU 자산 요청 0건, ABI 상한 | 브라우저 및 기기 조합 확대 |
+| RL-23-RETAIN, RL-23-DISK | 원본 최소 데이터 보존과 병합 후 프로젝트 빌드 저장 공간 검증 | 후속 DEV 동일 정책 |
+
+[검증과 잔여 범위](DEV-06_COMPLETION.md)

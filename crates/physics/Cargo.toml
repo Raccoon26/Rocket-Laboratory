@@ -8,3 +8,4 @@ publish.workspace = true
 rocket-contracts = { path = "../contracts" }
 rocket-math = { path = "../math" }
 rocket-numerics = { path = "../numerics" }
+serde = { version = "1", features = ["derive"] }

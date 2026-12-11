@@ -8,6 +8,7 @@
     "./science": "./src/science.ts",
     "./units": "./src/units.ts",
     "./cpu": "./src/cpu.ts",
+    "./environment": "./src/environment.ts",
     "./synthetic": "./src/synthetic.ts"
   }
 }

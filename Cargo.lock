@@ -60,6 +60,7 @@ dependencies = [
  "rocket-contracts",
  "rocket-math",
  "rocket-numerics",
+ "serde",
 ]
 
 [[package]]

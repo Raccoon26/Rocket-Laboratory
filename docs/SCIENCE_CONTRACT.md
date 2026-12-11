@@ -42,3 +42,7 @@ v1 이전과 이후 버전은 지원하지 않는 버전으로 거부한다. DEV
 ## DEV-05 교육 상태
 
 교육 Worker의 `Snapshot.education`은 생략 가능한 v2 확장으로 모델 ID·버전, 선택 동반 물체, 성분별 오차 추정과 작업 관측값을 포함한다. 기존 합성 응답은 같은 형식을 유지한다. 3차원 위치·속도와 회전은 기존 science-v1 값이며 Rust가 정규 SI와 유효성을 확인한다. 두 물체의 시간·프레임·순번·실행 ID는 함께 검사한다. [데이터 경계](CLASSICAL_PHYSICS.md)
+
+## DEV-06 독립 환경 메시지
+
+환경 v1은 별도 모듈 `@rocket-laboratory/contracts/environment`에서 `{version, body}`로 입력하고 `{kind, sample}`로 응답한다. CPU v2의 추가 명령 `environment`는 기존 요청 식별자·순번·오류 구조를 사용한다. 공통 `SimulationTime`·`FrameDefinition`·`FrameTransform`은 생성된 science-v1 계약을 그대로 사용한다. 선택되지 않은 입력과 추가 필드는 거부하며 버전 불일치는 `UNSUPPORTED_VERSION`이다. Rust·TypeScript 경계를 실제 브라우저에서 같은 과학 기준으로 검사한다. [모델별 메타데이터](ENVIRONMENT_PHYSICS.md)
