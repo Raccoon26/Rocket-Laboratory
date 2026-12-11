@@ -11,10 +11,19 @@ export interface AssemblyLabels {
 export interface AssemblyDisplay {
   readonly scene: AssemblyScene;
   readonly selected: string | null;
+  readonly selectedParts?: ReadonlySet<string>;
+  readonly gridStep?: number;
   readonly labels: AssemblyLabels | null;
 }
 
 const depthAxis: Record<View, 0 | 1 | 2> = { side: 1, front: 0, top: 2 };
+
+function drawingOrder(scene: AssemblyScene, view: View) {
+  const axis = depthAxis[view];
+  const direction = view === "side" ? -1 : 1;
+  return scene.parts.filter(part => part.visible && part.appearance)
+    .sort((a, b) => direction * (a.position[axis] - b.position[axis]));
+}
 
 function silhouette(points: Point[]): Point[] {
   const ordered = points.toSorted((a, b) => a.x - b.x || a.y - b.y);
@@ -43,14 +52,33 @@ function traceFaces(ctx: CanvasRenderingContext2D, projected: readonly Point[], 
   }
 }
 
+function contains(outline: readonly Point[], target: Point) {
+  let inside = false;
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i]!;
+    const b = outline[(i + 1) % outline.length]!;
+    if ((a.y > target.y) !== (b.y > target.y) &&
+      target.x < (b.x - a.x) * (target.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+export function pickAssembly(scene: AssemblyScene, target: Point, view: View, size: Size, camera: Camera) {
+  for (const part of drawingOrder(scene, view).reverse()) {
+    const appearance = part.appearance!;
+    const points = appearance.vertices.map(vertex => project(vertex, view, size, camera)!);
+    if (appearance.faces
+      ? appearance.faces.some(face => contains(face.map(i => points[i]!), target))
+      : contains(silhouette(points), target)) return part.id;
+  }
+  return null;
+}
+
 export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDisplay, size: Size,
   camera: Camera, settings: RenderSettings, accent: string, text: (label: string, x: number, y: number, maxWidth: number) => void,
   visible: (layer: Layer) => boolean) {
-  const { scene, selected, labels } = display;
-  const axis = depthAxis[settings.view];
-  const direction = settings.view === "side" ? -1 : 1;
-  const shapes = scene.parts.filter(part => part.visible && part.appearance)
-    .sort((a, b) => direction * (a.position[axis] - b.position[axis]));
+  const { scene, selected, selectedParts, labels } = display;
+  const shapes = drawingOrder(scene, settings.view);
   const selectedPaths: Point[][] = [];
   for (const part of shapes) {
     const appearance = part.appearance!;
@@ -82,7 +110,9 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
       ctx.strokeStyle = "#F3F6FC";
       ctx.strokeRect(center.x - 4, center.y - 4, 8, 8);
     }
-    if (selected && (part.id === selected || part.ancestors.includes(selected))) selectedPaths.push(path);
+    if (selectedParts
+      ? selectedParts.has(part.id) || part.ancestors.some(id => selectedParts.has(id))
+      : selected && (part.id === selected || part.ancestors.includes(selected))) selectedPaths.push(path);
   }
   if (visible("selection") && selectedPaths.length) {
     ctx.save();

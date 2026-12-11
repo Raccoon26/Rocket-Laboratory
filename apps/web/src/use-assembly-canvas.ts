@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState } from "react";
+import type { RenderSettings } from "@rocket-laboratory/contracts/render";
+import type { AssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
+import type { CanvasRenderer } from "@rocket-laboratory/render-2d";
+
+interface CanvasInputs {
+  scene: AssemblyScene;
+  labels: { part: (id: string, name: string) => string; scale: (units: number) => string };
+  settings: RenderSettings;
+  ids: readonly string[];
+  primary: string | null;
+  placementMode: boolean;
+  gridStep: number | null;
+}
+
+function sync(instance: CanvasRenderer, input: CanvasInputs) {
+  instance.setSettings(input.settings);
+  instance.setAssembly(input.scene);
+  instance.setAssemblyLabels(input.labels);
+  instance.selectAssemblyParts(input.ids, input.primary);
+  instance.setPlacementMode(input.placementMode, input.gridStep);
+}
+
+export function useAssemblyCanvas(input: CanvasInputs, cancel: () => void) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const renderer = useRef<CanvasRenderer | null>(null);
+  const state = useRef(input);
+  const cancelRef = useRef(cancel);
+  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  useEffect(() => {
+    state.current = input;
+    cancelRef.current = cancel;
+    if (renderer.current) sync(renderer.current, input);
+  }, [input, cancel]);
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    let generation = 0;
+    function release() {
+      cancelRef.current();
+      generation++;
+      renderer.current?.dispose();
+      renderer.current = null;
+    }
+    function start() {
+      const current = ++generation;
+      setStatus("loading");
+      void import("@rocket-laboratory/render-2d").then(({ CanvasRenderer }) => {
+        if (generation !== current) return;
+        const instance = new CanvasRenderer(element!, () => {
+          renderer.current = null;
+          cancelRef.current();
+          setStatus("unavailable");
+        });
+        sync(instance, state.current);
+        if (!instance.initialize()) return;
+        renderer.current = instance;
+        setStatus("ready");
+      }).catch(() => { if (generation === current) setStatus("unavailable"); });
+    }
+    function restore(event: PageTransitionEvent) { if (event.persisted) start(); }
+    function hide() { if (document.hidden) cancelRef.current(); }
+    function blur() { cancelRef.current(); }
+    window.addEventListener("pagehide", release);
+    window.addEventListener("pageshow", restore);
+    window.addEventListener("blur", blur);
+    document.addEventListener("visibilitychange", hide);
+    start();
+    return () => {
+      window.removeEventListener("pagehide", release);
+      window.removeEventListener("pageshow", restore);
+      window.removeEventListener("blur", blur);
+      document.removeEventListener("visibilitychange", hide);
+      release();
+    };
+  }, []);
+  return { canvas, renderer, status };
+}

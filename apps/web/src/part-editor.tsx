@@ -81,11 +81,12 @@ function turn([w, x, y, z]: VisualRotation, degrees: number): VisualRotation {
   return [rotation[0] / norm, rotation[1] / norm, rotation[2] / norm, rotation[3] / norm];
 }
 
-export function PartEditor({ design, part, locale, onPreview, onApply, onCancel }: {
+export function PartEditor({ design, part, locale, onPreview, onApply, onCancel, onDirty }: {
   design: VehicleDesign; part: VehiclePart; locale: Locale;
   onPreview: (value: VehicleDesign | null) => void;
   onApply: (value: VehicleDesign) => void;
   onCancel: () => void;
+  onDirty?: (value: boolean) => void;
 }) {
   const text = componentText(locale);
   const common = vehicleText(locale);
@@ -105,6 +106,7 @@ export function PartEditor({ design, part, locale, onPreview, onApply, onCancel 
   }, [changed, draft, part, decimal, design]);
 
   useEffect(() => { onPreview(prepared?.ok ? prepared.preview : null); }, [onPreview, prepared]);
+  useEffect(() => { onDirty?.(changed); }, [onDirty, changed]);
 
   function update(values: Partial<Draft>) {
     setDraft(current => ({ ...current, ...values }));

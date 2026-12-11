@@ -19,3 +19,5 @@ DEV-08의 `SceneRenderer`는 프레임 검증, 읽기 전용 `ScienceState` 집�
 ## 공통 장식용 메시
 
 VehicleDesign v2의 검증된 외형을 월드 정점과 면으로 변환한다. Canvas는 이를 투영하고 이후 DEV-19는 같은 외형·표면 키에서 3D 표현을 선택한다. 시점·색 테마·PBR 매핑은 렌더러 책임이다. [데이터와 상한](COMPONENT_SHAPES.md)
+
+DEV-09B는 기존 Canvas 투영으로 마우스 선택과 시각적 이동을 처리한다. 복수 선택과 격자는 화면 입력이며, 검증 후 확정한 무차원 배치를 이후 3D도 공유할 수 있다. [조립 편집기](ASSEMBLY_EDITOR.md)

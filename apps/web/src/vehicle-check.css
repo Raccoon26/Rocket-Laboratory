@@ -1,7 +1,7 @@
 .vehicle-review .part-list { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
-.part-list button { text-align: start; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.part-list button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
-.part-list button[aria-pressed="true"] span { font-weight: 700; }
+.part-list .part-choice { text-align: start; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.part-list .part-choice[aria-pressed="true"], .placement-toggle[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.part-list .part-choice[aria-pressed="true"] span { font-weight: 700; }
 .part-list small { color: var(--muted); font-size: 14px; }
 .vehicle-review pre { max-height: 300px; overflow: auto; font-size: 14px; }
 .assembly-error { max-width: 1520px; margin: 0 auto 12px; }
@@ -20,3 +20,28 @@
 .shape-number small { color: var(--muted); font-size: 14px; }
 .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .vehicle-review .part-list { max-height: 360px; overflow-y: auto; padding: 2px; }
+.vehicle-review .tree-row { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
+.tree-row span { overflow-wrap: anywhere; }
+.tree-toggle { flex: 0 0 44px; }
+.part-children { padding-inline-start: 8px; margin-top: 4px; display: grid; gap: 4px; list-style: none; }
+.selection-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.assembly-fields { display: grid; gap: 8px; min-width: 0; }
+.assembly-fields select, .rocket-actions select { max-width: 100%; min-width: 0; }
+.rocket-actions details, .inspector .connection-editor { margin-top: 10px; padding: 8px 0 0; }
+.inspector .connection-editor .help { margin: 4px 0 8px; }
+.mount-list { display: grid; gap: 8px; margin: 10px 0; padding-inline-start: 22px; }
+.mount-list li small { display: block; }
+.mount-list li button { margin-top: 4px; }
+.assembly-confirm { border: 1px solid var(--edge); background: var(--panel); color: var(--text);
+  max-width: min(480px, calc(100% - 24px)); border-radius: 4px; padding: 16px; }
+.assembly-confirm::backdrop { background: #050914b8; }
+.tree-row[data-drop="inside"], .viewport[data-drop="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tree-row[data-drop="before"] { box-shadow: 0 -2px var(--accent); }
+.vehicle-review .viewport canvas { touch-action: pan-y; }
+.vehicle-review .viewport[data-placement="true"] canvas { touch-action: none; cursor: move; }
+.empty-assembly { pointer-events: none; }
+@media (max-width: 440px) {
+  .vehicle-review .shape-grid { grid-template-columns: minmax(0, 1fr); }
+  .part-list .part-choice { flex-wrap: wrap; }
+  .part-children { padding-inline-start: 5px; }
+}

@@ -10,6 +10,7 @@
     "./locale": "./src/locale.ts",
     "./ui": "./src/ui.ts",
     "./vehicle": "./src/vehicle.ts",
-    "./components": "./src/components.ts"
+    "./components": "./src/components.ts",
+    "./assembly": "./src/assembly.ts"
   }
 }

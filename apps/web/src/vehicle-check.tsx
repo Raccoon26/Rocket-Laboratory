@@ -1,40 +1,56 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { decodeVehicle, encodeVehicle, reviseVehicle } from "@rocket-laboratory/contracts/vehicle";
-import type { VehicleDesign, VehicleErrorCode, VehicleIssue } from "@rocket-laboratory/contracts/vehicle";
+import { branchIds, editAssembly, emptyAssembly, recordAssembly, siblingOrder, startAssemblyHistory, topSelection,
+  travelAssembly, worldPlacementEdits } from "@rocket-laboratory/contracts/assembly-editor";
+import type { AssemblyEdit, AssemblyHistory } from "@rocket-laboratory/contracts/assembly-editor";
+import { cloneVehicle, decodeVehicle, encodeVehicle } from "@rocket-laboratory/contracts/vehicle";
+import type { VehicleDesign, VehicleIssue, VisualPose, VisualVector } from "@rocket-laboratory/contracts/vehicle";
 import { componentRegistry } from "@rocket-laboratory/contracts/component-shapes";
 import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import type { VehicleExample } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import { buildAssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
 import type { Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
-import type { CanvasRenderer } from "@rocket-laboratory/render-2d";
 import { productName, uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
+import { assemblyText } from "@rocket-laboratory/i18n/assembly";
 import { componentText } from "@rocket-laboratory/i18n/components";
 import type { VehicleKey } from "@rocket-laboratory/i18n/vehicle";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 import { operateView } from "./view-keyboard";
 import { PartEditor } from "./part-editor";
+import { AssemblyConfirm, AssemblyTree, ConnectionEditor, PartLibrary, PlacementForm, RocketMetadata } from "./assembly-controls";
+import { useAssemblyCanvas } from "./use-assembly-canvas";
+import { moveTarget, useAssemblyGestures } from "./use-assembly-gestures";
 import "./render-check.css";
 import "./vehicle-check.css";
 
 const views = ["side", "front", "top"] as const;
+const axes = { side: [0, 2], front: [1, 2], top: [0, 1] } as const;
 const qualities = ["low", "standard", "high"] as const;
 const initialSettings: RenderSettings = { view: "side", quality: "standard", theme: "dark", hiddenLayers: [] };
+const maxOpenRockets = 8;
 const partNames: Readonly<Record<string, VehicleKey>> = {
   root: "root", body: "body", cap: "cap", "fin-left": "fin-left", "fin-right": "fin-right",
   "lower-group": "lower-group", "lower-body": "lower-body",
 };
 
-function errorKey(code: VehicleErrorCode): VehicleKey {
-  if (code === "root") return "rootError";
-  if (code === "parent") return "parentError";
-  return code;
-}
+interface OpenRocket { history: AssemblyHistory; example?: VehicleExample }
+type Editor = "shape" | "placement" | "metadata";
+type Confirmation =
+  | { action: "discard"; resume: () => void }
+  | { action: "remove"; ids: readonly string[]; count: number }
+  | { action: "close"; name: string };
 
 function readExample(example: VehicleExample) {
   const encoded = encodeVehicle(vehicleFixture(example));
   return encoded.ok ? decodeVehicle(encoded.value) : encoded;
+}
+
+function initialRockets(): OpenRocket[] {
+  const result = readExample("single");
+  if (!result.ok) throw new Error(result.issue.code);
+  return [{ history: startAssemblyHistory(result.value), example: "single" }];
 }
 
 function VehicleReview() {
@@ -42,128 +58,273 @@ function VehicleReview() {
   const text = uiText(locale);
   const vehicle = vehicleText(locale);
   const component = componentText(locale);
-  const [example, setExample] = useState<VehicleExample>("single");
-  const [data, setData] = useState(() => readExample("single"));
-  const [issue, setIssue] = useState<VehicleIssue | null>(null);
-  const [partId, selectPart] = useState("body");
-  const [editing, setEditing] = useState(false);
+  const assembly = assemblyText(locale);
+  const [rockets, setRockets] = useState(initialRockets);
+  const [active, setActive] = useState(() => rockets[0]!.history.present.designId);
+  const tab = rockets.find(item => item.history.present.designId === active)!;
+  const { history, example } = tab;
+  const design = history.present;
+  const { parts } = design.visual;
+  const root = parts.find(part => part.parentId === null)!;
+  const [selected, setSelected] = useState<readonly string[]>(["body"]);
+  const [multi, setMulti] = useState(false);
+  const [destinationId, setDestination] = useState<string | null>(null);
+  const [editor, setEditor] = useState<Editor | null>(null);
+  const [dirty, setDirty] = useState(false);
   const [preview, setPreview] = useState<VehicleDesign | null>(null);
+  const [issue, setIssue] = useState<VehicleIssue | null>(null);
+  const [openLimit, setOpenLimit] = useState(false);
+  const [confirm, setConfirm] = useState<Confirmation | null>(null);
   const [applied, setApplied] = useState(false);
   const [settings, setSettings] = useState(initialSettings);
-  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
-  const scene = useMemo(() => preview ? buildAssemblyScene(preview) : data.ok ? buildAssemblyScene(data.value) : null, [data, preview]);
+  const [placementMode, setPlacementMode] = useState(false);
+  const [snap, setSnap] = useState(false);
+  const [step, setStep] = useState(0.25);
+  const openedExamples = useRef(new Set<VehicleExample>(["single"]));
+  const cancelGestures = useRef<() => void>(() => {});
+  const baseScene = useMemo(() => buildAssemblyScene(design), [design]);
+  const scene = useMemo(() => preview ? buildAssemblyScene(preview) : baseScene, [baseScene, preview]);
+  const picked = useMemo(() => new Set(selected), [selected]);
+  const sourcePart = parts.find(part => part.id === selected.at(-1));
+  const movable = selected.filter(id => id !== root.id);
+  const shownPart = scene.parts.find(part => part.id === sourcePart?.id);
+  const parent = scene.parts.find(part => part.id === sourcePart?.parentId);
+  const groups = parts.filter(part => part.kind === "group");
+  const destination = groups.find(group => group.id === destinationId) ?? (sourcePart?.kind === "group" ? sourcePart :
+    groups.find(group => group.id === sourcePart?.parentId) ?? root);
+  const siblings = sourcePart ? siblingOrder(parts, sourcePart.parentId) : [];
+  const siblingIndex = siblings.findIndex(part => part.id === sourcePart?.id);
   const labels = useMemo(() => {
     const translate = vehicleText(locale);
     const partText = componentText(locale);
+    const editorText = assemblyText(locale);
     const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 });
-    const names = new Map((preview ?? (data.ok ? data.value : null))?.visual.parts.map(part =>
-      [part.id, componentRegistry[part.kind].nameKey]));
+    const names = new Map(parts.map(part => [part.id, part]));
+    const stages = siblingOrder(parts, root.id).filter(part => part.kind === "group");
     return { part: (id: string, name: string) => {
       if (id !== name) return name;
-      const key = Object.hasOwn(partNames, id) ? partNames[id] : undefined;
-      const registered = names.get(id);
-      return key ? translate(key) : registered ? partText(registered) : name;
+      const part = names.get(id);
+      if (!part) return name;
+      const alias = Object.hasOwn(partNames, id) ? partNames[id] : undefined;
+      if (alias) return translate(alias);
+      if (part.parentId === null) return translate("root");
+      if (part.kind === "group" && part.parentId === root.id) {
+        return editorText("stage", { number: number.format(stages.indexOf(part) + 1) });
+      }
+      return partText(componentRegistry[part.kind].nameKey);
     }, scale: (units: number) => translate("scale").replace("{value}", number.format(units)) };
-  }, [locale, data, preview]);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const renderer = useRef<CanvasRenderer | null>(null);
-  const state = useRef({ scene, labels, settings, partId });
-  const selected = scene?.parts.find(part => part.id === partId);
-  const parent = scene?.parts.find(part => part.id === selected?.parentId);
-  const sourcePart = data.ok ? data.value.visual.parts.find(part => part.id === partId) : undefined;
-  const fault = issue ?? (data.ok ? null : data.issue);
+  }, [locale, parts, root.id]);
 
-  useEffect(() => {
-    state.current = { scene, labels, settings, partId };
-    renderer.current?.setAssembly(scene);
-    renderer.current?.setAssemblyLabels(labels);
-    renderer.current?.setSettings(settings);
-    renderer.current?.selectPart(partId);
-  }, [scene, labels, settings, partId]);
+  const canvasInput = useMemo(() => ({ scene, labels, settings, ids: selected, primary: sourcePart?.id ?? null,
+    placementMode, gridStep: snap ? step : null }), [scene, labels, settings, selected, sourcePart?.id, placementMode, snap, step]);
+  const cancelCanvas = useCallback(() => cancelGestures.current(), []);
+  const { canvas, renderer, status } = useAssemblyCanvas(canvasInput, cancelCanvas);
+  const gestures = useAssemblyGestures({ design, scene, baseScene, renderer, canvas, placementMode, dirty, multi,
+    selected: picked, movable, root: root.id, destination, snap, step, select, chooseParts, edit, perform });
+  useEffect(() => { cancelGestures.current = gestures.cancel; }, [gestures.cancel]);
+  const ready = status === "ready";
 
-  useEffect(() => {
-    const element = canvas.current;
-    if (!element) return;
-    let generation = 0;
-    function release() {
-      generation++;
-      renderer.current?.dispose();
-      renderer.current = null;
-    }
-    function start() {
-      const current = ++generation;
-      setStatus("loading");
-      void import("@rocket-laboratory/render-2d").then(({ CanvasRenderer }) => {
-        if (generation !== current) return;
-        const instance = new CanvasRenderer(element!, () => {
-          renderer.current = null;
-          setStatus("unavailable");
-        });
-        const model = state.current;
-        instance.setSettings(model.settings);
-        instance.setAssembly(model.scene);
-        instance.setAssemblyLabels(model.labels);
-        instance.selectPart(model.partId);
-        if (!instance.initialize()) return;
-        renderer.current = instance;
-        setStatus("ready");
-      }).catch(() => { if (generation === current) setStatus("unavailable"); });
-    }
-    function restore(event: PageTransitionEvent) { if (event.persisted) start(); }
-    window.addEventListener("pagehide", release);
-    window.addEventListener("pageshow", restore);
-    start();
-    return () => {
-      window.removeEventListener("pagehide", release);
-      window.removeEventListener("pageshow", restore);
-      release();
-    };
-  }, []);
-
-  function changeExample(next: VehicleExample) {
-    closeEditor();
-    setApplied(false);
-    setExample(next);
-    setData(readExample(next));
-    selectPart(next === "catalog" ? "nozzle" : "body");
-    setIssue(null);
-    renderer.current?.restoreView();
+  function labelRocket(item: OpenRocket) {
+    const name = item.history.present.name;
+    if (!item.example || name !== item.example) return name;
+    return item.example === "catalog" ? component("catalog") : vehicle(item.example);
   }
 
   function closeEditor() {
-    setEditing(false);
+    setEditor(null);
+    setDirty(false);
     setPreview(null);
   }
 
-  function select(id: string) {
-    if (id === partId) return;
-    closeEditor();
+  function guard(action: () => void) {
+    if (dirty) setConfirm({ action: "discard", resume: action });
+    else { closeEditor(); action(); }
+  }
+
+  function syncTab(next: AssemblyHistory) {
+    setRockets(all => all.map(item => item === tab ? { ...item, history: next } : item));
+  }
+
+  function chooseParts(ids: readonly string[]) {
+    setSelected(ids);
+    setDestination(null);
     setApplied(false);
-    selectPart(id);
-    if (example === "catalog") {
-      renderer.current?.selectPart(id);
-      renderer.current?.center();
+  }
+
+  function clearFault() { setIssue(null); setOpenLimit(false); }
+
+  function switchRocket(item: OpenRocket) {
+    const next = item.history.present;
+    setActive(next.designId);
+    const defaultPart = item.example === "catalog" ? "nozzle" : "body";
+    chooseParts([next.visual.parts.find(part => part.id === defaultPart)?.id ??
+      next.visual.parts.find(part => part.parentId === null)!.id]);
+    setPlacementMode(false);
+    clearFault();
+    gestures.cancel();
+    renderer.current?.restoreView();
+  }
+
+  function openRocket(item: OpenRocket) {
+    if (rockets.length >= maxOpenRockets) { setOpenLimit(true); return; }
+    setRockets(all => [...all, item]);
+    switchRocket(item);
+  }
+
+  function changeExample(next: VehicleExample) {
+    if (!vehicleExamples.includes(next) || next === example) return;
+    guard(() => {
+      const loaded = rockets.find(item => item.example === next);
+      if (loaded) { switchRocket(loaded); return; }
+      const preset = readExample(next);
+      if (!preset.ok) { setIssue(preset.issue); return; }
+      const result = openedExamples.current.has(next) ? cloneVehicle(preset.value, preset.value.name) : preset;
+      if (!result.ok) { setIssue(result.issue); return; }
+      if (rockets.length >= maxOpenRockets) { setOpenLimit(true); return; }
+      openedExamples.current.add(next);
+      openRocket({ history: startAssemblyHistory(result.value), example: next });
+    });
+  }
+
+  function createRocket(duplicate: boolean) {
+    guard(() => {
+      const result = duplicate ? cloneVehicle(design, labelRocket(tab)) : emptyAssembly(assembly("untitled"));
+      if (!result.ok) { setIssue(result.issue); return; }
+      openRocket({ history: startAssemblyHistory(result.value) });
+    });
+  }
+
+  function select(id: string, toggle = false) {
+    if (!toggle && selected.length === 1 && selected[0] === id) return;
+    guard(() => {
+      chooseParts(toggle ? picked.has(id) ? selected.filter(value => value !== id) : [...selected, id] : [id]);
+      if (example === "catalog" && !toggle) {
+        renderer.current?.selectPart(id);
+        renderer.current?.center();
+      }
+    });
+  }
+
+  function commit(value: VehicleDesign, selection?: readonly string[]) {
+    const result = recordAssembly(history, value);
+    if (!result.ok) { setIssue(result.issue); return false; }
+    if (result.value !== history) syncTab(result.value);
+    if (selection) chooseParts(selection);
+    clearFault();
+    return true;
+  }
+
+  function perform(edit: AssemblyEdit) {
+    const result = editAssembly(design, edit);
+    if (!result.ok) { setIssue(result.issue); return false; }
+    return commit(result.value.design, result.value.selection);
+  }
+
+  function edit(action: AssemblyEdit) {
+    guard(() => { setApplied(false); perform(action); });
+  }
+
+  function travel(direction: "undo" | "redo") {
+    if (!(direction === "undo" ? history.past : history.future).length) return;
+    guard(() => {
+      const result = travelAssembly(history, direction);
+      if (!result.ok) { setIssue(result.issue); return; }
+      syncTab(result.value);
+      const present = result.value.present;
+      const keep = selected.filter(id => present.visual.parts.some(part => part.id === id));
+      chooseParts(keep.length ? keep : [root.id]);
+      clearFault();
+    });
+  }
+
+  function removeParts() {
+    if (!movable.length) return;
+    guard(() => {
+      setConfirm({ action: "remove", ids: movable, count: branchIds(parts, movable).size });
+    });
+  }
+
+  function acceptConfirmation() {
+    if (!confirm) return;
+    setConfirm(null);
+    switch (confirm.action) {
+      case "discard": closeEditor(); confirm.resume(); break;
+      case "remove": perform({ type: "remove", ids: confirm.ids }); break;
+      case "close": {
+        const open = rockets.filter(item => item !== tab);
+        if (!open.length) return;
+        setRockets(open);
+        switchRocket(open[0]!);
+        break;
+      }
     }
   }
 
   function saveAppearance(value: VehicleDesign) {
-    setData({ ok: true, value });
+    if (!commit(value)) return;
     closeEditor();
     setApplied(true);
   }
 
-  function changeVisibility(visible: boolean) {
-    if (!data.ok || !sourcePart) return;
-    const updated = reviseVehicle(data.value, { visual: { ...data.value.visual,
-      parts: data.value.visual.parts.map(part => part.id === partId ? { ...part, visible } : part) } });
-    if (updated.ok) { setData(updated); setIssue(null); }
-    else setIssue(updated.issue);
+  const previewPosition = useCallback((pose: VisualPose | null) => {
+    if (!pose || !sourcePart) { setPreview(null); return; }
+    const result = editAssembly(design, { type: "place", locations: new Map([[sourcePart.id, pose]]) }, undefined, true);
+    setPreview(result.ok && result.value.design !== design ? result.value.design : null);
+  }, [sourcePart, design]);
+
+  function keyboard(event: KeyboardEvent<HTMLElement>) {
+    if (confirm || event.nativeEvent.isComposing || (event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select, [contenteditable=true]"))) return;
+    if (event.key === "Escape" && gestures.cancel()) { event.preventDefault(); return; }
+    if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+      const key = event.key.toLowerCase();
+      if (key === "z" || key === "y") {
+        event.preventDefault();
+        travel(key === "y" || event.shiftKey ? "redo" : "undo");
+      }
+    }
   }
 
-  const ready = status === "ready";
-  return <main className="review vehicle-review" data-theme={settings.theme}>
+  function viewKeyboard(event: KeyboardEvent<HTMLDivElement>) {
+    const offsets: Record<string, readonly [number, number]> = {
+      ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1],
+    };
+    const direction = Object.hasOwn(offsets, event.key) ? offsets[event.key] : undefined;
+    if (!event.nativeEvent.isComposing && placementMode && direction && movable.length && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      const delta = [0, 0, 0] as [number, number, number];
+      const [h, v] = axes[settings.view];
+      delta[h] = direction[0] * step;
+      delta[v] = direction[1] * step;
+      edit({ type: "place", locations: worldPlacementEdits(design, movable, current => moveTarget(current, delta, snap, step)) });
+      return;
+    }
+    operateView(event, renderer.current);
+  }
+
+  function align(horizontal: boolean) {
+    const axis = axes[settings.view][horizontal ? 1 : 0];
+    const first = topSelection(parts, movable)[0];
+    const value = baseScene.parts.find(part => part.id === first?.id)?.position[axis];
+    if (value === undefined) return;
+    edit({ type: "place", locations: worldPlacementEdits(design, movable, position =>
+      position.map((coordinate, i) => i === axis ? value : coordinate) as unknown as VisualVector) });
+  }
+
+  function changeOrder(up: boolean) {
+    if (!sourcePart) return;
+    const before = (up ? siblings[siblingIndex - 1] : siblings[siblingIndex + 2])?.id ?? null;
+    edit({ type: "order", id: sourcePart.id, before });
+  }
+  const reportedIssue = openLimit ? assembly("openLimit") : issue && (issue.code === "limit" ? assembly("limitError")
+    : ["cycle", "slot", "parent", "root", "duplicate"].includes(issue.code) ? assembly("structureError")
+    : issue.path === "name" || issue.path === "identifier" ? assembly("identityError") : assembly("revisionError"));
+  const count = new Intl.NumberFormat(locale);
+  return <main className="review vehicle-review" data-theme={settings.theme} onKeyDown={keyboard}
+    onDragOver={event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); event.dataTransfer.dropEffect = "none"; } }}
+    onDrop={event => { if (event.dataTransfer.files.length) event.preventDefault(); }}>
     <header className="page-header">
-      <div><a href="./">{productName}</a><h1>{text("vehicleTitle")}</h1><p className="intro">{vehicle("intro")}</p></div>
+      <div><a href="./">{productName}</a><h1>{text("vehicleTitle")}</h1><p className="intro">{assembly("intro")}</p></div>
       <div className="page-preferences">
         <LanguageSelect locale={locale} choose={choose} />
         <label>{text("theme")}<select value={settings.theme}
@@ -172,70 +333,147 @@ function VehicleReview() {
         </select></label>
       </div>
     </header>
-    {fault && <p role="alert" className="assembly-error">{vehicle(errorKey(fault.code))}</p>}
+    {reportedIssue && <p role="alert" className="assembly-error">{reportedIssue}</p>}
+    <section className="experiment-panel rocket-actions" aria-label={assembly("workspace")}>
+      <div className="editor-actions">
+        <button type="button" className="primary" onClick={() => createRocket(false)}>{assembly("newRocket")}</button>
+        <button type="button" onClick={() => edit({ type: "add", kind: "group", parent: root.id })}>{assembly("addStage")}</button>
+        <button type="button" onClick={() => guard(() => setEditor("metadata"))}>{assembly("documentDetails")}</button>
+        <button type="button" onClick={() => travel("undo")} disabled={!history.past.length}
+          aria-keyshortcuts="Control+Z Meta+Z">{assembly("undo")}</button>
+        <button type="button" onClick={() => travel("redo")} disabled={!history.future.length}
+          aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y">{assembly("redo")}</button>
+      </div>
+      <details>
+        <summary>{assembly("openRocket")}</summary>
+        <label>{assembly("workspace")}<select value={active} onChange={event => {
+          const item = rockets.find(entry => entry.history.present.designId === event.target.value);
+          if (item && item !== tab) guard(() => switchRocket(item));
+        }}>{rockets.map(item => <option key={item.history.present.designId} value={item.history.present.designId}>{labelRocket(item)}</option>)}</select></label>
+        <div className="editor-actions">
+          <button type="button" onClick={() => createRocket(true)}>{assembly("duplicateRocket")}</button>
+          <button type="button" disabled={rockets.length < 2}
+            onClick={() => guard(() => setConfirm({ action: "close", name: labelRocket(tab) }))}>{assembly("closeRocket")}</button>
+        </div>
+      </details>
+      {editor === "metadata" && <RocketMetadata key={design.designId} design={design} label={labelRocket(tab)} locale={locale}
+        edit={(name, identifier) => {
+          const ok = perform({ type: "metadata", name, identifier });
+          if (ok) closeEditor();
+          return ok;
+        }} cancel={closeEditor} onDirty={setDirty} />}
+    </section>
     <div className="workspace">
       <section className="viewport-panel" aria-label={text("observation")}>
         <div className="view-toolbar">
-          <label>{vehicle("example")}<select value={example} onChange={event => changeExample(event.target.value as VehicleExample)}>
+          <label>{vehicle("example")}<select value={example ?? ""} onChange={event => changeExample(event.target.value as VehicleExample)}>
+            <option value="" disabled>{assembly("chooseExample")}</option>
             {vehicleExamples.map(id => <option key={id} value={id}>{id === "catalog" ? component(id) : vehicle(id)}</option>)}
           </select></label>
           <label>{text("direction")}<select value={settings.view} disabled={!ready}
-            onChange={event => setSettings({ ...settings, view: event.target.value as View })}>
+            onChange={event => { gestures.cancel(); setSettings({ ...settings, view: event.target.value as View }); }}>
             {views.map(view => <option key={view} value={view}>{text(view)}</option>)}
           </select></label>
           <div className="zoom-controls" role="group" aria-label={text("viewTools")}>
             <button disabled={!ready} onClick={() => renderer.current?.zoom(1.25)}>{text("zoomIn")}</button>
             <button disabled={!ready} onClick={() => renderer.current?.zoom(0.8)}>{text("zoomOut")}</button>
             <button disabled={!ready} onClick={() => renderer.current?.restoreView()}>{text("resetView")}</button>
-            <button disabled={!ready} onClick={() => renderer.current?.center()}>{text("center")}</button>
+            <button disabled={!ready || !sourcePart} onClick={() => renderer.current?.center()}>{text("center")}</button>
+            <button type="button" disabled={!ready} aria-pressed={placementMode} className="placement-toggle" onClick={() => {
+              gestures.cancel(); setPlacementMode(value => !value);
+            }}>{assembly("moveParts")}</button>
           </div>
         </div>
         <div className="viewport" role="region" aria-label={text("viewport")} tabIndex={ready ? 0 : undefined}
-          aria-describedby={ready ? "vehicle-keys" : undefined} onKeyDown={event => operateView(event, renderer.current)}>
-          <canvas ref={canvas} aria-hidden="true" hidden={status === "unavailable"} />
+          data-placement={placementMode || undefined} data-drop={gestures.marker === "canvas" || undefined}
+          aria-describedby={ready ? "vehicle-keys" : undefined} onKeyDown={viewKeyboard}
+          onDragOver={gestures.canvasDragOver} onDrop={gestures.canvasDrop} onDragLeave={gestures.canvasLeave}>
+          <canvas ref={canvas} aria-hidden="true" hidden={status === "unavailable"} onPointerDownCapture={gestures.pointerDown}
+            onPointerMove={gestures.pointerMove} onPointerUp={gestures.pointerUp} onPointerCancel={gestures.cancelPointer}
+            onLostPointerCapture={gestures.cancelPointer} />
           {!ready && <p className="viewport-message" role="status">{status === "loading" ? text("loading") : vehicle("noCanvas")}</p>}
+          {ready && parts.length === 1 && <p className="viewport-message empty-assembly">{assembly("empty")}</p>}
         </div>
-        {ready && <p id="vehicle-keys" className="help">{text("viewHelp")}</p>}
+        {ready && <p id="vehicle-keys" className="help">{placementMode ? assembly("directHelp") : text("viewHelp")}</p>}
+        {parts.length === 1 && !ready && <p className="help">{assembly("empty")}</p>}
         {preview && <p className="help" role="status">{component("preview")}</p>}
       </section>
-      <aside className="inspector">
-        <section aria-labelledby="part-list-heading">
-          <h2 id="part-list-heading">{vehicle("partList")}</h2>
-          <ol className="part-list">
-            {scene?.parts.map(part => <li key={part.id} style={{ paddingInlineStart: Math.min(6, part.ancestors.length) * 12 }}>
-              <button data-part-id={part.id} aria-pressed={part.id === partId} onClick={() => select(part.id)}>
-                <span>{labels.part(part.id, part.name)}</span><small>{vehicle(part.visible ? "shown" : "hidden")}</small>
-              </button>
-            </li>)}
-          </ol>
-        </section>
-        {selected && <section aria-label={vehicle("selected")}>
-          <h2>{labels.part(selected.id, selected.name)}</h2>
+      <aside className="inspector" aria-label={assembly("workspace")}>
+        <PartLibrary locale={locale} groups={groups} destination={destination.id} onDestination={setDestination}
+          name={labels.part} edit={edit} dragStart={gestures.dragStart} dragEnd={gestures.stopDrag} />
+        <AssemblyTree key={active} parts={scene.parts} locale={locale} name={labels.part} selected={picked} choose={select}
+          multi={multi} setMulti={setMulti} clear={() => guard(() => chooseParts([]))} dragStart={gestures.dragStart}
+          dragEnd={gestures.stopDrag} dragOver={gestures.treeDragOver} dropOn={gestures.treeDrop} dropMarker={gestures.marker} />
+        {shownPart && sourcePart && <section aria-label={vehicle("selected")}>
+          <h2>{labels.part(shownPart.id, shownPart.name)}</h2>
           {parent && <p className="help">{vehicle("parent")} · {labels.part(parent.id, parent.name)}</p>}
-          {sourcePart && data.ok && (editing
-            ? <PartEditor key={data.value.designId + "/" + partId} design={data.value} part={sourcePart} locale={locale}
-              onPreview={setPreview} onApply={saveAppearance} onCancel={closeEditor} />
-            : <>
-              <label className="check"><input type="checkbox" checked={sourcePart.visible}
-                onChange={event => changeVisibility(event.target.checked)} />{vehicle("showPart")}</label>
-              <button type="button" onClick={() => { setEditing(true); setApplied(false); }}>{component("edit")}</button>
-              {applied && <p role="status">{component("applied")}</p>}
-            </>)}
+          {selected.length > 1 && <p className="help" aria-live="polite">{assembly("selectedCount", { count: count.format(selected.length) })}</p>}
+          {editor === "shape"
+            ? <PartEditor key={sourcePart.id} design={design} part={sourcePart} locale={locale}
+              onPreview={setPreview} onApply={saveAppearance} onCancel={closeEditor} onDirty={setDirty} />
+            : editor === "placement"
+              ? <PlacementForm key={sourcePart.id} part={sourcePart} locale={locale} onDirty={setDirty} onPreview={previewPosition}
+                onCancel={closeEditor} onApply={pose => {
+                  if (perform({ type: "place", locations: new Map([[sourcePart.id, pose]]) })) closeEditor();
+                }} />
+              : <>
+                <label className="check"><input type="checkbox" checked={sourcePart.visible}
+                  onChange={event => edit({ type: "visibility", ids: [sourcePart.id], visible: event.target.checked })} />{vehicle("showPart")}</label>
+                <div className="editor-actions">
+                  <button type="button" onClick={() => guard(() => { setEditor("shape"); setApplied(false); })}>{component("edit")}</button>
+                  {sourcePart.parentId !== null && <button type="button" onClick={() => guard(() => setEditor("placement"))}>{assembly("placement")}</button>}
+                </div>
+                {applied && <p role="status">{component("applied")}</p>}
+              </>}
+          <div className="editor-actions">
+            <button type="button" onClick={() => edit({ type: "add", parent: destination.id, kind: "group" })}>{assembly("addGroup")}</button>
+            <button type="button" disabled={!movable.length} onClick={() => edit({ type: "duplicate", ids: movable })}>{assembly("duplicate")}</button>
+            <button type="button" disabled={!movable.length} onClick={removeParts}>{assembly("remove")}</button>
+            <button type="button" disabled={siblingIndex < 1} onClick={() => changeOrder(true)}>{assembly("up")}</button>
+            <button type="button" disabled={siblingIndex < 0 || siblingIndex >= siblings.length - 1} onClick={() => changeOrder(false)}>{assembly("down")}</button>
+            {multi && <>
+              <button type="button" onClick={() => edit({ type: "visibility", ids: selected, visible: true })}>{assembly("show")}</button>
+              <button type="button" onClick={() => edit({ type: "visibility", ids: selected, visible: false })}>{assembly("hide")}</button>
+            </>}
+          </div>
+          <ConnectionEditor key={sourcePart.id + "/" + sourcePart.parentId + "/" + sourcePart.slotId}
+            design={design} part={sourcePart} name={labels.part} locale={locale} edit={edit} />
         </section>}
         <details>
           <summary>{text("display")}</summary>
-          <label>{text("quality")}<select value={settings.quality} disabled={!ready}
-            onChange={event => setSettings({ ...settings, quality: event.target.value as Quality })}>
-            {qualities.map(value => <option key={value} value={value}>{text(value)}</option>)}
-          </select></label>
+          <div className="assembly-fields">
+            <label>{text("quality")}<select value={settings.quality} disabled={!ready}
+              onChange={event => setSettings({ ...settings, quality: event.target.value as Quality })}>
+              {qualities.map(value => <option key={value} value={value}>{text(value)}</option>)}
+            </select></label>
+            <label className="check"><input type="checkbox" checked={!settings.hiddenLayers.includes("grid")}
+              onChange={event => setSettings({ ...settings, hiddenLayers: event.target.checked ? [] : ["grid"] })} />{assembly("grid")}</label>
+            <label className="check"><input type="checkbox" checked={snap}
+              onChange={event => setSnap(event.target.checked)} />{assembly("snap")}</label>
+            <label>{assembly("step")}<select value={step} onChange={event => setStep(Number(event.target.value))}>
+              {[0.1, 0.25, 0.5, 1].map(value => <option key={value} value={value}>{count.format(value)}</option>)}
+            </select></label>
+            <div className="editor-actions">
+              <button type="button" disabled={movable.length < 2} onClick={() => align(true)}>{assembly("alignH")}</button>
+              <button type="button" disabled={movable.length < 2} onClick={() => align(false)}>{assembly("alignV")}</button>
+              <button type="button" disabled={!movable.length} onClick={() => edit({ type: "duplicate", ids: movable, reflect: true })}>{assembly("reflect")}</button>
+            </div>
+          </div>
         </details>
-        {data.ok && <details>
+        <details>
           <summary>{vehicle("data")}</summary>
           <p className="help">{vehicle("verified")}</p>
-          <pre><code>{JSON.stringify(data.value, null, 2)}</code></pre>
-        </details>}
+          <pre><code>{JSON.stringify(design, null, 2)}</code></pre>
+        </details>
       </aside>
     </div>
+    {confirm && <AssemblyConfirm cancel={assembly(confirm.action === "discard" ? "stay" : "cancel")}
+      accept={assembly(confirm.action === "discard" ? "discard" : confirm.action === "close" ? "closeRocket" : "remove")}
+      onCancel={() => setConfirm(null)} onAccept={acceptConfirmation}>
+      {confirm.action === "discard" ? <p>{assembly("pending")}</p> : confirm.action === "close"
+        ? <p>{assembly("closePrompt", { name: confirm.name })}</p>
+        : <><p>{assembly("removePrompt", { count: count.format(confirm.count) })}</p><p className="help">{assembly("removeLinks")}</p></>}
+    </AssemblyConfirm>}
   </main>;
 }
 

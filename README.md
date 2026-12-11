@@ -62,3 +62,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-09A 부품 모양 바꾸기
 
 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **부품 모음 → 부품 선택 → 모양 바꾸기**로 이동합니다. 새 모양과 색이 2D 화면에 바로 표시됩니다. **변경 적용**을 누르면 조립 데이터가 갱신됩니다. [부품·윤곽 편집](docs/COMPONENT_SHAPES.md) · [검증과 성능](docs/DEV-09A_COMPLETION.md)
+
+## DEV-09B 다단 조립과 배치 편집
+
+[로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **새 로켓 만들기 → 단 추가 → 부품 모음**으로 시작합니다. 부품 위치는 화면에서 끌거나 숫자로 편집할 수 있고, 확정한 조작은 실행 취소와 다시 실행으로 복원할 수 있습니다. [조립 편집 방법](docs/ASSEMBLY_EDITOR.md) · [검증](docs/DEV-09B_COMPLETION.md)
