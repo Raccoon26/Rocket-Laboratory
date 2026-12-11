@@ -1,4 +1,6 @@
-# DEV-09E 검증 보고서
+# DEV-09E 완료 보고서
+
+**PASS.** 통합 2D 편집기 기술 검토, 필수 검사, 구현 CI와 main 병합·동기화 및 생성물 정리를 완료했다. DEV-10 착수 조건을 충족했다. 최종 제품 디자인은 사용자 검토 대기다.
 
 ## 구현과 사용자 검토
 
@@ -49,7 +51,24 @@ Windows 10 Pro, AMD Ryzen 7 4800H(논리 16개), RAM 39.87 GiB, NVIDIA RTX 2060�
 | Rust | fmt·Clippy·빌드, 워크스페이스 68개 및 WASM 타깃 검사 통과 |
 | 웹 | TypeScript·ESLint, Vitest 225개 통과(신규 5개), 선택 시험 1개 제외 |
 | 브라우저 | Edge 전체 77개 통과(신규 4개), 선택 시험 13개 제외. 같은 전역 시간 제한을 유지하면서 전체를 두 묶음으로 실행했다. Chrome `158.0.8127.108`에서 신규 4개 통과. 기준 및 별도 성능 시험 통과 |
-| 계약과 저장소 | 과학 계약 생성물, 정적 루트·하위 경로 및 WASM 빌드, 요구사항·로드맵 보존, 문서 링크, Git 공백 검사 통과. npm 감사 취약점 0건 |
+| 계약과 저장소 | 과학 계약 생성물, 정적 루트·하위 경로 및 WASM 빌드, 요구사항·로드맵 보존, 문서 내부 링크 715개, Git 공백 검사 통과. npm 감사 취약점 0건 |
 | 기본 합계 | 기존 361개와 신규 9개, 총 370개 통과 |
 
-구현 CI와 병합 커밋, 프로젝트 생성물 정리 전후 수치는 병합 뒤 이 보고서에 기록한다.
+## GitHub와 저장 공간
+
+시작 main `23584b406735572971d02defb9948c1783840eb4` 및 DEV-09D PR #26·#27의 CI 성공을 확인했다. 구현 커밋은 `a91ccf46d8c4828f0c25f30b9ef7e76caad08a20`다. Foundation checks의 웹·Rust·WASM·정적 빌드·Linux Chromium 브라우저 및 Git 검토가 통과했다. 구현 CI Artifact는 0개다. Ready for review로 전환해 실제 리뷰와 브랜치 상태를 확인했다. 자동 병합을 활성화할 수 없어 정상 PR 병합을 사용했다. 구현 병합 커밋은 `a84449dd12a297e969aae02ce8e82dade3f04e6d`다. [구현 PR #28](https://github.com/Raccoon26/Rocket-Laboratory/pull/28) · [GitHub CI](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48829987569)
+
+시작 시 프로젝트 Cargo target은 없었다. 구현 병합 뒤 로컬 main을 fast-forward로 동기화했고 Cargo 기본 target과 WASM 경로가 모두 `E:\Rocket-Laboratory\target`임을 확인했다. 해당 위치에서 `cargo clean`을 실행하고 같은 경로의 파일 수와 파일 길이 합계를 전후로 측정했다.
+
+| 경로 | 정리 전 파일 | 정리 전 바이트 | 정리 후 파일 | 정리 후 바이트 |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,966,890 | 0 | 0 |
+| `dist` | 90 | 2,444,014 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 2,104 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 66 | 1,353,767 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 합계 | 2,834 | 671,358,521 | 0 | 0 |
+
+생성 파일 2,834개를 삭제해 671,358,521바이트를 확보했다. **Rust 빌드 캐시와 증분 데이터 잔존량은 0바이트**다. 테스트 임시 산출물은 실행 종료 후 정리했다. 과학 기준 데이터, 테스트·fixture, 디자인 기준과 코드·lockfile, 설치 의존성·도구체인 및 사용자 파일을 보존했다. 로컬에서는 정리 후 빌드 또는 시험을 실행하지 않았다.
