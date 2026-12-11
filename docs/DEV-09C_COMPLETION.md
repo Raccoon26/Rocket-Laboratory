@@ -2,7 +2,7 @@
 
 ## 판정과 검토 방법
 
-엔진별 교육 설정과 로컬 학습 자료를 기존 조립 화면에 연결했다. 필수 CI와 main 병합·동기화, 생성 파일 정리를 확인한 뒤 최종 판정을 기록한다.
+**PASS.** 엔진 교육 설정과 로컬 학습 자료, 필수 검증과 GitHub CI, main 병합·동기화, 생성물 정리를 완료했다. DEV-09D 착수 조건을 충족했다.
 
 `npm run dev` 후 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **조립 예제 → 부품 모음 → 엔진 외형 → 엔진 설정**으로 연다. 추진 방식과 연료 종류를 선택하고, 이름이나 메모를 작성하거나 **이 방식의 원리 알아보기**를 펼친다. 다른 엔진을 선택해 독립된 설정을 확인할 수 있다. 최종 제품 UI는 사용자 검토 대기다. [등록부, 조작 방법과 출처](PROPULSION_EDUCATION.md)
 
@@ -56,4 +56,19 @@ Playwright의 TypeScript 로더를 포함한 등록부 첫 동적 import와 8개
 
 ## GitHub·저장 공간·후속 단계
 
-PR 번호와 병합 커밋, GitHub CI, 정리 전후 바이트와 DEV-09D 착수 상태를 검증 종료 후 기록한다.
+DEV-09B의 구현과 완료 보고 PR #22·#23의 CI 성공 및 시작 main `e646814a221e51ec57dcf86295cba0c8bd5939ab`를 확인했다. [구현 PR #24](https://github.com/Raccoon26/Rocket-Laboratory/pull/24)에서 검증한 작업 커밋은 `81fbc45a70afc254afbdf872d2819979efb46c52`이다. [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48813203081)의 웹 코드·Rust·WASM·정적 빌드·Linux Chromium 브라우저 검사와 Git 검사가 성공했다. 구현 CI Artifact는 0개다. Ready for review와 GitHub의 실제 검토·브랜치 상태를 확인했다. 자동 병합을 활성화할 수 없어 검사가 끝난 뒤 정상 병합을 실행했다. 구현 병합 커밋은 `6117a3d981e25b2e93f1335da61a9ce69598919b`다.
+
+시작 시 Rust 빌드 캐시가 없었다. 병합 뒤 로컬 main을 fast-forward한 후 Cargo 기본 경로와 WASM 빌드가 명시한 경로가 모두 `E:\Rocket-Laboratory\target`임을 확인했다. `cargo clean`과 프로젝트 생성물 정리 전후에 같은 경로의 파일 수와 길이(바이트)를 비교했다.
+
+| 경로 | 정리 전 파일 | 정리 전 바이트 | 정리 후 파일 | 정리 후 바이트 |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,507 | 654,610,567 | 0 | 0 |
+| `dist` | 76 | 2,333,932 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 1,922 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 60 | 1,278,722 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 합계 | 2,648 | 658,816,889 | 0 | 0 |
+
+파일 2,648개를 삭제해 658,816,889바이트를 확보했다. **Rust 빌드 캐시와 증분 데이터 잔존량은 0바이트**다. 테스트 임시 산출물은 실행 후 정리했다. 설치된 npm 패키지와 Cargo 다운로드 의존성, 도구체인, 소스·lockfile, 테스트·과학 기준 파일·교육 자료와 사용자 데이터는 정리 대상에서 제외했다. 로컬에서는 정리 후 빌드나 테스트를 실행하지 않았다.
