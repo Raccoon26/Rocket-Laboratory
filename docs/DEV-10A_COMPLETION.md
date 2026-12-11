@@ -1,5 +1,7 @@
 # DEV-10A 검증 보고서
 
+**판정 PASS.** DEV-10A 구현을 `main`에 병합했고 로컬 동기화와 프로젝트 빌드 산출물 정리를 확인했다. DEV-11은 별도 범위로 착수할 수 있다.
+
 ## 동작과 사용자 검토
 
 `npm run dev` 후 [우주발사장 만들기](http://127.0.0.1:5173/launch-check.html#spaceport)를 열거나 로켓 만들기에서 같은 버튼을 선택한다. 시설을 배치하고 **관제 화면 → 장면 준비 → 발사 장면 시작**으로 확인한다. 기술 검토 화면과 선택한 디자인 방향의 사용자 승인 절차를 유지한다. [편집 절차](SPACEPORT_DESIGNER.md) · [관제 조작](MISSION_CONTROL.md)
@@ -45,3 +47,22 @@
 | 현지화·문서·보안 | 현지화 키/변수 검사, 추적표, 기존 요구사항 119개·로드맵 49단계와 과학 소스 대조, 문서 링크 794개, Git 공백 검사 통과. npm audit 취약점 0건 |
 
 기존 시험은 보존했다. 선택 시험은 기본 집계에서 제외하며 지정한 성능 시험만 추가 실행했다. 드래그 진입 위치와 환경 필드의 레이블을 수정한 뒤 영향 범위를 확인했다. 이전 두 장면 기록을 추가하고 정적 빌드를 갱신한 뒤 영향받은 Edge 분할과 Chrome 시나리오, 성능을 다시 확인했다.
+
+## GitHub 및 저장 공간
+
+선행 DEV-10 구현과 보고서의 CI는 통과했고, 작업 기준은 `49fb455f0f5856c259624205bc74958c54691373`이다. DEV-10A 구현 커밋 `0a5f407333d829f522c864f1c5e6ed3dbbf4edd4`과 GitHub CI를 확인했다. 저장소 정책상 필수 승인은 0건이었다. GitHub에서 자동 병합 활성화가 제공되지 않아 정상 PR 병합을 사용했다. 병합 커밋은 `919baa85d1cb99a04ddf285ff0225c3bdfbb71e4`이다. 구현 CI Artifact는 0개다. [구현 PR #32](https://github.com/Raccoon26/Rocket-Laboratory/pull/32) · [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48848673638)
+
+병합 후 `main`을 `origin/main`으로 fast-forward했다. Cargo 메타데이터와 빌드 스크립트에 지정된 프로젝트 타깃이 모두 `E:\Rocket-Laboratory\target`임을 확인하고 `cargo clean`을 실행했다. 다음 값은 동일한 생성 경로 범위에서 확인한 파일 수와 바이트다.
+
+| 경로 | 정리 전 파일 | 정리 전 B | 정리 후 파일 | 정리 후 B |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,898,033 | 0 | 0 |
+| `dist` | 106 | 2,576,974 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 2,342 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 74 | 1,547,650 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 전체 | 2,858 | 671,616,745 | 0 | 0 |
+
+총 2,858개 파일을 제거해 671,616,745 B를 확보했다. Rust 빌드 캐시 및 증분 데이터 잔존량은 **0 B**다. 소스, 설계·과학 검증 자료, 고정 데이터 및 fixture, lockfile, 설치 의존성·도구체인, 사용자 파일과 다른 프로젝트는 정리 범위에서 제외했다. 정리 후 로컬 재빌드나 재시험 없이 파일 인벤토리로 확인했다.
