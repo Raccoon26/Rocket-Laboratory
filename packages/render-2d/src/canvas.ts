@@ -5,6 +5,8 @@ import type { Camera, Size } from "./projection";
 import { SnapshotConsumer } from "./scene";
 import { drawScene } from "./drawing";
 import type { DisplayLabels } from "./drawing";
+import type { AssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
+import type { AssemblyLabels } from "./assembly-drawing";
 
 export type CanvasFailure = "initialization" | "drawing" | "context-lost";
 
@@ -18,6 +20,9 @@ export class CanvasRenderer implements SceneRenderer {
   #settings: RenderSettings = { view: "top", quality: "standard", theme: "dark", hiddenLayers: [] };
   #selected: string | null = null;
   #labels: DisplayLabels | null = null;
+  #assembly: AssemblyScene | null = null;
+  #assemblyLabels: AssemblyLabels | null = null;
+  #part: string | null = null;
   #pending: number | null = null;
   #lastDraw = -Infinity;
   #drag: { id: number; x: number; y: number } | null = null;
@@ -79,6 +84,21 @@ export class CanvasRenderer implements SceneRenderer {
     this.#invalidate();
   }
 
+  setAssembly(scene: AssemblyScene | null) {
+    this.#assembly = scene;
+    this.#invalidate();
+  }
+
+  setAssemblyLabels(labels: AssemblyLabels) {
+    this.#assemblyLabels = labels;
+    this.#invalidate();
+  }
+
+  selectPart(id: string | null) {
+    this.#part = id;
+    this.#invalidate();
+  }
+
   pan(x: number, y: number) {
     this.#camera = move(this.#camera, x, y);
     this.#invalidate();
@@ -116,7 +136,8 @@ export class CanvasRenderer implements SceneRenderer {
       if (this.canvas.width !== buffer.width) this.canvas.width = buffer.width;
       if (!buffer.width || !buffer.height) return;
       ctx.setTransform(buffer.width / this.#size.width, 0, 0, buffer.height / this.#size.height, 0, 0);
-      drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels);
+      const assembly = this.#assembly && { scene: this.#assembly, selected: this.#part, labels: this.#assemblyLabels };
+      drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly);
     } catch {
       this.#fail("drawing");
     }
@@ -125,6 +146,8 @@ export class CanvasRenderer implements SceneRenderer {
   reset() {
     this.#scene.reset();
     this.#selected = null;
+    this.#assembly = null;
+    this.#part = null;
     this.restoreView();
   }
 
@@ -145,6 +168,9 @@ export class CanvasRenderer implements SceneRenderer {
     this.#context = null;
     this.#scene.reset();
     this.#selected = null;
+    this.#assembly = null;
+    this.#part = null;
+    this.#assemblyLabels = null;
     this.#lastDraw = -Infinity;
     this.canvas.width = this.canvas.height = 0;
   }

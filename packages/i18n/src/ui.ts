@@ -9,6 +9,7 @@ export const uiMessages = {
   "navigation": ["Pages","画面一覧","화면 목록","页面导航","頁面導覽"],
   "inputTitle": ["Experiment settings","実験条件を設定","실험 조건 설정","设置实验条件","設定實驗條件"],
   "renderTitle": ["Observe motion in 2D","物体の動きを2Dで観察","물체의 움직임을 2D로 보기","用二维视图观察物体运动","用 2D 視圖觀察物體運動"],
+  "vehicleTitle": ["Model rocket assembly","ロケットの模型を見る","로켓 만들기","组装火箭模型","組裝火箭模型"],
   "cpuTitle": ["CPU diagnostics","CPUの動作確認","CPU 동작 점검","CPU 运行诊断","CPU 運作診斷"],
   "gpuTitle": ["GPU diagnostics","GPUの動作確認","GPU 동작 점검","GPU 运行诊断","GPU 運作診斷"],
   "cpuHelp": ["The test tools on this page check calculations on this device’s CPU.","このページのテストツールで、この端末のCPUによる計算を確認できます。","이 페이지의 테스트 도구로 이 기기의 CPU 계산을 점검할 수 있습니다.","本页的测试工具用于检查此设备上的 CPU 计算。","本頁的測試工具可用來檢查這部裝置的 CPU 運算。"],

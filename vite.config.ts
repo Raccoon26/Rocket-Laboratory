@@ -7,7 +7,7 @@ export default defineConfig({
   envPrefix: "RL_PUBLIC_",
   build: {
     rolldownOptions: {
-      input: ["index.html", "cpu-check.html", "gpu-check.html", "input-check.html", "render-check.html"]
+      input: ["index.html", "cpu-check.html", "gpu-check.html", "input-check.html", "render-check.html", "vehicle-check.html"]
         .map((page) => fileURLToPath(new URL("./apps/web/" + page, import.meta.url))),
     },
   },

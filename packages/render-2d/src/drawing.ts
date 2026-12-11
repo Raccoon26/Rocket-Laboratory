@@ -3,6 +3,8 @@ import type { FrameDefinition } from "@rocket-laboratory/contracts/science";
 import { gridPositions, project, qualities, scale, scaleLabel, viewAxes } from "./projection";
 import type { Camera, Point, Size } from "./projection";
 import type { SnapshotConsumer } from "./scene";
+import { drawAssembly } from "./assembly-drawing";
+import type { AssemblyDisplay } from "./assembly-drawing";
 
 const palettes = {
   dark: { background: "#111827", grid: "#2E3D54", text: "#F3F6FC", axis: "#B7C5D9", primary: "#8CC4FF", secondary: "#74DAB3" },
@@ -21,7 +23,7 @@ export interface DisplayLabels {
 }
 
 export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Camera, settings: RenderSettings,
-  scene: SnapshotConsumer, selected: string | null, labels: DisplayLabels | null): void {
+  scene: SnapshotConsumer, selected: string | null, labels: DisplayLabels | null, assembly: AssemblyDisplay | null): void {
   const { view, theme, quality, hiddenLayers } = settings;
   const { width, height } = size;
   const colors = palettes[theme];
@@ -63,7 +65,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
     ctx.strokeRect(origin.x - 3, origin.y - 3, 6, 6);
   }
 
-  const bodies = visible("objects") ? scene.latest?.bodies.flatMap((body, index) => {
+  const bodies = visible("objects") && !assembly ? scene.latest?.bodies.flatMap((body, index) => {
     const point = projectBody(body.position);
     return point && viewportPoint(point) ? [{ ...body, point, index }] : [];
   }) ?? [] : [];
@@ -93,6 +95,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
     }
   }
 
+  if (assembly && visible("objects")) drawAssembly(ctx, assembly, size, camera, settings, colors.primary, text, visible);
+
   if (visible("scale") && width >= 115 && height >= 65) {
     const bar = scale(camera.zoom, Math.min(100, width / 3), false);
     const x = 14;
@@ -102,7 +106,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
     line(x, y, x + bar.pixels, y, colors.axis);
     line(x, y - 3, x, y + 3, colors.axis);
     line(x + bar.pixels, y - 3, x + bar.pixels, y + 3, colors.axis);
-    text(scaleLabel(bar.metres), x, y - 7, width - x - 8);
+    const label = assembly
+      ? assembly.labels?.scale(bar.metres) ?? Number(bar.metres.toPrecision(3)) + " u"
+      : scaleLabel(bar.metres);
+    text(label, x, y - 7, width - x - 8);
   }
 
   if (visible("labels")) {
@@ -127,7 +134,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
       ctx.stroke();
     }
   }
-  if (visible("diagnostics") && scene.latest && height >= 65) {
+  if (!assembly && visible("diagnostics") && scene.latest && height >= 65) {
     const time = scene.latest.time.seconds;
     text(labels?.time(time) ?? Number(time.toPrecision(6)) + " s", 12, 20, width / 2);
   }

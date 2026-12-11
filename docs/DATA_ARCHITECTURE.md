@@ -21,3 +21,7 @@
 ## v4.0 기체 revision과 비교
 
 DEV-09의 조립 구성, DEV-11B의 회수·정비 이력과 DEV-13의 비교·검색은 현재 기체 ID 및 당시 revision을 구분한다. DEV-14의 프로젝트 포맷은 과거 입력·결과·단위·모델 버전·사건·기체 revision을 로컬에 보존한다. DEV-36에서 웹/설치형 왕복 및 마이그레이션을 검증한다. [회수](RECOVERY_AND_REUSE.md) · [설치형](DESKTOP_ARCHITECTURE.md)
+
+## DEV-09 외형 직렬화
+
+VehicleDesign v1은 64 KiB JSON의 엄격한 스키마와 배열 순서를 보존한다. ID·revision과 별도 PhysicsProfile, 실행 시점 ExperimentRecord를 분리하여 비교한다. [스키마와 복제 규칙](VEHICLE_ASSEMBLY.md)

@@ -1,4 +1,5 @@
 import type { FrameDefinition, ScienceState } from "./science";
+import type { AssemblyScene } from "./vehicle-scene";
 
 export type View = "side" | "front" | "top";
 export type Quality = "low" | "standard" | "high";
@@ -24,6 +25,7 @@ export interface SceneRenderer {
   finish(): void;
   resize(width: number, height: number, pixelRatio: number): void;
   setSettings(settings: RenderSettings): void;
+  setAssembly(scene: AssemblyScene | null): void;
   draw(): void;
   reset(): void;
   dispose(): void;

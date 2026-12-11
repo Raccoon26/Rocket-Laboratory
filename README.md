@@ -54,3 +54,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-08 2D 검토
 
 `npm run dev`를 실행하고 [2D 검토 페이지](http://127.0.0.1:5173/render-check.html)를 엽니다. 여섯 CPU 교육 예제를 측면·정면·상면에서 확인할 수 있습니다. v4.0은 [모듈형 조립](docs/VEHICLE_CUSTOMIZATION.md), [회수·재사용](docs/RECOVERY_AND_REUSE.md), [고품질 3D](docs/RENDERING_ARCHITECTURE.md), [Desktop Edition](docs/DESKTOP_ARCHITECTURE.md)을 [49단계 로드맵](docs/ROADMAP.md)에 반영합니다. [검토 방법](docs/RENDER_2D.md) · [완료 보고서](docs/DEV-08_COMPLETION.md)
+
+## DEV-09 가상 로켓 조립 검토
+
+`npm run dev`로 시작한 뒤 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 가상 로켓 예제의 부품 관계와 외형을 확인할 수 있습니다. 재사용하는 단위 없는 조립 데이터와 실행 방법은 [조립 데이터 v1](docs/VEHICLE_ASSEMBLY.md)에서 확인할 수 있습니다.
