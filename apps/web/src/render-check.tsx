@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
 import { createRoot } from "react-dom/client";
 import type { Layer, Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
 import type { Snapshot } from "@rocket-laboratory/contracts/cpu";
@@ -12,13 +11,13 @@ import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { productName, uiText } from "@rocket-laboratory/i18n/ui";
 import type { UiText } from "@rocket-laboratory/i18n/ui";
 import { LanguageSelect, useSiteLocale } from "./site-language";
+import { operateView } from "./view-keyboard";
 import "./render-check.css";
 
 const views = ["side", "front", "top"] as const;
 const qualities = ["low", "standard", "high"] as const;
 type RenderStatus = "loading" | "ready" | CanvasFailure | "load";
 const initialSettings: RenderSettings = { view: "top", quality: "standard", theme: "dark", hiddenLayers: [] };
-const nudge = 40;
 const verification = {
   VALIDATED: "validated", LIMITED: "limited", EXPERIMENTAL: "experimental", UNVERIFIED: "unverified",
 } as const;
@@ -196,21 +195,6 @@ function RenderReview() {
       : [...value.hiddenLayers, layer] }));
   }
 
-  function keyboard(event: KeyboardEvent<HTMLDivElement>) {
-    const target = renderer.current;
-    if (!target || event.altKey || event.ctrlKey || event.metaKey || event.target !== event.currentTarget) return;
-    switch (event.key) {
-      case "ArrowLeft": target.pan(-nudge, 0); break;
-      case "ArrowRight": target.pan(nudge, 0); break;
-      case "ArrowUp": target.pan(0, -nudge); break;
-      case "ArrowDown": target.pan(0, nudge); break;
-      case "+": case "=": target.zoom(1.25); break;
-      case "-": target.zoom(0.8); break;
-      case "Home": target.restoreView(); break;
-      default: return;
-    }
-    event.preventDefault();
-  }
 
   const ready = renderStatus === "ready";
   return <main className="review" data-theme={settings.theme}>
@@ -252,7 +236,7 @@ function RenderReview() {
           </div>
         </div>
         <div className="viewport" role="region" aria-label={text("viewport")} aria-describedby="view-help"
-          tabIndex={ready ? 0 : undefined} onKeyDown={keyboard}>
+          tabIndex={ready ? 0 : undefined} onKeyDown={event => operateView(event, renderer.current)}>
           <canvas ref={canvas} aria-hidden="true" hidden={!ready && renderStatus !== "loading"} />
           {!ready && <p className="viewport-message" role="status">{text(renderStatus)}</p>}
         </div>

@@ -11,3 +11,7 @@ Canvas 2D는 독립 필수 렌더러다. 선·단면·치수와 사실적인 평
 ## v4.0 공통 렌더러와 선택 자산
 
 DEV-08의 `SceneRenderer`는 프레임 검증, 읽기 전용 `ScienceState` 집합, 사건 참조, 화면 갱신 및 자원 수명 주기를 정의한다. Canvas가 실패하면 DOM 상태가 작동한다. DEV-18~25는 2D와 자산 로딩이 분리된 3D에서 정교한 부품·단면·환경, PBR/HDR 및 산란·구름·그림자·환경 효과, 카메라·녹화를 검증한다. 3D의 WebGL 2, 선택 WebGPU, LOD·컬링·인스턴싱·텍스처 스트리밍·장치 손실은 실제 기기와 자원 상한으로 평가한다. [2D 상세](RENDER_2D.md) · [추적표](REQUIREMENTS_TRACEABILITY.md)
+
+## DEV-09 조립 장면
+
+`SceneRenderer.setAssembly`는 단위 없는 시각 조립 장면을 받아 같은 2D 시점과 카메라·버퍼 상한으로 표시한다. 향후 3D가 사용할 world-space 표시 좌표·부품 ID·가시성·계층은 공통 계약에 둔다. [조립 장면](VEHICLE_ASSEMBLY.md)

@@ -330,7 +330,7 @@
 | RL-V4-2D-PROJECTION | web·desktop | DEV-08 | DEV-02·DEV-07 | 독립 좌표와 길이 기준, 비유한 값, 높은 DPR, 넓고 좁은 화면을 대조한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
 | RL-V4-2D-REVIEW | web | DEV-08 | DEV-04·DEV-07 | Canvas 실패와 GPU API 차단, 360 px, 로컬 경로 두 가지, 외부 요청 0건을 시험한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
 | RL-V4-2D-BUDGET | web·desktop | DEV-08 | DEV-04·DEV-07 | 화질 간 과학 결과 동등성과 실제 프레임 비용, 해제 뒤 버퍼·예약 작업을 대조한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
-| RL-V4-VEHICLE-TREE | web·desktop | DEV-09 | DEV-08 | 외형 변경의 물리 입력 불변성, 참조·순환·길이 상한과 구버전 호환을 검사한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
+| RL-V4-VEHICLE-TREE | web·desktop | DEV-09 | DEV-08 | 외형 변경의 물리 입력 불변성, 참조·순환·길이 상한 및 버전 판별을 검사한다. | 구현 · [검증 기록](DEV-09_COMPLETION.md) |
 | RL-V4-VEHICLE-PARTS | web·desktop | DEV-09A | DEV-09 | 부품 분류의 완전성, 이름·설명·재질·색상·로고의 크기 및 파일 검증을 확인한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
 | RL-V4-VEHICLE-SHAPE | web·desktop | DEV-09A | DEV-09 | 동일 외형의 2D/3D 스키마 및 렌더 상한과 물리 설정 불변성을 검증한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
 | RL-V4-VEHICLE-STAGES | web·desktop | DEV-09B | DEV-09A | 드래그와 키보드 동등성, 단계별 독립 편집, 되돌리기 이력 메모리 상한을 확인한다. | 계획 · [설계](VEHICLE_CUSTOMIZATION.md) |
@@ -376,3 +376,7 @@
 | RL-V4-2D-REVIEW | Canvas/DOM 상태·오류·조작의 5개 언어와 키보드 레이블, 과학 결과 회귀 | M1 기기·지원 기술 전체 검증 |
 
 [완료 보고서](DEV-08_COMPLETION.md) · [상시 현지화 정책](LOCALIZATION.md)
+
+## DEV-09 후속 증거
+
+RL-07-VEHICLE과 RL-07-VEHICLE-BOUNDARY의 조립 스키마·복제·직렬화·2D 표시와 과학 입력 불변성을 DEV-09에서 검증한다. 공통 외형의 3D 일치와 외형 편집기 고급 제어는 담당 후속 DEV의 기준을 따른다. [조립 계약](VEHICLE_ASSEMBLY.md) · [검증 기록](DEV-09_COMPLETION.md)

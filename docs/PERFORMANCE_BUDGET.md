@@ -55,3 +55,7 @@ CPU f64와 한 Worker, 16 MiB 선형 메모리 한도를 유지한다. 환경 �
 ## DEV-08와 v4.0 품질
 
 2D Low·Standard·High의 프레임·DPR·버퍼 및 그리드 상한은 [Canvas 2D](RENDER_2D.md)에 정의한다. 고급 3D Low·Medium·High·Ultra·Cinematic·Custom 및 FHD/QHD/4K, 30/60/120 FPS 후보와 고성능 GPU는 DEV-25에서 장치별로 측정한다. [DEV-08 실측](DEV-08_COMPLETION.md)
+
+## DEV-09 조립 상한
+
+조립에 128개 노드, 128개 슬롯, 32개 자산, 깊이 12와 64 KiB wire 상한을 둔다. 외형의 각 표식은 최대 26개 꼭짓점이며 조립이 바뀔 때만 위치·방향을 합성한다. 기존 2D 프레임·버퍼 상한을 적용한다. [DEV-09 결과](DEV-09_COMPLETION.md)

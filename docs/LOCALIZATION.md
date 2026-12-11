@@ -36,3 +36,7 @@ ja·en·ko·zh-Hans·zh-Hant UI에는 소수점과 일반/전각 e/E 표기를 �
 | 계산 경로 | CPUに切り替えて計算 | Switch to CPU calculation | CPU로 전환하여 계산 | 切换到 CPU 计算 | 切換至 CPU 運算 |
 
 속력은 속도의 크기다. 무게는 중력이 가하는 힘이고, 위치는 기준 좌표계의 좌표다. 기하 고도는 기준 해수면에서 거리로 잰 높이이며 지오포텐셜 고도는 중력 위치에너지와 표준 중력 가속도를 기준으로 한 값이다. 절대온도와 온도차는 단위 변환 방식도 다르다. [과학 계약](SCIENCE_CONTRACT.md) · [기상청 고층관측 설명](https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html) · [중국기상국 재분석 자료 설명](https://k.data.cma.cn/pic/static/doc/cra/%E4%B8%AD%E5%9B%BD%E6%B0%94%E8%B1%A1%E5%B1%80%E5%85%A8%E7%90%83%E5%A4%A7%E6%B0%94%EF%BC%8F%E9%99%86%E9%9D%A2%E5%86%8D%E5%88%86%E6%9E%90%E4%BA%A7%E5%93%81%EF%BC%88CMA-RA%EF%BC%89%E7%94%A8%E6%88%B7%E6%89%8B%E5%86%8C.pdf#page=23)
+
+## DEV-09 조립 검토
+
+로켓 만들기, 부품 목록, 연결된 상위 부품, 조립 검증 오류와 상대 단위는 5개 언어로 제공한다. 언어를 변경할 때 표시 라벨만 갱신하고 designId·부품 ID·revision 및 조립 데이터는 유지한다. [검토 페이지](VEHICLE_ASSEMBLY.md)

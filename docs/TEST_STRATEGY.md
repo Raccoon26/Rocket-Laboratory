@@ -73,3 +73,7 @@ Vitest의 전각·지수·범위·단위 왕복, Rust 생성자와 환경 계약
 ## DEV-08 렌더러 검증
 
 Vitest는 독립 좌표 및 축척, 상태·프레임 순번, 버퍼·그리드 상한을 확인한다. Playwright는 GPU API 차단 상태, 양 정적 경로, Canvas 실패·좁은 화면·키보드·해제 및 실제 Worker 결과를 확인한다. opt-in 계측은 DEV-08 보고서에 통합한다. [검증 기록](DEV-08_COMPLETION.md)
+
+## DEV-09 조립과 과학 결과 분리
+
+Vitest에서 엄격한 스키마·중복/순환·상한·직렬화 및 revision·기록 불변을 검증한다. Playwright에서 양 정적 경로·CPU 전용·다섯 언어·Canvas/DOM·과학 결과를 대조한다. 선택 계측은 `RL_DEV09_TIMING=1`의 조립 시험에 기록한다. [검증 기록](DEV-09_COMPLETION.md)

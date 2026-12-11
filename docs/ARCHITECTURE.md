@@ -92,3 +92,7 @@ React 편집본, 지역별 파싱, canonical `InputSnapshot`, CPU v2 Worker와 R
 ## v4.0 모듈 및 실행 경계
 
 공통 조립·기체 revision은 가상 시설·교육 사건·회수 기록과 ID로 연결한다. 검증된 과학 입력 승인과 외형 편집은 별도 경계를 통과한다. DEV-08 Canvas는 CPU Worker의 공통 상태를 읽으며 3D 자산 없이 구성된다. Desktop Edition의 Native Rust, 파일·인코딩·OS 통합은 M3 이후 어댑터로 연결한다. [2D](RENDER_2D.md) · [회수와 재사용](RECOVERY_AND_REUSE.md) · [Desktop](DESKTOP_ARCHITECTURE.md)
+
+## DEV-09 공통 조립 경계
+
+`contracts/vehicle`은 플랫폼 독립 v1 조립 스키마와 구조 검증을 제공한다. `vehicle-scene`에서 계산한 단위 없는 꼭짓점과 계층만 Canvas에서 사용한다. 과학 스냅샷 소비와 외형의 수명 주기는 공통 렌더러 안에서 각각 관리한다. [조립 계약](VEHICLE_ASSEMBLY.md)
