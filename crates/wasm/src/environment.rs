@@ -17,22 +17,35 @@ pub extern "C" fn environment_input_ptr() -> *mut u8 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn environment_query(length: usize) -> *const u8 {
-    let result = INPUT.with_borrow_mut(|input| {
+    let result = take_input(length, "environment.requestBytes", evaluate);
+    write_output(
+        |output| serde_json::to_writer(output, &result),
+        MAX_ENVIRONMENT_OUTPUT_BYTES,
+    )
+}
+
+pub(crate) fn take_input<T>(
+    length: usize,
+    field: &str,
+    parse: impl FnOnce(&[u8]) -> ContractResult<T>,
+) -> ContractResult<T> {
+    INPUT.with_borrow_mut(|input| {
         let Some(data) = input.get_mut(..length) else {
-            return Err(Fault::new(
-                ErrorCode::LimitExceeded,
-                "environment.requestBytes",
-            ));
+            return Err(Fault::new(ErrorCode::LimitExceeded, field));
         };
-        let result = evaluate(data);
+        let result = parse(data);
         data.fill(0);
         result
-    });
+    })
+}
+
+pub(crate) fn write_output(
+    serialize: impl FnOnce(&mut Vec<u8>) -> serde_json::Result<()>,
+    limit: usize,
+) -> *const u8 {
     OUTPUT.with_borrow_mut(|output| {
         output.clear();
-        if serde_json::to_writer(&mut *output, &result).is_err()
-            || output.len() > MAX_ENVIRONMENT_OUTPUT_BYTES
-        {
+        if serialize(output).is_err() || output.len() > limit {
             output.clear();
             return std::ptr::null();
         }

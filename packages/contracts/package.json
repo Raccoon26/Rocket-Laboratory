@@ -9,6 +9,7 @@
     "./units": "./src/units.ts",
     "./cpu": "./src/cpu.ts",
     "./environment": "./src/environment.ts",
+    "./inputs": "./src/inputs.ts",
     "./synthetic": "./src/synthetic.ts"
   }
 }

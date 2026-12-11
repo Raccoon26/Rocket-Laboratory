@@ -3,6 +3,7 @@
 pub mod environment;
 mod equations;
 mod fixtures;
+pub mod inputs;
 mod metadata;
 
 pub use fixtures::{Fixture, education_clock, education_frame};
@@ -21,6 +22,7 @@ use equations::{Pair, Particle, Rotor, pack};
 
 pub const COMPONENTS: usize = 12;
 pub const MAX_SECONDS: f64 = 64.0;
+pub(crate) const ROTOR_MAX_ANGULAR_SPEED: f64 = 32.0;
 pub type ModelState = State<COMPONENTS>;
 
 #[derive(Debug, Clone, Copy)]
@@ -269,7 +271,7 @@ impl Model {
                 limit(&state[6..7], 1e15, "work")?;
             }
             Equations::Rotor(_) => {
-                limit(&state[4..7], 32.0, "angularVelocity")?;
+                limit(&state[4..7], ROTOR_MAX_ANGULAR_SPEED, "angularVelocity")?;
                 let norm = state[..4].iter().copied().fold(0.0, f64::hypot);
                 if !(0.5..=1.5).contains(&norm) {
                     return Err(domain(Fault::new(

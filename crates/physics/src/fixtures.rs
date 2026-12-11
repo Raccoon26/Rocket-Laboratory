@@ -6,6 +6,16 @@ use rocket_math::units::{Quantity, Unit};
 use crate::equations::G;
 use crate::{Cartesian, MAX_SECONDS, Measured, Model};
 
+pub(crate) const LAB_MASS: f64 = 2.0;
+pub(crate) const LAB_FORCE: f64 = 6.0;
+pub(crate) const LAB_DAMPING: f64 = 1.0;
+pub(crate) const LAB_SPIN: f64 = 1.0;
+pub(crate) const GRAVITY_MASS: f64 = 0.5 / G;
+pub(crate) const GRAVITY_FLOOR: f64 = 0.25;
+pub(crate) const ORBIT_FLOOR: f64 = 0.2;
+pub(crate) const LAB_SEPARATION: f64 = 1.0;
+pub(crate) const ELLIPTIC_PERIAPSIS: f64 = 0.6;
+
 /// Immutable educational inputs available to the browser Worker.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]
@@ -32,6 +42,11 @@ impl Fixture {
     }
 
     pub fn model(self) -> ContractResult<Model> {
+        self.configured_model(&[])
+    }
+
+    pub(crate) fn configured_model(self, inputs: &[f64]) -> ContractResult<Model> {
+        let value = |i, default| inputs.get(i).copied().unwrap_or(default);
         let frame = education_frame();
         let cart = |position_m, velocity_m_per_s| Cartesian {
             position_m,
@@ -41,16 +56,16 @@ impl Fixture {
             Self::ConstantForce => Model::particle(
                 &frame,
                 cart([1.0, 2.0, 3.0], [1.0, 0.5, -0.25]),
-                Measured::new(2.0, "kg"),
-                [6.0, -2.0, 0.0].map(|f| Measured::new(f, "N")),
+                Measured::new(value(0, LAB_MASS), "kg"),
+                [value(1, LAB_FORCE), -2.0, 0.0].map(|f| Measured::new(f, "N")),
                 None,
             ),
             Self::LinearDamping => Model::particle(
                 &frame,
                 cart([0.0; 3], [2.0, 0.0, 0.0]),
-                Measured::new(2.0, "kg"),
+                Measured::new(value(0, LAB_MASS), "kg"),
                 [Measured::new(0.0, "N"); 3],
-                Some(Measured::new(1.0, "s")),
+                Some(Measured::new(value(1, LAB_DAMPING), "s")),
             ),
             Self::FreeRotor => {
                 let kg = Quantity::from_unit(1.0, Unit::lookup("kg").unwrap()).unwrap();
@@ -59,22 +74,27 @@ impl Fixture {
                     kg.product(Quantity::from_unit(i, square_metre).unwrap())
                         .unwrap()
                 });
-                Model::free_rotor(&frame, inertia, [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0])
+                Model::free_rotor(
+                    &frame,
+                    inertia,
+                    [1.0, 0.0, 0.0, 0.0],
+                    [0.0, 0.0, value(0, LAB_SPIN)],
+                )
             }
             Self::GravityPair => Model::mutual_gravity(
                 &frame,
                 [
-                    cart([-0.5, 0.0, 0.0], [0.0; 3]),
-                    cart([0.5, 0.0, 0.0], [0.0; 3]),
+                    cart([-LAB_SEPARATION / 2.0, 0.0, 0.0], [0.0; 3]),
+                    cart([LAB_SEPARATION / 2.0, 0.0, 0.0], [0.0; 3]),
                 ],
-                [Measured::new(0.5 / G, "kg"); 2],
-                Measured::new(0.25, "m"),
+                [Measured::new(value(0, GRAVITY_MASS), "kg"); 2],
+                Measured::new(value(1, GRAVITY_FLOOR), "m"),
             ),
             Self::CircularOrbit | Self::EllipticOrbit => {
                 let (distance, speed) = if self == Self::CircularOrbit {
-                    (1.0, 1.0)
+                    (LAB_SEPARATION, 1.0)
                 } else {
-                    (0.6, (1.4_f64 / 0.6).sqrt())
+                    (ELLIPTIC_PERIAPSIS, (1.4_f64 / ELLIPTIC_PERIAPSIS).sqrt())
                 };
                 Model::bound_orbit(
                     &frame,
@@ -83,7 +103,7 @@ impl Fixture {
                         cart([0.25 * distance, 0.0, 0.0], [0.0, 0.25 * speed, 0.0]),
                     ],
                     [Measured::new(0.25 / G, "kg"), Measured::new(0.75 / G, "kg")],
-                    Measured::new(0.2, "m"),
+                    Measured::new(value(0, ORBIT_FLOOR), "m"),
                 )
             }
         }

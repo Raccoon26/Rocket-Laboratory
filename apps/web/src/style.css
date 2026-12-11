@@ -9,13 +9,20 @@ main {
   margin-inline: auto;
 }
 
-button {
+button, select {
   min-height: 44px;
   padding-inline: .75rem;
   font: inherit;
 }
 
-button:focus-visible {
+button:focus-visible, select:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
+}
+
+.site-language {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
 }

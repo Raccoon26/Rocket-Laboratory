@@ -4,6 +4,13 @@ use serde::{Deserialize, Serialize};
 use super::{EnvironmentKind, ModelMetadata, bounded, interval};
 
 pub const MAX_PROFILE_ROWS: usize = 32;
+pub(crate) const RADIUS_RANGE: (f64, f64) = (1.0, 1e9);
+pub(crate) const GRAVITY_RANGE: (f64, f64) = (0.0, 100.0);
+pub(crate) const GAS_CONSTANT_RANGE: (f64, f64) = (1.0, 1e4);
+pub(crate) const HEIGHT_RANGE: (f64, f64) = (0.0, 1e6);
+pub(crate) const TEMPERATURE_RANGE: (f64, f64) = (1.0, 10_000.0);
+pub(crate) const PRESSURE_RANGE: (f64, f64) = (1e-9, 1e9);
+pub(crate) const DENSITY_RANGE: (f64, f64) = (1e-15, 1e5);
 const IDEAL_GAS_RELATIVE_TOLERANCE: f64 = 1e-6;
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
@@ -67,6 +74,10 @@ pub struct VirtualSummary {
 
 impl VirtualProfile {
     pub fn validate(&self) -> ContractResult<VirtualSummary> {
+        self.validate_fields(false)
+    }
+
+    pub(crate) fn validate_fields(&self, indexed: bool) -> ContractResult<VirtualSummary> {
         if self.version != 1 {
             return Err(Fault::new(ErrorCode::UnsupportedVersion, "profile.version"));
         }
@@ -81,17 +92,30 @@ impl VirtualProfile {
         if !valid_id {
             return Err(Fault::new(ErrorCode::InvalidId, "profile.id"));
         }
-        if self.name.trim().is_empty()
-            || !valid_text(&self.name, 128)
-            || !valid_text(&self.description, 512)
-        {
-            return Err(Fault::new(ErrorCode::InvalidPayload, "profile.text"));
+        if self.name.trim().is_empty() || !valid_text(&self.name, 128) {
+            return Err(Fault::new(
+                ErrorCode::InvalidPayload,
+                if indexed {
+                    "profile.name"
+                } else {
+                    "profile.text"
+                },
+            ));
         }
-        bounded(self.radius_m, 1.0, 1e9, "profile.radiusM")?;
-        bounded(
+        if !valid_text(&self.description, 512) {
+            return Err(Fault::new(
+                ErrorCode::InvalidPayload,
+                if indexed {
+                    "profile.description"
+                } else {
+                    "profile.text"
+                },
+            ));
+        }
+        check(self.radius_m, RADIUS_RANGE, "profile.radiusM")?;
+        check(
             self.surface_gravity_m_per_s2,
-            0.0,
-            100.0,
+            GRAVITY_RANGE,
             "profile.surfaceGravity",
         )?;
         let (medium, rows, available_heights_m) = match &self.atmosphere {
@@ -108,27 +132,40 @@ impl VirtualProfile {
                 gas_constant_j_per_kg_k,
                 rows,
             } => {
-                let r = bounded(*gas_constant_j_per_kg_k, 1.0, 1e4, "profile.gasConstant")?;
+                let r = check(
+                    *gas_constant_j_per_kg_k,
+                    GAS_CONSTANT_RANGE,
+                    "profile.gasConstant",
+                )?;
                 if rows.is_empty() || rows.len() > MAX_PROFILE_ROWS {
                     return Err(Fault::new(ErrorCode::InvalidRange, "profile.rows"));
                 }
                 let mut previous = None;
-                for row in rows {
-                    bounded(row.height_m, 0.0, 1e6, "profile.row.height")?;
-                    bounded(row.temperature_k, 1.0, 10_000.0, "profile.row.temperature")?;
-                    bounded(row.pressure_pa, 1e-9, 1e9, "profile.row.pressure")?;
-                    bounded(row.density_kg_per_m3, 1e-15, 1e5, "profile.row.density")?;
+                for (index, row) in rows.iter().enumerate() {
+                    let issue = |code, suffix| {
+                        let field = if indexed {
+                            format!("rows.{index}.{suffix}")
+                        } else {
+                            format!("profile.row.{suffix}")
+                        };
+                        Fault::new(code, &field)
+                    };
+                    for (value, range, field) in [
+                        (row.height_m, HEIGHT_RANGE, "height"),
+                        (row.temperature_k, TEMPERATURE_RANGE, "temperature"),
+                        (row.pressure_pa, PRESSURE_RANGE, "pressure"),
+                        (row.density_kg_per_m3, DENSITY_RANGE, "density"),
+                    ] {
+                        check(value, range, field).map_err(|fault| issue(fault.code, field))?;
+                    }
                     if previous.is_some_and(|height| row.height_m <= height) {
-                        return Err(Fault::new(ErrorCode::InvalidSequence, "profile.row.height"));
+                        return Err(issue(ErrorCode::InvalidSequence, "height"));
                     }
                     let predicted = row.density_kg_per_m3 * r * row.temperature_k;
                     if (predicted - row.pressure_pa).abs()
                         > IDEAL_GAS_RELATIVE_TOLERANCE * row.pressure_pa
                     {
-                        return Err(Fault::new(
-                            ErrorCode::InvalidPayload,
-                            "profile.row.idealGas",
-                        ));
+                        return Err(issue(ErrorCode::InvalidPayload, "idealGas"));
                     }
                     previous = Some(row.height_m);
                 }
@@ -169,4 +206,8 @@ impl VirtualProfile {
 
 fn valid_text(text: &str, max: usize) -> bool {
     text.len() <= max && !text.chars().any(char::is_control)
+}
+
+fn check(value: f64, range: (f64, f64), field: &str) -> ContractResult<f64> {
+    bounded(value, range.0, range.1, field)
 }

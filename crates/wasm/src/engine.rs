@@ -100,10 +100,32 @@ pub extern "C" fn engine_start(
     attempts: u32,
     rhs: u32,
 ) -> u32 {
+    engine_start_input(
+        0, fixture, method, end, step, min, max, absolute, relative, attempts, rhs,
+    )
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn engine_start_input(
+    input_length: usize,
+    fixture: u32,
+    method: u32,
+    end: f64,
+    step: f64,
+    min: f64,
+    max: f64,
+    absolute: f64,
+    relative: f64,
+    attempts: u32,
+    rhs: u32,
+) -> u32 {
     if JOB.with_borrow(Option::is_some) || education::active() {
         return invalid("execution", ErrorCode::InvalidPayload);
     }
     let education_fixture = rocket_physics::Fixture::from_abi(fixture);
+    if input_length != 0 && education_fixture.is_none() {
+        return invalid("profile", ErrorCode::InvalidId);
+    }
     if (fixture > 2 && education_fixture.is_none())
         || !end.is_finite()
         || !(0.0..=64.0).contains(&end)
@@ -140,7 +162,18 @@ pub extern "C" fn engine_start(
     };
     ERROR.with_borrow_mut(String::clear);
     if let Some(fixture) = education_fixture {
-        return u32::from(education::start(fixture, method, limits, end));
+        let model = if input_length == 0 {
+            fixture.model()
+        } else {
+            crate::inputs::model(input_length, fixture)
+        };
+        return match model {
+            Ok(model) => u32::from(education::start(model, method, limits, end)),
+            Err(fault) => {
+                set_error("InvalidInitialState", &fault);
+                0
+            }
+        };
     }
     let problem = Problem {
         time: clock(),
