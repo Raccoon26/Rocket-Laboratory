@@ -1,0 +1,92 @@
+import type { Locale } from "./locale";
+import { translate } from "./locale";
+import type { Translation } from "./locale";
+
+export const productName = "Rocket Laboratory";
+
+export const uiMessages = {
+  "language": ["Language","言語","언어","语言","語言"],
+  "navigation": ["Pages","画面一覧","화면 목록","页面导航","頁面導覽"],
+  "inputTitle": ["Experiment settings","実験条件を設定","실험 조건 설정","设置实验条件","設定實驗條件"],
+  "renderTitle": ["Observe motion in 2D","物体の動きを2Dで観察","물체의 움직임을 2D로 보기","用二维视图观察物体运动","用 2D 視圖觀察物體運動"],
+  "cpuTitle": ["CPU diagnostics","CPUの動作確認","CPU 동작 점검","CPU 运行诊断","CPU 運作診斷"],
+  "gpuTitle": ["GPU diagnostics","GPUの動作確認","GPU 동작 점검","GPU 运行诊断","GPU 運作診斷"],
+  "cpuHelp": ["The test tools on this page check calculations on this device’s CPU.","このページのテストツールで、この端末のCPUによる計算を確認できます。","이 페이지의 테스트 도구로 이 기기의 CPU 계산을 점검할 수 있습니다.","本页的测试工具用于检查此设备上的 CPU 计算。","本頁的測試工具可用來檢查這部裝置的 CPU 運算。"],
+  "gpuHelp": ["The test tools on this page check WebGPU support. Experiments can still run on the CPU.","このページのテストツールでWebGPUへの対応状況を確認できます。実験はCPUでも実行できます。","이 페이지의 테스트 도구로 WebGPU 지원 여부를 확인할 수 있습니다. 실험은 CPU에서도 실행할 수 있습니다.","本页的测试工具用于检查 WebGPU 支持情况。实验也可以使用 CPU 运行。","本頁的測試工具可用來檢查是否支援 WebGPU。實驗也可以用 CPU 執行。"],
+  "run": ["Start experiment","実験を開始","실험 시작","开始实验","開始實驗"],
+  "result": ["Experiment results","実験結果","실험 결과","实验结果","實驗結果"],
+  "model": ["Model","モデル","모델","模型","模型"],
+  "verification": ["Verification scope","検証した範囲","검증한 범위","验证范围","驗證範圍"],
+  "limited": ["Verified within the model’s stated scope.","記載の適用範囲で検証済みです。","표시된 모델 범위에서 검증했습니다.","已在所列模型范围内完成验证。","已在所列的模型適用範圍內完成驗證。"],
+  "validated": ["Verified against the model’s reference criteria.","モデルの基準に照らして検証済みです。","모델의 기준에 맞춰 검증했습니다.","已按模型的参考标准完成验证。","已依模型的參考基準完成驗證。"],
+  "experimental": ["Experimental model. Treat results as exploratory.","試験段階のモデルです。結果は参考として扱ってください。","실험 단계의 모델입니다. 결과는 탐색용으로 사용하세요.","此模型仍处于试验阶段，结果仅用于探索。","此模型仍在試驗階段，結果僅供探索。"],
+  "unverified": ["This model has not been verified.","このモデルは未検証です。","이 모델은 아직 검증하지 않았습니다.","此模型尚未验证。","此模型尚未驗證。"],
+  "renderIntro": ["Choose an example to see where an object moves and how fast it travels.","例を選ぶと、物体がどこへ、どれくらいの速さで動くかを確認できます。","예제를 골라 물체가 어디로, 얼마나 빠르게 움직이는지 확인하세요.","选择一个示例，看看物体移到了哪里、运动有多快。","選擇一個範例，看看物體移到哪裡、移動得有多快。"],
+  "theme": ["Color theme","配色テーマ","색상 테마","配色主题","配色主題"],
+  "dark": ["Dark","ダーク","어두운 화면","深色","深色"],
+  "light": ["Light","ライト","밝은 화면","浅色","淺色"],
+  "examples": ["Experiment example","実験の例","실험 예제","实验示例","實驗範例"],
+  "experiment": ["Experiment","実験","실험","实验","實驗"],
+  "running": ["Running {name}…","「{name}」を実行中…","‘{name}’ 실행 중…","正在运行“{name}”…","正在執行「{name}」…"],
+  "completed": ["{name} complete.","「{name}」が完了しました。","‘{name}’ 완료","“{name}”已完成。","「{name}」已完成。"],
+  "ended": ["{name} ended early.","「{name}」は途中で終了しました。","‘{name}’ 실험을 끝까지 실행하지 못했습니다.","“{name}”提前结束。","「{name}」提前結束。"],
+  "interrupted": ["The experiment stopped when you left this page.","画面を離れたため、実験を中断しました。","페이지를 벗어나 실험이 중단됐습니다.","离开页面后，实验已停止。","離開頁面後，實驗已停止。"],
+  "experimentError": ["The calculation could not finish. Try starting the experiment again.","計算を完了できませんでした。もう一度実験を開始してください。","계산을 끝내지 못했습니다. 실험을 다시 시작해 보세요.","计算未能完成，请重新开始实验。","計算未能完成，請重新開始實驗。"],
+  "exampleUnavailable": ["This example is unavailable. Choose another example.","この例は使用できません。別の例を選んでください。","이 예제를 실행할 수 없습니다. 다른 예제를 선택하세요.","此示例暂不可用，请选择其他示例。","目前無法執行此範例，請選擇其他範例。"],
+  "exampleInputs": ["The example’s inputs could not be checked. Reload the page and try again.","実験の入力値を確認できませんでした。ページを再読み込みしてからやり直してください。","예제 입력값을 확인할 수 없습니다. 페이지를 새로고침한 뒤 다시 시도하세요.","无法检查示例的输入值，请刷新页面后重试。","無法檢查範例的輸入值，請重新載入頁面後再試一次。"],
+  "observation": ["2D view","2D観察","2D 관찰","二维观察","2D 觀察"],
+  "direction": ["View from","見る方向","보는 방향","观察方向","觀察方向"],
+  "side": ["Side","横から見る","옆에서 보기","从侧面看","從側面看"],
+  "front": ["Front","正面から見る","앞에서 보기","从正面看","從正面看"],
+  "top": ["Above","上から見る","위에서 보기","从上方看","從上方看"],
+  "viewTools": ["View controls","表示の操作","화면 조작","视图控制","視圖操作"],
+  "zoomIn": ["Zoom in","拡大","확대","放大","放大"],
+  "zoomOut": ["Zoom out","縮小","축소","缩小","縮小"],
+  "resetView": ["Reset view","表示を元に戻す","처음 보기로","重置视图","重設視圖"],
+  "center": ["Center object","物体を中央に表示","물체를 화면 가운데로","将物体移到视图中央","將物體置於視圖中央"],
+  "viewport": ["Observation area","観察画面","관찰 화면","观察区域","觀察畫面"],
+  "viewHelp": ["Drag or use the arrow keys to move. Press + or − to zoom, or Home to reset the view.","ドラッグや矢印キーで移動できます。＋／−で拡大・縮小、Homeキーで最初の表示に戻ります。","드래그하거나 방향키로 화면을 이동하세요. +/−로 확대·축소하고 Home 키로 처음 보기로 돌아갑니다.","拖动或使用方向键移动视图。按 + 或 − 缩放，按 Home 重置视图。","拖曳或使用方向鍵移動視圖。按 + 或 − 縮放，按 Home 回到初始視圖。"],
+  "loading": ["Loading the 2D view…","2D画面を読み込み中…","2D 화면을 불러오는 중…","正在加载二维视图…","正在載入 2D 視圖…"],
+  "initialization": ["This browser could not open the 2D view. You can still run the experiment and read its results.","このブラウザーでは2D画面を開けませんでした。実験の実行と結果の確認は引き続きできます。","이 브라우저에서 2D 화면을 열 수 없습니다. 실험을 시작하고 결과를 읽을 수 있습니다.","此浏览器无法打开二维视图。你仍可运行实验并查看结果。","這個瀏覽器無法開啟 2D 視圖。你仍可執行實驗並查看結果。"],
+  "drawing": ["The 2D view could not draw the result. Read the results below, or reload to retry the view.","2D画面に結果を表示できませんでした。下の実験結果を確認するか、画面を再読み込みしてください。","2D 화면에 결과를 그릴 수 없습니다. 실험 결과를 읽거나 페이지를 새로고침해 보세요.","二维视图无法绘制结果。请查看下方结果，或刷新页面重试。","2D 視圖無法繪出結果。請查看下方的結果，或重新載入頁面再試一次。"],
+  "context-lost": ["The 2D view stopped working. Results remain available. Reload the page to restore the view.","2D画面が停止しました。結果は引き続き確認できます。表示を戻すにはページを再読み込みしてください。","2D 화면이 멈췄습니다. 실험 결과는 계속 볼 수 있습니다. 화면을 복구하려면 페이지를 새로고침하세요.","二维视图已停止显示，仍可查看实验结果。刷新页面可恢复视图。","2D 視圖已停止顯示，仍可查看實驗結果。重新載入頁面即可嘗試恢復視圖。"],
+  "load": ["The 2D view did not load. Reload the page to try again, or continue with the text results.","2D画面を読み込めませんでした。再読み込みするか、文字で表示される結果を確認してください。","2D 화면을 불러오지 못했습니다. 새로고침하거나 실험 결과를 글자로 확인하세요.","二维视图加载失败。请刷新重试，或继续查看文字结果。","無法載入 2D 視圖。請重新載入頁面，或繼續查看文字結果。"],
+  "resultsSettings": ["Results and display settings","結果と表示設定","실험 결과와 화면 설정","实验结果与显示设置","實驗結果與顯示設定"],
+  "display": ["Display settings","表示設定","화면 표시 설정","显示设置","顯示設定"],
+  "displayReady": ["The 2D view is ready.","2D画面を表示できます。","2D 화면을 사용할 수 있습니다.","二维视图已就绪。","2D 視圖已準備就緒。"],
+  "displayUnavailable": ["Results are available as text.","結果は文字で確認できます。","실험 결과를 글자로 확인할 수 있습니다.","可以查看文字结果。","可查看文字結果。"],
+  "quality": ["Display quality","表示品質","화면 표시 품질","显示质量","顯示品質"],
+  "low": ["Low","低","낮음","低","低"],
+  "standard": ["Standard","標準","표준","标准","標準"],
+  "high": ["High","高","높음","高","高"],
+  "grid": ["Show grid","方眼を表示","격자 표시","显示网格","顯示格線"],
+  "axes": ["Show coordinate axes","座標軸を表示","좌표축 표시","显示坐标轴","顯示座標軸"],
+  "empty": ["Start the experiment to see elapsed time, position and speed.","実験を開始すると、経過時間、位置、速さが表示されます。","실험을 시작하면 경과 시간·위치·속력이 여기에 표시됩니다.","开始实验后，这里会显示经过的时间、位置和速率。","開始實驗後，這裡會顯示經過的時間、位置和速率。"],
+  "elapsed": ["{time} since the start","開始から{time}","실험 시작 후 {time}","实验开始后 {time}","實驗開始後 {time}"],
+  "originPosition": ["Position from origin","原点からの位置","원점 기준 위치","相对于原点的位置","相對於原點的位置"],
+  "speed": ["Speed","速さ","속력","速率","速率"],
+  "angularSpeed": ["Angular speed","回転の速さ","회전 속력","角速率","角速率"],
+  "object": ["Object","物体","물체","物体","物體"],
+  "namedObject": ["Object {name}","物体{name}","물체 {name}","物体 {name}","物體 {name}"],
+  "details": ["Calculation details","計算の詳細","계산 세부 정보","计算详情","計算詳細資料"],
+  "frame": ["Coordinate frame","座標系","좌표계","坐标系","座標系"],
+  "physicsTime": ["Simulation time","シミュレーション時刻","실험 시간","模拟时间","模擬時間"],
+  "exactTime": ["Exact simulation time","シミュレーション時刻（全桁）","실험 시간 원래 값","模拟时间原始值","模擬時間原始值"],
+  "acceptedSteps": ["Accepted calculation steps","採用した計算ステップ数","채택한 계산 단계","已接受的计算步数","採用的計算步數"],
+  "derivatives": ["Derivative evaluations","微分の評価回数","미분 평가 횟수","导数求值次数","導數求值次數"],
+  "objectId": ["Object ID","物体ID","물체 ID","物体 ID","物體 ID"],
+  "positionAxes": ["Position (X, Y, Z)","位置（X、Y、Z）","위치 (X, Y, Z)","位置（X、Y、Z）","位置（X、Y、Z）"],
+  "velocityAxes": ["Velocity (X, Y, Z)","速度（X、Y、Z）","속도 (X, Y, Z)","速度（X、Y、Z）","速度（X、Y、Z）"],
+  "orientation": ["Orientation (quaternion w, x, y, z)","物体の向き（四元数 w、x、y、z）","물체의 방향과 기울기 (사원수 w, x, y, z)","物体朝向（四元数 w、x、y、z）","物體朝向（四元數 w、x、y、z）"],
+  "errorCode": ["Error code","エラーコード","오류 코드","错误代码","錯誤代碼"],
+  "unknownInput": ["Unknown input field","不明な入力項目","알 수 없는 입력 항목","未知输入项","未知的輸入欄位"],
+} satisfies Record<string, Translation>;
+
+export type UiKey = keyof typeof uiMessages;
+export function uiText(locale: Locale) {
+  return (key: UiKey, values?: Readonly<Record<string, string>>) => {
+    const message = translate(locale, uiMessages[key]);
+    return values ? message.replace(/\{(\w+)\}/g, (token, name: string) => values[name] ?? token) : message;
+  };
+}
+export type UiText = ReturnType<typeof uiText>;

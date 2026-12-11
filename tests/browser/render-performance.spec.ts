@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { FrameDefinition, ScienceState } from "@rocket-laboratory/contracts/science";
 
+test.use({ locale: "ko-KR" });
+
 test("measures renderer costs and compares the CPU experiment with Canvas unavailable", async ({ page }) => {
   test.skip(process.env.RL_DEV08_TIMING !== "1", "Opt-in timing");
   const canvasChunk = page.waitForResponse(response => /\/assets\/canvas-[^/]+\.js$/.test(response.url()));
@@ -101,9 +103,9 @@ test("measures renderer costs and compares the CPU experiment with Canvas unavai
   const comparison = [];
   for (const mode of ["off", "on", "on", "off", "off", "on"]) {
     await page.goto("/render-check.html?canvas=" + mode);
-    if (mode === "on") await expect(page.getByLabel("관찰 시점")).toBeEnabled();
-    else await expect(page.getByText("Canvas 2D를 초기화할 수 없습니다.")).toBeVisible();
-    await page.getByLabel("교육 예제").selectOption("circular-orbit");
+    if (mode === "on") await expect(page.getByLabel("보는 방향")).toBeEnabled();
+    else await expect(page.getByText("이 브라우저에서 2D 화면을 열 수 없습니다. 실험을 시작하고 결과를 읽을 수 있습니다.")).toBeVisible();
+    await page.getByLabel("실험 예제").selectOption("circular-orbit");
     const measurement = await page.evaluate(async () => {
       const status = document.querySelector('.experiment-panel [role="status"]')!;
       const start = performance.now();

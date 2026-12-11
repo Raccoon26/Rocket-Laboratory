@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { foundationMessages } from "@rocket-laboratory/i18n";
+import { uiText } from "@rocket-laboratory/i18n/ui";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 
 type Status = "idle" | "checking" | "ready" | "failed";
@@ -8,6 +9,7 @@ export function FoundationStatus() {
   const [status, setStatus] = useState<Status>("idle");
   const { locale, choose } = useSiteLocale();
   const foundationText = foundationMessages(locale);
+  const text = uiText(locale);
 
   async function checkConnection() {
     setStatus("checking");
@@ -25,6 +27,14 @@ export function FoundationStatus() {
       <h1>{foundationText.title}</h1>
       <LanguageSelect locale={locale} choose={choose} className="site-language" />
       <p>{foundationText.description}</p>
+      <nav aria-label={text("navigation")}>
+        <ul>
+          <li><a href="./input-check.html">{text("inputTitle")}</a></li>
+          <li><a href="./render-check.html">{text("renderTitle")}</a></li>
+          <li><a href="./cpu-check.html">{text("cpuTitle")}</a></li>
+          <li><a href="./gpu-check.html">{text("gpuTitle")}</a></li>
+        </ul>
+      </nav>
       <button type="button" onClick={checkConnection} disabled={status === "checking"}>
         {foundationText.check}
       </button>

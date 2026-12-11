@@ -15,8 +15,13 @@ function axisName(frame: FrameDefinition | null, index: 0 | 1 | 2): string {
   return axis.startsWith("-") ? "−" + axis[1]!.toUpperCase() : "+" + axis.toUpperCase();
 }
 
+export interface DisplayLabels {
+  readonly body: (index: number, count: number) => string;
+  readonly time: (seconds: number) => string;
+}
+
 export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Camera, settings: RenderSettings,
-  scene: SnapshotConsumer, selected: string | null): void {
+  scene: SnapshotConsumer, selected: string | null, labels: DisplayLabels | null): void {
   const { view, theme, quality, hiddenLayers } = settings;
   const { width, height } = size;
   const colors = palettes[theme];
@@ -102,13 +107,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
 
   if (visible("labels")) {
     const occupied: { x: number; y: number; width: number }[] = [];
-    for (const { point, id } of bodies.slice(0, quality === "low" ? 1 : 8)) {
-      const labelWidth = ctx.measureText(id).width;
+    for (const { point, id, index } of bodies.slice(0, quality === "low" ? 1 : 8)) {
+      const label = labels?.body(index, scene.latest?.bodies.length ?? 0) ?? id;
+      const labelWidth = ctx.measureText(label).width;
       const x = Math.max(4, Math.min(point.x + 13, width - labelWidth - 6));
       const y = Math.max(36, point.y - 10);
       if (y > height - 53 || occupied.some(box =>
         Math.abs(y - box.y) < 16 && x < box.x + box.width + 4 && box.x < x + labelWidth + 4)) continue;
-      text(id, x, y, width - x - 4);
+      text(label, x, y, width - x - 4);
       occupied.push({ x, y, width: labelWidth });
     }
   }
@@ -122,6 +128,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
     }
   }
   if (visible("diagnostics") && scene.latest && height >= 65) {
-    text("t = " + Number(scene.latest.time.seconds.toPrecision(6)) + " s", 12, 20, width / 2);
+    const time = scene.latest.time.seconds;
+    text(labels?.time(time) ?? Number(time.toPrecision(6)) + " s", 12, 20, width / 2);
   }
 }

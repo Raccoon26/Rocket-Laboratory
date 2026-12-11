@@ -1,4 +1,5 @@
 import type { PowerPreference } from "@rocket-laboratory/compute-gpu";
+import { mountDiagnosticPage } from "./diagnostic-page";
 
 const gpuCheck = {
   async window(preference: PowerPreference = "default", verifyRecovery = false) {
@@ -31,3 +32,4 @@ declare global {
   interface Window { gpuCheck: typeof gpuCheck }
 }
 window.gpuCheck = gpuCheck;
+mountDiagnosticPage("gpu");

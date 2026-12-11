@@ -41,7 +41,8 @@ label:has(> select), .details-label { display: grid; gap: .35rem; }
 .review-nav button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 .workspace { display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .panel { min-width: 0; background: var(--panel); border: 1px solid var(--hairline); border-radius: .7rem; padding: clamp(1rem, 3vw, 1.65rem); }
-.model-field { max-width: 29rem; margin-bottom: 1.5rem; }
+.model-field { grid-template-columns: minmax(0, 1fr); max-width: 29rem; margin-bottom: 1.5rem; }
+.model-field select { width: 100%; min-width: 0; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.1rem; }
 .quantity-field { min-width: 0; }
 .quantity-control { display: flex; align-items: stretch; gap: .4rem; margin: .3rem 0; }
@@ -78,4 +79,4 @@ dl { margin: 0; }
 dl div + div { margin-top: .5rem; }
 dt { color: var(--muted); font-size: .875rem; }
 dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-@media (max-width: 720px) { .workspace { grid-template-columns: 1fr; } .review-nav { margin-block: 1rem; } }
+@media (max-width: 720px) { .workspace { grid-template-columns: minmax(0, 1fr); } .review-nav { margin-block: 1rem; } }

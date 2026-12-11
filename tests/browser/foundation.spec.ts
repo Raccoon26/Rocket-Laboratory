@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-const check = "Check local connection";
-const ready = "Local Worker and WebAssembly check passed.";
+const check = "Check calculation setup";
+const ready = "The local calculation tools are ready.";
 
 for (const base of ["/", "/Rocket-Laboratory/"]) {
   test("serves local scripts, a CPU Worker and WASM at " + base, async ({ page, context, baseURL }) => {
@@ -33,7 +33,7 @@ for (const base of ["/", "/Rocket-Laboratory/"]) {
     });
 
     await expect(page.getByRole("heading", { name: "Rocket Laboratory" })).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("Local connection has not been checked.");
+    await expect(page.getByRole("status")).toHaveText("The calculation setup has not been checked yet.");
     const worker = page.waitForEvent("worker");
     const wasm = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith(".wasm"));
     await page.getByRole("button", { name: check }).press("Enter");
@@ -56,7 +56,7 @@ test("announces a missing WASM file and allows retry", async ({ page, context })
   await context.route(missing, (route) => route.fulfill({ status: 404 }));
   await page.goto("/Rocket-Laboratory/");
   await page.getByRole("button", { name: check }).click();
-  await expect(page.getByRole("status")).toHaveText("Local connection failed. Check the build and try again.");
+  await expect(page.getByRole("status")).toHaveText("The calculation tools could not load. Reload the page and check again.");
   await context.unroute(missing);
   await page.getByRole("button", { name: check }).click();
   await expect(page.getByRole("status")).toHaveText(ready);

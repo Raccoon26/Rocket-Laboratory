@@ -1,27 +1,16 @@
 import { useEffect, useState } from "react";
-import { isLocale, localeNames, locales, preferredLocale } from "@rocket-laboratory/i18n/locale";
+import { isLocale, localeNames, locales } from "@rocket-laboratory/i18n/locale";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
+import { uiText } from "@rocket-laboratory/i18n/ui";
+import type { UiKey } from "@rocket-laboratory/i18n/ui";
+import { describePage, firstLocale, saveLocale } from "./site-locale";
 
-const preferenceKey = "rocket-laboratory.locale";
-const label: Record<Locale, string> = {
-  en: "Language", ja: "言語", ko: "언어", "zh-Hans": "语言", "zh-Hant": "語言",
-};
-
-function firstLocale(): Locale {
-  try {
-    const saved = localStorage.getItem(preferenceKey);
-    if (isLocale(saved)) return saved;
-  } catch { /* Storage may be unavailable in a private or restricted context. */ }
-  return preferredLocale([...(navigator.languages ?? []), navigator.language]);
-}
-
-export function useSiteLocale() {
+export function useSiteLocale(title?: UiKey) {
   const [locale, setLocale] = useState(firstLocale);
-  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+  useEffect(() => { describePage(locale, title); }, [locale, title]);
   function choose(next: Locale) {
     setLocale(next);
-    try { localStorage.setItem(preferenceKey, next); }
-    catch { /* The change still applies to this page. */ }
+    saveLocale(next);
   }
   return { locale, choose };
 }
@@ -29,7 +18,7 @@ export function useSiteLocale() {
 export function LanguageSelect({ locale, choose, disabled = false, className }: {
   locale: Locale; choose: (locale: Locale) => void; disabled?: boolean; className?: string;
 }) {
-  return <label className={className}>{label[locale]}
+  return <label className={className}>{uiText(locale)("language")}
     <select value={locale} disabled={disabled} onChange={event => {
       const next = event.currentTarget.value;
       if (isLocale(next)) choose(next);

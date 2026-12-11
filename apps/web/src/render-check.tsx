@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { createRoot } from "react-dom/client";
 import type { Layer, Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
@@ -6,66 +6,74 @@ import type { Snapshot } from "@rocket-laboratory/contracts/cpu";
 import type { CanvasFailure, CanvasRenderer } from "@rocket-laboratory/render-2d";
 import { educationFrame, experimentError, experiments, renderSnapshot, runExperiment } from "./render-experiment";
 import type { Experiment } from "./render-experiment";
+import { experimentHints, experimentText } from "@rocket-laboratory/i18n/experiments";
+import { translate } from "@rocket-laboratory/i18n/locale";
+import type { Locale } from "@rocket-laboratory/i18n/locale";
+import { productName, uiText } from "@rocket-laboratory/i18n/ui";
+import type { UiText } from "@rocket-laboratory/i18n/ui";
+import { LanguageSelect, useSiteLocale } from "./site-language";
 import "./render-check.css";
 
-const views = { side: "측면도", front: "정면도", top: "상면도" } as const;
-const qualities = { low: "Low", standard: "Standard", high: "High" } as const;
-const failureMessages = {
-  initialization: "Canvas 2D를 초기화할 수 없습니다.",
-  drawing: "Canvas 2D에 그리는 중 오류가 발생했습니다.",
-  "context-lost": "Canvas 2D 연결이 끊어졌습니다.",
-  load: "렌더러 모듈을 불러올 수 없습니다.",
-};
+const views = ["side", "front", "top"] as const;
+const qualities = ["low", "standard", "high"] as const;
 type RenderStatus = "loading" | "ready" | CanvasFailure | "load";
 const initialSettings: RenderSettings = { view: "top", quality: "standard", theme: "dark", hiddenLayers: [] };
 const nudge = 40;
-const descriptions: Record<Experiment, string> = {
-  "constant-force": "일정한 힘을 받는 물체가 어디로 움직이고 얼마나 빨라지는지 살펴봅니다.",
-  "linear-damping": "저항을 받는 물체가 움직이면서 얼마나 느려지는지 살펴봅니다.",
-  "free-rotor": "한곳에서 도는 물체의 방향이 어떻게 바뀌는지 살펴봅니다.",
-  "gravity-pair": "서로 끌어당기는 두 가상 물체의 위치를 비교합니다.",
-  "circular-orbit": "서로 끌어당기는 두 물체가 한 바퀴를 돈 뒤 어디에 있는지 봅니다.",
-  "elliptic-orbit": "타원 궤도를 도는 두 물체의 위치와 속력을 비교합니다.",
-};
-const readable = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
-const number = (value: number) => readable.format(Math.abs(value) < 0.0005 ? 0 : value);
+const verification = {
+  VALIDATED: "validated", LIMITED: "limited", EXPERIMENTAL: "experimental", UNVERIFIED: "unverified",
+} as const;
 
-function ResultData({ result }: { result: Snapshot | null }) {
-  if (!result) return <p className="help">실험을 실행하면 물체의 위치와 속력, 실험에서 흐른 시간이 여기에 나옵니다.</p>;
+function bodyLabel(text: UiText, index: number, count: number) {
+  return count === 1 ? text("object") : text("namedObject", { name: String.fromCharCode(65 + index) });
+}
+
+function ResultData({ result, locale }: { result: Snapshot | null; locale: Locale }) {
+  const text = uiText(locale);
+  const readable = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+  const seconds = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 3 });
+  const number = (value: number) => readable.format(Math.abs(value) < 0.0005 ? 0 : value);
+  if (!result) return <p className="help">{text("empty")}</p>;
   const { science, education } = result;
   const rows = renderSnapshot(result).states;
   return <>
-    <p className="elapsed">실험 시작 후 <strong>{number(science.time.seconds)}초</strong></p>
+    <p className="elapsed">{text("elapsed", { time: seconds.format(science.time.seconds) })}</p>
     {rows.map((body, index) => <section className="body-result" key={body.bodyId ?? body.stateId}>
-      <h3><span aria-hidden="true">{index === 0 ? "●" : "■"}</span> {rows.length === 1 ? "물체" : "물체 " + (index === 0 ? "A" : "B")}</h3>
+      <h3><span aria-hidden="true">{index === 0 ? "●" : "■"}</span> {bodyLabel(text, index, rows.length)}</h3>
       <dl className="facts">
-        <dt>원점 기준 위치</dt>
+        <dt>{text("originPosition")}</dt>
         <dd>{body.position.map((value, axis) => ["X", "Y", "Z"][axis] + " " + number(value)).join(" · ")} m</dd>
-        <dt>속력</dt><dd>{number(Math.hypot(...body.velocity))} m/s</dd>
-        {body.rotation?.angularVelocity && <><dt>회전 속력</dt><dd>{number(Math.hypot(...body.rotation.angularVelocity))} rad/s</dd></>}
+        <dt>{text("speed")}</dt><dd>{number(Math.hypot(...body.velocity))} m/s</dd>
+        {body.rotation?.angularVelocity && <><dt>{text("angularSpeed")}</dt><dd>{number(Math.hypot(...body.rotation.angularVelocity))} rad/s</dd></>}
       </dl>
     </section>)}
     <details className="result-details">
-      <summary>계산 세부 정보</summary>
+      <summary>{text("details")}</summary>
       <dl className="facts">
-        <dt>모델</dt><dd>{education?.modelId} v{education?.modelVersion}</dd>
-        <dt>검증 범위</dt><dd>{science.verification === "LIMITED" ? "교육 예제 범위에서 검증됨 (LIMITED)" : science.verification}</dd>
-        <dt>좌표계</dt><dd>{science.frameId}</dd>
-        <dt>정확한 실험 시간</dt><dd>{science.time.seconds} s</dd>
-        <dt>승인 스텝</dt><dd>{result.accepted}</dd>
-        <dt>미분 평가</dt><dd>{result.rhs}</dd>
+        <dt>{text("model")}</dt><dd>{education?.modelId} v{education?.modelVersion}</dd>
+        <dt>{text("verification")}</dt><dd>{text(verification[science.verification])} ({science.verification})</dd>
+        <dt>{text("frame")}</dt><dd>{science.frameId}</dd>
+        <dt>{text("exactTime")}</dt><dd>{science.time.seconds} s</dd>
+        <dt>{text("acceptedSteps")}</dt><dd>{result.accepted}</dd>
+        <dt>{text("derivatives")}</dt><dd>{result.rhs}</dd>
       </dl>
       {rows.map(body => <dl className="facts object-data" key={body.bodyId ?? body.stateId}>
-        <dt>객체 ID</dt><dd>{body.bodyId ?? body.stateId}</dd>
-        <dt>위치 (X, Y, Z)</dt><dd>{body.position.join(", ")} {body.units.position}</dd>
-        <dt>속도 (X, Y, Z)</dt><dd>{body.velocity.join(", ")} {body.units.velocity}</dd>
-        {body.rotation && <><dt>자세 (w, x, y, z)</dt><dd>{body.rotation.orientation.join(", ")}</dd></>}
+        <dt>{text("objectId")}</dt><dd>{body.bodyId ?? body.stateId}</dd>
+        <dt>{text("positionAxes")}</dt><dd>{body.position.join(", ")} {body.units.position}</dd>
+        <dt>{text("velocityAxes")}</dt><dd>{body.velocity.join(", ")} {body.units.velocity}</dd>
+        {body.rotation && <><dt>{text("orientation")}</dt><dd>{body.rotation.orientation.join(", ")}</dd></>}
       </dl>)}
     </details>
   </>;
 }
 
 function RenderReview() {
+  const { locale, choose } = useSiteLocale("renderTitle");
+  const text = useMemo(() => uiText(locale), [locale]);
+  const labels = useMemo(() => {
+    const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 });
+    return { body: (index: number, count: number) => bodyLabel(text, index, count),
+      time: (seconds: number) => text("physicsTime") + " · " + number.format(seconds) + " s" };
+  }, [locale, text]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<CanvasRenderer | null>(null);
   const experiment = useRef<AbortController | null>(null);
@@ -74,11 +82,17 @@ function RenderReview() {
   const [settings, setSettings] = useState(initialSettings);
   const [renderStatus, setRenderStatus] = useState<RenderStatus>("loading");
   const [running, setRunning] = useState(false);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
+  const [status, setStatus] = useState<{ key: "running" | "completed" | "ended" | "interrupted"; example?: Experiment } | null>(null);
+  const [error, setError] = useState<ReturnType<typeof experimentError> | null>(null);
   const [result, setResult] = useState<Snapshot | null>(null);
   const [revision, renew] = useState(0);
   const currentSettings = useRef(settings);
+  const currentLabels = useRef(labels);
+
+  useEffect(() => {
+    currentLabels.current = labels;
+    renderer.current?.setLabels(labels);
+  }, [labels]);
 
   useEffect(() => {
     currentSettings.current = settings;
@@ -101,7 +115,7 @@ function RenderReview() {
       if (scene.current && !scene.current.done) {
         scene.current.done = true;
         setResult(scene.current.latest);
-        setStatus("실험 중단");
+        setStatus({ key: "interrupted" });
       }
       setRunning(false);
     }
@@ -120,6 +134,7 @@ function RenderReview() {
         setRenderStatus(failure);
       });
       instance.setSettings(currentSettings.current);
+      instance.setLabels(currentLabels.current);
       if (!instance.initialize()) return;
       renderer.current = instance;
       const active = scene.current;
@@ -146,8 +161,8 @@ function RenderReview() {
     renderer.current?.reset();
     setRunning(true);
     setResult(null);
-    setError("");
-    setStatus(experiments[selected] + " 실행 중");
+    setError(null);
+    setStatus({ key: "running", example: selected });
     try {
       const { terminal } = await runExperiment(selected, lifecycle.signal, id => {
         active.id = id;
@@ -158,12 +173,12 @@ function RenderReview() {
         renderer.current?.receive(renderSnapshot(value));
       });
       setResult(terminal.last);
-      setStatus(experiments[selected] + (terminal.state === "COMPLETED" ? " 완료" : " 종료"));
-      if (terminal.error) setError(terminal.error.kind + " · " + terminal.error.fault.code);
+      setStatus({ key: terminal.state === "COMPLETED" ? "completed" : "ended", example: selected });
+      if (terminal.error) setError({ key: "experimentError", code: terminal.error.fault.code });
     } catch (failure) {
       if (!lifecycle.signal.aborted) {
         setResult(active.latest);
-        setStatus("실험 종료");
+        setStatus({ key: "ended", example: selected });
         setError(experimentError(failure));
       }
     } finally {
@@ -200,63 +215,65 @@ function RenderReview() {
   const ready = renderStatus === "ready";
   return <main className="review" data-theme={settings.theme}>
     <header className="page-header">
-      <div><a href="./">Rocket Laboratory</a><h1>물체의 움직임 살펴보기</h1>
-        <p className="intro">예제를 실행하면 물체가 어디에 있고 얼마나 빠르게 움직이는지 그림과 숫자로 볼 수 있습니다.</p>
+      <div><a href="./">{productName}</a><h1>{text("renderTitle")}</h1>
+        <p className="intro">{text("renderIntro")}</p>
       </div>
-      <label>테마<select value={settings.theme}
+      <div className="page-preferences">
+      <LanguageSelect locale={locale} choose={choose} />
+      <label>{text("theme")}<select value={settings.theme}
         onChange={event => setSettings({ ...settings, theme: event.target.value as RenderSettings["theme"] })}>
-        <option value="dark">다크</option><option value="light">라이트</option>
+        <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
       </select></label>
-    </header>
-    <section className="experiment-panel" aria-label="교육 실험">
-      <div className="experiment-controls">
-        <label>교육 예제<select value={selected} disabled={running} onChange={event => select(event.target.value as Experiment)}>
-          {Object.entries(experiments).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-        </select></label>
-        <button className="primary" onClick={() => void execute()} disabled={running}>실험 실행</button>
       </div>
-      <p className="help">{descriptions[selected]}</p>
-      <div role="status">{status}</div>
-      {error && <p role="alert">{error}</p>}
+    </header>
+    <section className="experiment-panel" aria-label={text("experiment")}>
+      <div className="experiment-controls">
+        <label>{text("examples")}<select value={selected} disabled={running} onChange={event => select(event.target.value as Experiment)}>
+          {experiments.map(id => <option key={id} value={id}>{experimentText(locale, id)}</option>)}
+        </select></label>
+        <button className="primary" onClick={() => void execute()} disabled={running}>{text("run")}</button>
+      </div>
+      <p className="help">{translate(locale, experimentHints[selected])}</p>
+      <div role="status">{status && text(status.key, status.example ? { name: experimentText(locale, status.example) } : undefined)}</div>
+      {error && <p role="alert">{text(error.key)} {error.code && <small>{text("errorCode")} {error.code}</small>}</p>}
     </section>
     <div className="workspace">
-      <section className="viewport-panel" aria-label="2D 관측">
+      <section className="viewport-panel" aria-label={text("observation")}>
         <div className="view-toolbar">
-          <label>관찰 시점<select value={settings.view} disabled={!ready}
+          <label>{text("direction")}<select value={settings.view} disabled={!ready}
             onChange={event => setSettings({ ...settings, view: event.target.value as View })}>
-            {Object.entries(views).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            {views.map(id => <option key={id} value={id}>{text(id)}</option>)}
           </select></label>
-          <div className="zoom-controls" role="group" aria-label="보기 조작">
-            <button disabled={!ready} onClick={() => renderer.current?.zoom(1.25)}>확대</button>
-            <button disabled={!ready} onClick={() => renderer.current?.zoom(0.8)}>축소</button>
-            <button disabled={!ready} onClick={() => renderer.current?.restoreView()}>보기 복원</button>
-            <button disabled={!ready || !result} onClick={() => renderer.current?.center()}>객체 중심</button>
+          <div className="zoom-controls" role="group" aria-label={text("viewTools")}>
+            <button disabled={!ready} onClick={() => renderer.current?.zoom(1.25)}>{text("zoomIn")}</button>
+            <button disabled={!ready} onClick={() => renderer.current?.zoom(0.8)}>{text("zoomOut")}</button>
+            <button disabled={!ready} onClick={() => renderer.current?.restoreView()}>{text("resetView")}</button>
+            <button disabled={!ready || !result} onClick={() => renderer.current?.center()}>{text("center")}</button>
           </div>
         </div>
-        <div className="viewport" role="region" aria-label="관측 뷰포트" aria-describedby="view-help"
+        <div className="viewport" role="region" aria-label={text("viewport")} aria-describedby="view-help"
           tabIndex={ready ? 0 : undefined} onKeyDown={keyboard}>
           <canvas ref={canvas} aria-hidden="true" hidden={!ready && renderStatus !== "loading"} />
-          {!ready && <p className="viewport-message" role="status">{renderStatus === "loading"
-            ? "시각화 불러오는 중" : failureMessages[renderStatus]}</p>}
+          {!ready && <p className="viewport-message" role="status">{text(renderStatus)}</p>}
         </div>
-        <p id="view-help" className="help">드래그 또는 방향키로 이동합니다. +/−로 확대·축소하고 Home으로 보기를 복원합니다.</p>
+        <p id="view-help" className="help">{text("viewHelp")}</p>
       </section>
-      <aside className="inspector" aria-label="실험 결과 및 그래픽 설정">
-        <section aria-label="실험 결과">
-          <h2>실험 결과</h2>
-          <ResultData result={result} />
+      <aside className="inspector" aria-label={text("resultsSettings")}>
+        <section aria-label={text("result")}>
+          <h2>{text("result")}</h2>
+          <ResultData result={result} locale={locale} />
         </section>
         <details>
-          <summary>그래픽 설정</summary>
-          <p className="help">렌더러 {ready ? "준비 완료" : "미사용"}</p>
-          <label>그래픽 품질<select value={settings.quality} disabled={!ready}
+          <summary>{text("display")}</summary>
+          <p className="help">{text(ready ? "displayReady" : "displayUnavailable")}</p>
+          <label>{text("quality")}<select value={settings.quality} disabled={!ready}
             onChange={event => setSettings({ ...settings, quality: event.target.value as Quality })}>
-            {Object.entries(qualities).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            {qualities.map(id => <option key={id} value={id}>{text(id)}</option>)}
           </select></label>
           <label className="check"><input type="checkbox" checked={!settings.hiddenLayers.includes("grid")} disabled={!ready}
-            onChange={event => toggleLayer("grid", event.target.checked)} />그리드 표시</label>
+            onChange={event => toggleLayer("grid", event.target.checked)} />{text("grid")}</label>
           <label className="check"><input type="checkbox" checked={!settings.hiddenLayers.includes("axes")} disabled={!ready}
-            onChange={event => toggleLayer("axes", event.target.checked)} />좌표축 표시</label>
+            onChange={event => toggleLayer("axes", event.target.checked)} />{text("axes")}</label>
         </details>
       </aside>
     </div>
