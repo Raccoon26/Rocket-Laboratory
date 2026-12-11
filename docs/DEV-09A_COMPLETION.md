@@ -2,7 +2,7 @@
 
 ## 판정 및 확인 방법
 
-로컬 검증을 통과했다. 최종 판정과 DEV-09B 착수 상태는 구현 PR의 필수 CI, 병합·동기화 및 정리 실측을 완료한 후 기록한다.
+**PASS.** 기존 및 신규 검증, GitHub CI, main 병합·동기화, 생성물 정리를 완료했다. DEV-09B 착수 조건을 충족했다.
 
 `npm run dev` 실행 후 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **부품 모음 → 부품 선택 → 모양 바꾸기**로 진입한다. 크기·윤곽·색을 바꾸면 옆·앞·위 방향에서 결과를 볼 수 있다. **변경 적용**, **변경 취소**, **기본 모양으로 돌아가기**를 지원한다. 사용자 최종 제품 디자인 승인은 대기 중이다. [편집 방법과 데이터 계약](COMPONENT_SHAPES.md)
 
@@ -53,4 +53,19 @@ Edge의 800×460 CSS px 저화질 Canvas, 부품 수에 그룹 루트를 포함�
 
 ## GitHub 및 저장 공간
 
-구현 PR의 CI·병합 결과와 main 동기화 후의 정리 실측은 최종 검증 후 추가한다.
+[구현 PR #20](https://github.com/Raccoon26/Rocket-Laboratory/pull/20)에서 커밋 `069429e0837c9214a7f92498196cab649a7161aa`의 [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48795066518)가 성공했다. 웹 코드, Rust, WASM 및 정적 빌드, Linux Chromium, Git 검사를 확인했다. 구현 CI Artifact는 0개다. GitHub의 필수 검토 및 규칙 상태를 확인하고 Ready for review 상태에서 `76bb9d99e58a3b18d62f838fe5363048982debbc`로 정상 병합했다. 해당 PR에서 자동 병합을 활성화할 수 없어 검사가 끝난 뒤 일반 병합을 사용했다.
+
+로컬 main을 fast-forward하여 origin/main과 일치시켰다. 기본 Cargo 타깃과 WASM 빌드 스크립트의 명시적 경로가 동일한 `E:\Rocket-Laboratory\target`임을 확인하고 `cargo clean`을 실행했다. 아래 값은 같은 경로 집합의 파일 수와 파일 길이(바이트)다.
+
+| 프로젝트 경로 | 정리 전 파일 | 정리 전 바이트 | 정리 후 파일 | 정리 후 바이트 |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,966,869 | 0 | 0 |
+| `dist` | 74 | 2,166,590 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 1,682 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 49 | 899,914 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 합계 | 2,801 | 670,626,801 | 0 | 0 |
+
+파일 2,801개를 삭제해 670,626,801바이트를 확보했다. **Rust 빌드 캐시와 증분 데이터 잔존량은 0바이트**다. 설치된 npm 패키지, Cargo 다운로드 의존성, Rust·Node 도구체인, 테스트 데이터·과학 기준 자료·소스·lockfile 및 사용자 데이터는 정리 대상에서 제외했다. 정리 후 로컬 빌드나 테스트를 실행하지 않았다.
