@@ -91,3 +91,7 @@ DEV-09C는 버전·문자열·참조·데이터 상한, 복제·삭제·실행 �
 ## 통합 관찰 검증
 
 단위 시험은 관찰 계약과 데이터 보존을 담당한다. Playwright는 Canvas 픽셀의 보기 전환·외관 복원과, 기본·고급 상태, 실제 CPU 승인·같은 실험 결과 및 360px 대체 화면을 확인한다. [관찰 계약](VEHICLE_VIEW_MODES.md) · [검증 기록](DEV-09E_COMPLETION.md)
+
+## 가상 발사 회귀
+
+Vitest에서 장면 순서와 세션 중복·과거 명령·자원 한도를 검사한다. Playwright에서 루트·하위 경로의 Canvas 렌더링, 화면 시계, 실패·취소·중지, 입력 및 기록 보존과 사용자 환경을 확인한다. [장면 계약](LAUNCH_VISUALIZATION.md) · [검증 기록](DEV-10_COMPLETION.md)

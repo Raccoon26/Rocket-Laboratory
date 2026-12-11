@@ -26,6 +26,7 @@ import { assemblyText } from "@rocket-laboratory/i18n/assembly";
 import { componentText } from "@rocket-laboratory/i18n/components";
 import { propulsionText } from "@rocket-laboratory/i18n/propulsion";
 import { scienceLinkText } from "@rocket-laboratory/i18n/science-link";
+import { launchText } from "@rocket-laboratory/i18n/launch";
 import { vehicleViewText } from "@rocket-laboratory/i18n/vehicle-view";
 import type { VehicleKey } from "@rocket-laboratory/i18n/vehicle";
 import { LanguageSelect, useSiteLocale } from "./site-language";
@@ -41,6 +42,7 @@ import "./vehicle-check.css";
 
 const EngineEducationEditor = lazy(async () => ({ default: (await import("./engine-education")).EngineEducationEditor }));
 const ScienceLinkPanel = lazy(async () => ({ default: (await import("./science-link-panel")).ScienceLinkPanel }));
+const LaunchReview = lazy(async () => ({ default: (await import("./launch-review")).LaunchReview }));
 const views = ["side", "front", "top"] as const;
 const axes = { side: [0, 2], front: [1, 2], top: [0, 1] } as const;
 const qualities = ["low", "standard", "high"] as const;
@@ -77,6 +79,7 @@ function VehicleReview() {
   const assembly = assemblyText(locale);
   const propulsion = propulsionText(locale);
   const scienceText = scienceLinkText(locale);
+  const launch = launchText(locale);
   const viewText = vehicleViewText(locale);
   const [rockets, setRockets] = useState(initialRockets);
   const [active, setActive] = useState(() => rockets[0]!.history.present.designId);
@@ -108,12 +111,15 @@ function VehicleReview() {
   const [settings, setSettings] = useState(initialSettings);
   const [view, setView] = useState(defaultVehicleView);
   const [advanced, setAdvanced] = useState(false);
+  const [launchOpened, setLaunchOpened] = useState(false);
+  const [launchActive, setLaunchActive] = useState(false);
   const [placementMode, setPlacementMode] = useState(false);
   const [snap, setSnap] = useState(false);
   const [step, setStep] = useState(0.25);
   const openedExamples = useRef(new Set<VehicleExample>(["single"]));
   const cancelGestures = useRef<() => void>(() => {});
   const engineButton = useRef<HTMLButtonElement>(null);
+  const launchButton = useRef<HTMLButtonElement>(null);
   const baseScene = useMemo(() => buildAssemblyScene(design), [design]);
   const scene = useMemo(() => preview ? buildAssemblyScene(preview) : baseScene, [baseScene, preview]);
   const picked = useMemo(() => new Set(selected), [selected]);
@@ -162,6 +168,10 @@ function VehicleReview() {
     selected: picked, movable, root: root.id, destination, snap, step, select, chooseParts, edit, perform });
   useEffect(() => { cancelGestures.current = gestures.cancel; }, [gestures.cancel]);
   const ready = status === "ready";
+  const returnFromLaunch = useCallback(() => {
+    setLaunchActive(false);
+    requestAnimationFrame(() => launchButton.current?.focus());
+  }, []);
 
   function labelRocket(item: OpenRocket) {
     const name = item.history.present.name;
@@ -424,7 +434,7 @@ function VehicleReview() {
   const count = new Intl.NumberFormat(locale);
   const noVisibleSelection = presentation && (view.mode === "component" || visualMode && view.scope === "selected" && view.mode !== "exterior")
     && !presentation.parts.some(item => item.affected && item.source.appearance);
-  return <main className="review vehicle-review" data-theme={settings.theme} data-editor-mode={advanced ? "advanced" : "basic"} onKeyDown={keyboard}
+  return <><main className="review vehicle-review" hidden={launchActive} data-theme={settings.theme} data-editor-mode={advanced ? "advanced" : "basic"} onKeyDown={keyboard}
     onDragOver={event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); event.dataTransfer.dropEffect = "none"; } }}
     onDrop={event => { if (event.dataTransfer.files.length) event.preventDefault(); }}>
     <header className="page-header">
@@ -451,6 +461,11 @@ function VehicleReview() {
         <button type="button" onClick={() => edit({ type: "add", kind: "group", parent: root.id })}>{assembly("addStage")}</button>
         <button type="button" ref={scienceOpener} aria-expanded={scienceRequest !== null}
           onClick={goToExperiments}>{scienceText("open")}</button>
+        <button type="button" ref={launchButton} onClick={() => {
+          gestures.cancel();
+          setLaunchOpened(true);
+          setLaunchActive(true);
+        }}>{launch("open")}</button>
         <button type="button" onClick={() => guard(() => setEditor("metadata"))}>{assembly("documentDetails")}</button>
         <button type="button" onClick={() => travel("undo")} disabled={!history.past.length}
           aria-keyshortcuts="Control+Z Meta+Z">{assembly("undo")}</button>
@@ -653,7 +668,11 @@ function VehicleReview() {
         ? <p>{assembly("closePrompt", { name: confirm.name })}</p>
         : <><p>{assembly("removePrompt", { count: count.format(confirm.count) })}</p><p className="help">{assembly("removeLinks")}</p></>}
     </AssemblyConfirm>}
-  </main>;
+  </main>
+    {launchOpened && <Suspense fallback={<p className="experiment-panel" role="status">{text("loading")}</p>}>
+      <LaunchReview locale={locale} choose={choose} vehicle={design} active={launchActive} returnToAssembly={returnFromLaunch} />
+    </Suspense>}
+  </>;
 }
 
 createRoot(document.getElementById("vehicle-review")!).render(<VehicleReview />);

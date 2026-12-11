@@ -11,6 +11,7 @@ import { pickAssembly, projectAssembly } from "./assembly-drawing";
 import type { VisualVector } from "@rocket-laboratory/contracts/vehicle";
 import { defaultVehicleView, presentationFor } from "@rocket-laboratory/contracts/vehicle-view";
 import type { VehiclePresentation, VehicleViewSettings } from "@rocket-laboratory/contracts/vehicle-view";
+import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
 
 export type CanvasFailure = "initialization" | "drawing" | "context-lost";
 
@@ -30,6 +31,8 @@ export class CanvasRenderer implements SceneRenderer {
   #projected: { view: View; size: Size; zoom: number; drawing: ProjectedAssembly } | null = null;
   #overviewCamera: Camera | null = null;
   #fitRequested = false;
+  #launchDisplay: LaunchDisplay | null = null;
+  #launchAnchor: VisualVector = [0, 0, 0];
   #assemblyLabels: AssemblyLabels | null = null;
   #part: string | null = null;
   #parts: ReadonlySet<string> | undefined;
@@ -83,14 +86,16 @@ export class CanvasRenderer implements SceneRenderer {
   resize(width: number, height: number, pixelRatio: number) {
     if (this.#size.width !== width || this.#size.height !== height) {
       this.#size = { width, height };
-      this.#fitRequested ||= this.#viewSettings.mode === "component";
+      this.#fitRequested ||= this.#viewSettings.mode === "component" || this.#launchDisplay !== null;
     } else if (this.#dpr === pixelRatio) return;
     this.#dpr = pixelRatio;
     this.#invalidate();
   }
 
   setSettings(settings: RenderSettings) {
-    if (settings.view !== this.#settings.view) this.#fitRequested ||= this.#viewSettings.mode === "component";
+    if (settings.view !== this.#settings.view) {
+      this.#fitRequested ||= this.#viewSettings.mode === "component" || this.#launchDisplay !== null;
+    }
     this.#settings = { ...settings, hiddenLayers: [...settings.hiddenLayers] };
     this.#invalidate();
   }
@@ -103,7 +108,15 @@ export class CanvasRenderer implements SceneRenderer {
   setAssembly(scene: AssemblyScene | null) {
     if (scene === this.#assembly) return;
     this.#assembly = scene;
+    this.#fitRequested ||= this.#launchDisplay !== null;
     this.#invalidateAssembly();
+  }
+
+  setLaunchDisplay(display: LaunchDisplay | null) {
+    if (this.#launchDisplay === display) return;
+    if (Boolean(display) !== Boolean(this.#launchDisplay)) this.#fitRequested = Boolean(display);
+    this.#launchDisplay = display;
+    this.#invalidate();
   }
 
   setAssemblyView(settings: VehicleViewSettings) {
@@ -181,7 +194,7 @@ export class CanvasRenderer implements SceneRenderer {
 
   restoreView() {
     this.#camera = initialCamera;
-    this.#fitRequested = this.#viewSettings.mode === "component";
+    this.#fitRequested = this.#viewSettings.mode === "component" || this.#launchDisplay !== null;
     this.#invalidate();
   }
 
@@ -223,7 +236,9 @@ export class CanvasRenderer implements SceneRenderer {
       const assembly = view && { view, projected: this.#assemblyDrawing(view), selected: this.#part,
         ...(this.#parts ? { selectedParts: this.#parts } : {}),
         ...(this.#assemblyGrid === null ? {} : { gridStep: this.#assemblyGrid }), labels: this.#assemblyLabels };
-      drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly);
+      const anchor = this.#launchDisplay && project(this.#launchAnchor, this.#settings.view, this.#size, this.#camera);
+      const launch = this.#launchDisplay && anchor ? { display: this.#launchDisplay, anchor } : undefined;
+      drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly, launch);
     } catch {
       this.#fail("drawing");
     }
@@ -273,6 +288,8 @@ export class CanvasRenderer implements SceneRenderer {
     this.#projected = null;
     this.#overviewCamera = null;
     this.#fitRequested = false;
+    this.#launchDisplay = null;
+    this.#launchAnchor = [0, 0, 0];
   }
 
   #invalidateAssembly() {
@@ -314,8 +331,17 @@ export class CanvasRenderer implements SceneRenderer {
     }
     if (Number.isFinite(left)) {
       const { width, height } = this.#size;
-      const target = Math.min(width * 0.8 / Math.max(0.05, right - left), height * 0.72 / Math.max(0.05, top - bottom), 240);
-      this.#camera = { zoom: target, x: -(left + right) * target / 2, y: (bottom + top) * target / 2 };
+      const staged = this.#launchDisplay !== null;
+      const target = Math.min(width * (staged ? 0.55 : 0.8) / Math.max(0.05, right - left),
+        height * (staged ? 0.25 : 0.72) / Math.max(0.05, top - bottom), 240);
+      const center = (left + right) / 2;
+      this.#camera = { zoom: target, x: -center * target, y: staged ? height * 0.24 + bottom * target : (bottom + top) * target / 2 };
+      if (staged) {
+        const anchor: [number, number, number] = [0, 0, 0];
+        anchor[horizontal] = center;
+        anchor[vertical] = bottom;
+        this.#launchAnchor = anchor;
+      }
     }
     this.#fitRequested = false;
   }

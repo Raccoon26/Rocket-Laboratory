@@ -1,0 +1,94 @@
+import { launchEffectBudget } from "@rocket-laboratory/contracts/launch";
+import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
+import type { Layer, RenderSettings } from "@rocket-laboratory/contracts/render";
+import { drawAssembly } from "./assembly-drawing";
+import type { AssemblyDisplay } from "./assembly-drawing";
+import type { Camera, Point, Size } from "./projection";
+
+const palettes = {
+  dark: { sky: "#182946", haze: "#375463", ground: "#273548", deck: "#818baf", tower: "#adbed9", accent: "#a6d4fb" },
+  light: { sky: "#d3e6ff", haze: "#e7eff8", ground: "#7181a2", deck: "#667598", tower: "#455674", accent: "#224c83" },
+};
+
+export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Camera, settings: RenderSettings,
+  assembly: AssemblyDisplay, display: LaunchDisplay, anchor: Point,
+  label: (value: string, x: number, y: number, maxWidth: number) => void, visible: (layer: Layer) => boolean) {
+  const { width, height } = size;
+  const colors = palettes[settings.theme];
+  const scale = Math.max(0.6, Math.min(1.5, camera.zoom / 40));
+  const x = anchor.x;
+  const y = anchor.y;
+  const lift = display.moment.lift * height * 0.42;
+  const ground = y + 43 * scale;
+  const horizon = Math.max(0, Math.min(ground, height));
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, colors.sky);
+  sky.addColorStop(1, colors.haze);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = colors.ground;
+  ctx.fillRect(0, horizon, width, height - horizon);
+  ctx.strokeStyle = colors.tower;
+  ctx.beginPath();
+  ctx.moveTo(0, ground);
+  ctx.lineTo(width, ground);
+  ctx.stroke();
+
+  ctx.fillStyle = colors.deck;
+  ctx.fillRect(x - 56 * scale, y, 112 * scale, 9 * scale);
+  ctx.fillRect(x - 44 * scale, y + 9 * scale, 14 * scale, 34 * scale);
+  ctx.fillRect(x + 30 * scale, y + 9 * scale, 14 * scale, 34 * scale);
+  if (display.facilities) {
+    const outer = x - 93 * scale;
+    const inner = x - 69 * scale;
+    const base = ground;
+    const top = base - (settings.view === "top" ? 38 : 143) * scale;
+    ctx.strokeStyle = colors.tower;
+    ctx.strokeRect(outer, top, inner - outer, base - top);
+    ctx.beginPath();
+    for (let k = 0; k < 5; k++) {
+      const step = (base - top) / 5;
+      const start = top + k * step;
+      ctx.moveTo(outer, start);
+      ctx.lineTo(inner, start + step);
+      ctx.lineTo(outer, start + step);
+    }
+    ctx.stroke();
+    ctx.fillStyle = colors.deck;
+    ctx.fillRect(x + 112 * scale, ground - 25 * scale, 65 * scale, 25 * scale);
+    ctx.fillRect(x + 185 * scale, ground - 15 * scale, 50 * scale, 15 * scale);
+  }
+  const budget = launchEffectBudget(settings.quality, display.effects);
+  if (budget && display.moment.plume > 0) drawEffects(ctx, display, x, y - lift, scale, budget);
+  drawAssembly(ctx, assembly, size, { x: camera.x, y: camera.y - lift }, colors.accent, label, visible);
+}
+
+function drawEffects(ctx: CanvasRenderingContext2D, display: LaunchDisplay, x: number, y: number, scale: number, budget: number) {
+  const { sceneMs, plume } = display.moment;
+  ctx.save();
+  // Decorative marks use a repeating age, so no objects accumulate between frames.
+  for (let index = 0; index < budget; index++) {
+    const age = (sceneMs / 1100 + index / budget) % 1;
+    const spread = (index % 11 - 5) * (1 + age * 2) * scale;
+    const pale = index % 3 === 0;
+    ctx.globalAlpha = plume * (1 - age) * (pale ? 0.6 : 0.34);
+    ctx.fillStyle = pale ? "#e7f4fa" : "#aab7cb";
+    ctx.beginPath();
+    ctx.arc(x + spread, y + (10 + age * 58) * scale, (3 + age * 7) * scale, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  ctx.globalAlpha = plume * 0.85;
+  const glow = ctx.createRadialGradient(x, y + 9 * scale, 1, x, y + 9 * scale, 29 * scale);
+  glow.addColorStop(0, "#f9d58f");
+  glow.addColorStop(1, "#f9d58f00");
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - 29 * scale, y - 14 * scale, 58 * scale, 52 * scale);
+  ctx.fillStyle = "#ed9e60";
+  ctx.beginPath();
+  ctx.moveTo(x - 9 * scale, y);
+  ctx.quadraticCurveTo(x - 11 * scale, y + 14 * scale, x, y + 29 * scale * plume);
+  ctx.quadraticCurveTo(x + 11 * scale, y + 14 * scale, x + 9 * scale, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}

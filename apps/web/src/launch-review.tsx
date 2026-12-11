@@ -1,0 +1,207 @@
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { captureLaunchVehicle, countdownMs, effectLevels, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
+  updateLaunch } from "@rocket-laboratory/contracts/launch";
+import type { EffectLevel, LaunchPhase, LaunchScenario } from "@rocket-laboratory/contracts/launch";
+import type { Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
+import type { VehicleDesign } from "@rocket-laboratory/contracts/vehicle";
+import { defaultVehicleView } from "@rocket-laboratory/contracts/vehicle-view";
+import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
+import type { VehicleExample } from "@rocket-laboratory/contracts/vehicle-fixtures";
+import { componentText } from "@rocket-laboratory/i18n/components";
+import { launchText } from "@rocket-laboratory/i18n/launch";
+import type { Locale } from "@rocket-laboratory/i18n/locale";
+import { productName, uiText } from "@rocket-laboratory/i18n/ui";
+import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
+import { LanguageSelect } from "./site-language";
+import { useAssemblyCanvas } from "./use-assembly-canvas";
+import { useLaunchPlayback } from "./use-launch-playback";
+import { operateView } from "./view-keyboard";
+import "./render-check.css";
+import "./launch-review.css";
+
+const initial: RenderSettings = { view: "side", quality: "standard", theme: "dark", hiddenLayers: [] };
+const views = ["side", "front", "top"] as const;
+const qualities = ["low", "standard", "high"] as const;
+const effectKey = { full: "effectFull", reduced: "effectReduced", off: "effectOff" } as const;
+const scenarioKey = { ascent: "ascent", "ignition-failed": "ignitionScript", "departure-failed": "departureScript" } as const;
+const noSelection: readonly string[] = [];
+const labels = { part: (_id: string, name: string) => name, scale: () => "" };
+const ignoreGesture = () => {};
+
+export function LaunchReview({ locale, choose, vehicle, active = true, returnToAssembly }: {
+  locale: Locale; choose: (locale: Locale) => void; vehicle?: VehicleDesign; active?: boolean; returnToAssembly?: () => void;
+}) {
+  const ui = uiText(locale);
+  const text = launchText(locale);
+  const [example, setExample] = useState<VehicleExample>("single");
+  const [scenario, setScenario] = useState<LaunchScenario>("ascent");
+  const [settings, setSettings] = useState(initial);
+  const [effects, setEffects] = useState<EffectLevel>(() => matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full");
+  const [facilities, setFacilities] = useState(true);
+  const [problem, setProblem] = useState<"empty" | "invalid" | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const prepareButton = useRef<HTMLButtonElement>(null);
+  const startButton = useRef<HTMLButtonElement>(null);
+  const stopButton = useRef<HTMLButtonElement>(null);
+  const canvasWasReady = useRef(false);
+  const helpId = useId();
+  const exampleId = useId();
+  const scenarioId = useId();
+  const eventId = useId();
+  const { session, draw, replace, command } = useLaunchPlayback(active);
+  const design = useMemo(() => vehicle ?? vehicleFixture(example), [vehicle, example]);
+  const candidate = useMemo(() => active ? captureLaunchVehicle(design) : null, [active, design]);
+  const blank = useMemo(() => ({ designId: design.designId, visualRevision: design.visualRevision, parts: [] }), [design]);
+  const scene = session?.vehicle.scene ?? (candidate?.ok ? candidate.value.scene : blank);
+  const playing = session !== null && launchPlaying(session.phase);
+  const input = useMemo(() => ({ scene, settings, view: defaultVehicleView, labels, ids: noSelection, primary: null, placementMode: false,
+    gridStep: null, launch: { moment: launchMoment(session), effects, facilities } }), [scene, settings, session, effects, facilities]);
+  const { canvas, renderer, status } = useAssemblyCanvas(input, ignoreGesture, active);
+  const canvasReady = status === "ready";
+
+  useEffect(() => {
+    draw.current = moment => renderer.current?.setLaunchDisplay({ moment, effects, facilities });
+  }, [draw, renderer, effects, facilities]);
+  useEffect(() => {
+    if (status === "unavailable" && playing && canvasWasReady.current) command("display-error");
+    if (status === "ready") canvasWasReady.current = true;
+    if (!active || status === "unavailable") canvasWasReady.current = false;
+  }, [active, playing, status, command]);
+  useEffect(() => { if (active && returnToAssembly) heading.current?.focus(); }, [active, returnToAssembly]);
+
+  function prepare(restart = false) {
+    if (!candidate) return;
+    if (!candidate.ok) { setProblem(candidate.issue.path === "launch.visible" ? "empty" : "invalid"); return; }
+    setProblem(null);
+    const next = prepareLaunch(candidate.value, scenario);
+    const ready = updateLaunch(next, { type: "prepared", sessionId: next.id });
+    replace(restart ? updateLaunch(ready, { type: "start", sessionId: ready.id }) : ready);
+    requestAnimationFrame(() => (restart ? stopButton : startButton).current?.focus());
+  }
+
+  function playAction(action: "start" | "stop" | "cancel") {
+    command(action);
+    requestAnimationFrame(() => (action === "start" ? stopButton : prepareButton).current?.focus());
+  }
+
+  function leave() {
+    command("stop");
+    returnToAssembly?.();
+  }
+
+  function partName(name: string, id: string) {
+    if (id === "sample-catalog" && name === "catalog") return componentText(locale)("catalog");
+    if (name === "single" && id === "sample-single") return vehicleText(locale)("single");
+    if (name === "stack" && id === "sample-stack") return vehicleText(locale)("stack");
+    return name;
+  }
+
+  const seconds = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 1 });
+  const state = (key: LaunchPhase) => text(key === "display-error" ? "displayError" : key);
+  const reason = session?.events.at(-1)?.reason;
+  const ready = session?.phase === "ready";
+  const mayCancel = ready || session?.phase === "countdown";
+  const terminal = session !== null && !playing && !ready;
+  const vehicleName = session ? partName(session.vehicle.name, scene.designId) : partName(design.name, design.designId);
+
+  return <main className="review launch-review" data-theme={settings.theme} hidden={!active}>
+    <header className="page-header">
+      <div><a href="./">{productName}</a><h1 ref={heading} tabIndex={-1}>{ui("launchTitle")}</h1>
+        <p className="intro">{text("here")}</p>
+        {returnToAssembly ? <button type="button" className="launch-back" onClick={leave}>{text("back")}</button>
+          : <a className="launch-back" href="./vehicle-check.html">{text("back")}</a>}
+      </div>
+      <div className="page-preferences">
+        <LanguageSelect locale={locale} choose={choose} />
+        <label>{ui("theme")}<select value={settings.theme}
+          onChange={event => setSettings({ ...settings, theme: event.currentTarget.value as RenderSettings["theme"] })}>
+          <option value="dark">{ui("dark")}</option><option value="light">{ui("light")}</option>
+        </select></label>
+      </div>
+    </header>
+    <div className="workspace launch-workspace">
+      <section className="viewport-panel" aria-label={text("pad")}>
+        <div className="view-toolbar">
+          <label>{ui("direction")}<select value={settings.view} disabled={!canvasReady}
+            onChange={event => setSettings({ ...settings, view: event.currentTarget.value as View })}>
+            {views.map(view => <option key={view} value={view}>{ui(view)}</option>)}
+          </select></label>
+          <div className="zoom-controls" role="group" aria-label={ui("viewTools")}>
+            <button disabled={!canvasReady} onClick={() => renderer.current?.zoom(1.25)}>{ui("zoomIn")}</button>
+            <button disabled={!canvasReady} onClick={() => renderer.current?.zoom(0.8)}>{ui("zoomOut")}</button>
+            <button disabled={!canvasReady} onClick={() => renderer.current?.restoreView()}>{ui("resetView")}</button>
+          </div>
+        </div>
+        <div className="viewport launch-viewport" role="region" aria-label={ui("viewport")} aria-describedby={helpId}
+          tabIndex={canvasReady ? 0 : undefined} onKeyDown={event => operateView(event, renderer.current)}>
+          <canvas ref={canvas} aria-hidden="true" hidden={status === "unavailable"} />
+          {status !== "ready" && <p className="viewport-message">
+            {status === "loading" ? ui("loading") : text("unavailable")}
+          </p>}
+          {session?.phase === "countdown" && <span className="launch-countdown" data-countdown>
+            {text("countdownNumber", { number: seconds.format(Math.ceil((countdownMs - session.elapsedMs) / 1000)) })}
+          </span>}
+        </div>
+        <p id={helpId} className="help">{text("note")}{canvasReady && <> {ui("viewHelp")}</>}</p>
+        <details>
+          <summary>{ui("display")}</summary>
+          <div className="launch-settings">
+            <label>{ui("quality")}<select value={settings.quality}
+              onChange={event => setSettings({ ...settings, quality: event.currentTarget.value as Quality })}>
+              {qualities.map(quality => <option key={quality} value={quality}>{ui(quality)}</option>)}
+            </select></label>
+            <label>{text("effects")}<select value={effects} onChange={event => setEffects(event.currentTarget.value as EffectLevel)}>
+              {effectLevels.map(level => <option key={level} value={level}>{text(effectKey[level])}</option>)}
+            </select></label>
+            <label className="check"><input type="checkbox" checked={facilities} onChange={event => setFacilities(event.currentTarget.checked)} />
+              {text("facilities")}</label>
+          </div>
+        </details>
+      </section>
+      <aside className="inspector" aria-label={text("controls")}>
+        <section>
+          <h2>{text("controls")}</h2>
+          <div className="launch-settings">
+            {!vehicle && <div>
+              <label htmlFor={exampleId}>{text("example")}</label>
+              <select id={exampleId} value={example} disabled={playing || ready} onChange={event => setExample(event.currentTarget.value as VehicleExample)}>
+                {vehicleExamples.map(key => <option key={key} value={key}>{partName(key, "sample-" + key)}</option>)}
+              </select>
+            </div>}
+            <div>
+              <label htmlFor={scenarioId}>{text("scenario")}</label>
+              <select id={scenarioId} value={scenario} disabled={playing || ready} onChange={event => setScenario(event.currentTarget.value as LaunchScenario)}>
+                {launchScenarios.map(key => <option key={key} value={key}>{text(scenarioKey[key])}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="launch-actions">
+            {!ready && !playing && <button ref={prepareButton} className="primary" type="button" onClick={() => prepare()}>{text("prepare")}</button>}
+            {ready && <button ref={startButton} className="primary" type="button" onClick={() => playAction("start")}>{text("start")}</button>}
+            {playing && <button ref={stopButton} type="button" onClick={() => playAction("stop")}>{text("stop")}</button>}
+            {mayCancel && <button type="button" onClick={() => playAction("cancel")}>{text("cancel")}</button>}
+            {terminal && <button type="button" onClick={() => prepare(true)}>{text("restart")}</button>}
+          </div>
+          <p role="status" data-launch-phase={session?.phase ?? "idle"}>{session ? state(session.phase) : text("noEvents")}</p>
+          {problem && <p role="alert">{text(problem)}</p>}
+          {reason && <p>{text(reason === "ignition-failed" ? "ignitionReason" : "departureReason")}</p>}
+          {session?.phase === "display-error" && <p>{text("displayReason")}</p>}
+          <dl className="facts launch-facts">
+            <dt>{text("time")}</dt><dd>{seconds.format((session?.elapsedMs ?? 0) / 1000)}</dd>
+            <dt>{text("captured")}</dt><dd data-launch-design={scene.designId} data-launch-revision={scene.visualRevision}>{vehicleName}</dd>
+          </dl>
+          {session && <p className="help">{text("locked")}</p>}
+        </section>
+        <section aria-labelledby={eventId}>
+          <h2 id={eventId}>{text("timeline")}</h2>
+          {session && <ol className="launch-events">
+            {session.events.map(event => <li key={event.id} data-launch-event={event.kind}
+              data-event-source={event.source} data-event-id={event.id}>
+              <span>{state(event.kind)}</span><time dateTime={`PT${event.sceneMs / 1000}S`}>{seconds.format(event.sceneMs / 1000)}</time>
+            </li>)}
+          </ol>}
+        </section>
+      </aside>
+    </div>
+  </main>;
+}

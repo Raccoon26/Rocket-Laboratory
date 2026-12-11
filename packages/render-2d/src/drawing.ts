@@ -5,6 +5,8 @@ import type { Camera, Point, Size } from "./projection";
 import type { SnapshotConsumer } from "./scene";
 import { drawAssembly } from "./assembly-drawing";
 import type { AssemblyDisplay } from "./assembly-drawing";
+import { drawLaunch } from "./launch-drawing";
+import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
 
 const palettes = {
   dark: { background: "#111827", grid: "#2E3D54", text: "#F3F6FC", axis: "#B7C5D9", primary: "#8CC4FF", secondary: "#74DAB3" },
@@ -23,7 +25,8 @@ export interface DisplayLabels {
 }
 
 export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Camera, settings: RenderSettings,
-  scene: SnapshotConsumer, selected: string | null, labels: DisplayLabels | null, assembly: AssemblyDisplay | null): void {
+  scene: SnapshotConsumer, selected: string | null, labels: DisplayLabels | null, assembly: AssemblyDisplay | null,
+  launch?: { readonly display: LaunchDisplay; readonly anchor: Point }): void {
   const { view, theme, quality, hiddenLayers } = settings;
   const { width, height } = size;
   const colors = palettes[theme];
@@ -48,6 +51,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
   ctx.font = "14px system-ui";
   ctx.lineWidth = 1;
   ctx.clearRect(0, 0, width, height);
+  if (launch && assembly) {
+    drawLaunch(ctx, size, camera, settings, assembly, launch.display, launch.anchor, text, visible);
+    return;
+  }
   if (visible("background")) {
     ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, width, height);
