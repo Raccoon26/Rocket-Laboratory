@@ -103,8 +103,9 @@ test("measures renderer costs and compares the CPU experiment with Canvas unavai
     await page.goto("/render-check.html?canvas=" + mode);
     if (mode === "on") await expect(page.getByLabel("관찰 시점")).toBeEnabled();
     else await expect(page.getByText("Canvas 2D를 초기화할 수 없습니다.")).toBeVisible();
+    await page.getByLabel("교육 예제").selectOption("circular-orbit");
     const measurement = await page.evaluate(async () => {
-      const status = document.querySelector('.inspector [role="status"]')!;
+      const status = document.querySelector('.experiment-panel [role="status"]')!;
       const start = performance.now();
       const button = document.querySelector<HTMLButtonElement>(".experiment-controls button")!;
       await new Promise<void>(resolve => {
@@ -114,7 +115,7 @@ test("measures renderer costs and compares the CPU experiment with Canvas unavai
         observer.observe(status, { childList: true, subtree: true, characterData: true });
         button.click();
       });
-      return { timeMs: performance.now() - start, result: document.querySelector('[aria-label="과학 상태"]')!.textContent };
+      return { timeMs: performance.now() - start, result: document.querySelector('[aria-label="실험 결과"]')!.textContent };
     });
     comparison.push({ mode, ...measurement });
   }

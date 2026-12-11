@@ -23,17 +23,22 @@ body { margin: 0; background: #111827; }
   --accent: #13579b;
   --edge: #65748b;
 }
-.page-header, .workspace { max-width: 1520px; margin-inline: auto; }
+.page-header, .workspace, .experiment-panel { max-width: 1520px; margin-inline: auto; }
 .page-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
 a { color: var(--accent); }
 h1 { margin: 4px 0 0; font-size: clamp(24px, 4vw, 36px); line-height: 1.2; }
 h2 { margin: 0 0 12px; font-size: 18px; }
+h3 { margin: 0 0 6px; font-size: 16px; }
 p { margin: 12px 0 0; }
+.intro { color: var(--muted); max-width: 58ch; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 16px; align-items: start; }
-.viewport-panel, .inspector { border: 1px solid var(--edge); background: var(--panel); min-width: 0; }
+.viewport-panel, .inspector, .experiment-panel { border: 1px solid var(--edge); background: var(--panel); min-width: 0; }
+.experiment-panel { padding: 12px; margin-bottom: 16px; }
+.experiment-panel [role="status"]:not(:empty) { margin-top: 8px; font-weight: 600; }
 .view-toolbar, .inspector section, details { padding: 12px; }
 .view-toolbar, .zoom-controls, .experiment-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
-.experiment-controls { align-items: stretch; flex-direction: column; }
+.experiment-controls label { min-width: min(240px, 100%); }
+.experiment-controls select { max-width: 100%; }
 .inspector section + section, details { border-top: 1px solid var(--edge); }
 label { display: grid; gap: 4px; }
 select, button, summary {
@@ -64,6 +69,12 @@ summary { padding-block: 9px; }
 .facts { display: grid; grid-template-columns: minmax(75px, auto) minmax(0, 1fr); gap: 6px 10px; margin: 0; font-size: 14px; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.body-result { border-top: 1px solid var(--edge); margin-top: 12px; }
+.inspector .body-result { padding: 8px 0 0; }
+.body-result h3 span { color: var(--accent); }
+.inspector .result-details { padding: 0; margin-top: 12px; }
+.elapsed { color: var(--muted); }
+.elapsed strong { color: var(--text); }
 .object-data { border-top: 1px solid var(--edge); padding-top: 10px; margin-top: 10px; }
 [role="alert"] { font-weight: 650; }
 @media (max-width: 800px) {

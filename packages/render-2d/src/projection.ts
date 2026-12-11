@@ -12,7 +12,7 @@ const maxDimension = 4096;
 const maxPan = 1e6;
 const minZoom = 1e-9;
 const maxZoom = 1e9;
-export const initialZoom = 64;
+export const initialZoom = 32;
 export const initialCamera = { x: 0, y: 0, zoom: initialZoom };
 
 export interface Size { readonly width: number; readonly height: number }
