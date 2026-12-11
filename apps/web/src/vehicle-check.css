@@ -40,6 +40,16 @@
 .vehicle-review .viewport canvas { touch-action: pan-y; }
 .vehicle-review .viewport[data-placement="true"] canvas { touch-action: none; cursor: move; }
 .empty-assembly { pointer-events: none; }
+.engine-form textarea { min-width: 0; width: 100%; resize: vertical; font: inherit; background: var(--panel);
+  color: var(--text); padding: 6px 8px; border: 1px solid var(--edge); border-radius: 4px; }
+.engine-form textarea[aria-invalid="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.engine-summary, .engine-reading { overflow-wrap: anywhere; }
+.inspector .engine-reading, .inspector .engine-reading details { padding: 4px 0; }
+.engine-lesson { border-top: 1px solid var(--edge); padding-bottom: 8px; }
+.engine-lesson .facts, .engine-terms { margin-block: 10px; }
+.engine-lesson h4, .engine-lesson h5 { margin-block: 8px 4px; }
+.engine-terms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.engine-terms dt { font-weight: 650; }
 @media (max-width: 440px) {
   .vehicle-review .shape-grid { grid-template-columns: minmax(0, 1fr); }
   .part-list .part-choice { flex-wrap: wrap; }

@@ -2,6 +2,9 @@ import { componentKinds, defaultAppearance, legacyKinds } from "./component-shap
 import { composeVisual, rotateVisual } from "./vehicle-scene";
 import { VEHICLE_VERSION, decodeVehicle, encodeVehicle, reviseVehicle, vehicleId, vehicleLimits } from "./vehicle";
 import type { PartKind, VehicleDesign, VehicleErrorCode, VehiclePart, VehicleResult, VisualPose, VisualRotation, VisualSlot, VisualVector } from "./vehicle";
+import { decodeEngineEducation, editEngineEducation, emptyEngineEducation, encodeEngineEducation,
+  reconcileEngineEducation, restoreEngineEducation } from "./engine-education";
+import type { EngineEducation, EngineEducationInput } from "./engine-education";
 
 export const defaultPlacement: VisualPose = { offset: [0, 0, 0], orientation: [1, 0, 0, 0] };
 export const assemblyHistoryLimits = { entries: 32, bytes: 512 * 1024 } as const;
@@ -25,6 +28,7 @@ export type AssemblyEdit =
 export interface AssemblyChange {
   readonly design: VehicleDesign;
   readonly selection?: readonly string[];
+  readonly copiedParts?: ReadonlyMap<string, string>;
 }
 
 function issue<T>(code: VehicleErrorCode, path: string): VehicleResult<T> {
@@ -175,6 +179,7 @@ export function editAssembly(design: VehicleDesign, edit: AssemblyEdit, createId
   let visual: Visual = design.visual;
   let version = design.version;
   let selection: readonly string[] | undefined;
+  let copiedParts: ReadonlyMap<string, string> | undefined;
   const find = (id: string) => parts.find(item => item.id === id);
   const root = parts.find(item => item.parentId === null)!;
   const used = new Set([design.designId, ...parts.map(part => part.id), ...slots.map(slot => slot.id), ...assets.map(asset => asset.id)]);
@@ -283,6 +288,7 @@ export function editAssembly(design: VehicleDesign, edit: AssemblyEdit, createId
         pose: edit.reflect && remappedParts.has(slot.ownerId) ? reflectPlacement(slot.pose) : slot.pose,
       }))] };
       selection = top.map(part => remappedParts.get(part.id)!);
+      copiedParts = remappedParts;
       break;
     }
     case "order": {
@@ -360,29 +366,49 @@ export function editAssembly(design: VehicleDesign, edit: AssemblyEdit, createId
   // Preview data borrows the immutable design. Only the committed copy is retained.
   const result = preview ? encodeVehicle(candidate) : frozen(candidate);
   if (!result.ok) return result;
-  return { ok: true, value: { design: typeof result.value === "string" ? candidate : result.value, ...(selection ? { selection } : {}) } };
+  return { ok: true, value: { design: typeof result.value === "string" ? candidate : result.value,
+    ...(selection ? { selection } : {}), ...(copiedParts ? { copiedParts } : {}) } };
 }
 
 export interface AssemblyHistory {
   readonly present: VehicleDesign;
+  readonly education: EngineEducation;
   readonly past: readonly Uint8Array[];
   readonly future: readonly Uint8Array[];
 }
 
 const utf8 = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
-export const startAssemblyHistory = (present: VehicleDesign): AssemblyHistory => ({ present, past: [], future: [] });
+export function startAssemblyHistory(present: VehicleDesign, education = emptyEngineEducation(present)): AssemblyHistory {
+  return { present, education, past: [], future: [] };
+}
 
 export function assemblyHistorySize(history: AssemblyHistory) {
   return [...history.past, ...history.future].reduce((sum, entry) => sum + entry.byteLength, 0);
 }
 
-function snapshot(design: VehicleDesign): VehicleResult<Uint8Array> {
-  const encoded = encodeVehicle(design);
-  return encoded.ok ? { ok: true, value: utf8.encode(encoded.value) } : encoded;
+function snapshot(history: AssemblyHistory): VehicleResult<Uint8Array> {
+  const wire = encodeVehicle(history.present);
+  if (!wire.ok) return wire;
+  const education = encodeEngineEducation(history.education, history.present);
+  if (!education.ok) return education;
+  // Both JSON documents are compact and escape newlines inside string values.
+  return { ok: true, value: utf8.encode(history.education.engines.length || history.education.educationRevision !== 1
+    ? wire.value + "\n" + education.value : wire.value) };
 }
 
-export function recordAssembly(history: AssemblyHistory, design: VehicleDesign): VehicleResult<AssemblyHistory> {
+function recordHistory(history: AssemblyHistory, present: VehicleDesign, education: EngineEducation): VehicleResult<AssemblyHistory> {
+  if (history.present === present && history.education === education) return { ok: true, value: history };
+  const entry = snapshot(history);
+  if (!entry.ok) return entry;
+  const past = [...history.past, entry.value].slice(-assemblyHistoryLimits.entries);
+  let bytes = past.reduce((total, item) => total + item.byteLength, 0);
+  while (bytes > assemblyHistoryLimits.bytes) bytes -= past.shift()!.byteLength;
+  return { ok: true, value: { present, education, past, future: [] } };
+}
+
+export function recordAssembly(history: AssemblyHistory, design: VehicleDesign,
+  copiedParts?: ReadonlyMap<string, string>): VehicleResult<AssemblyHistory> {
   if (history.present === design) return { ok: true, value: history };
   if (history.present.designId !== design.designId) return issue("identifier", "designId");
   if (design.visualRevision !== history.present.visualRevision + 1 || design.visualRevision > vehicleLimits.revision) {
@@ -390,12 +416,14 @@ export function recordAssembly(history: AssemblyHistory, design: VehicleDesign):
   }
   const accepted = frozen(design);
   if (!accepted.ok) return accepted;
-  const entry = snapshot(history.present);
-  if (!entry.ok) return entry;
-  const past = [...history.past, entry.value].slice(-assemblyHistoryLimits.entries);
-  let bytes = past.reduce((total, item) => total + item.byteLength, 0);
-  while (bytes > assemblyHistoryLimits.bytes) bytes -= past.shift()!.byteLength;
-  return { ok: true, value: { present: accepted.value, past, future: [] } };
+  const education = reconcileEngineEducation(history.education, accepted.value, copiedParts);
+  return education.ok ? recordHistory(history, accepted.value, education.value) : education;
+}
+
+export function recordEngineSetting(history: AssemblyHistory, partId: string,
+  input: EngineEducationInput | null): VehicleResult<AssemblyHistory> {
+  const education = editEngineEducation(history.education, history.present, partId, input);
+  return education.ok ? recordHistory(history, history.present, education.value) : education;
 }
 
 export function travelAssembly(history: AssemblyHistory, direction: "undo" | "redo"): VehicleResult<AssemblyHistory> {
@@ -405,12 +433,21 @@ export function travelAssembly(history: AssemblyHistory, direction: "undo" | "re
   if (!entry) return { ok: true, value: history };
   let wire: string;
   try { wire = decoder.decode(entry); } catch { return issue("invalidJson", "$"); }
-  const previous = decodeVehicle(wire);
+  const separator = wire.indexOf("\n");
+  const previous = decodeVehicle(separator === -1 ? wire : wire.slice(0, separator));
   if (!previous.ok) return previous;
   if (previous.value.designId !== history.present.designId) return issue("identifier", "designId");
-  const restored = frozen({ ...previous.value, visualRevision: history.present.visualRevision + 1 });
+  const previousEducation = separator === -1 ? { ok: true as const, value: emptyEngineEducation(previous.value) }
+    : decodeEngineEducation(wire.slice(separator + 1), previous.value);
+  if (!previousEducation.ok) return previousEducation;
+  const currentVisualRevision = history.present.visualRevision;
+  const comparable = { ...previous.value, visualRevision: currentVisualRevision };
+  const restored = JSON.stringify(comparable) === JSON.stringify(history.present)
+    ? { ok: true as const, value: history.present } : frozen({ ...comparable, visualRevision: currentVisualRevision + 1 });
   if (!restored.ok) return restored;
-  const current = snapshot(history.present);
+  const education = restoreEngineEducation(history.education, previousEducation.value, restored.value);
+  if (!education.ok) return education;
+  const current = snapshot(history);
   if (!current.ok) return current;
   const past = undo ? source.slice(0, -1) : [...history.past, current.value];
   const future = undo ? [...history.future, current.value] : source.slice(0, -1);
@@ -418,5 +455,5 @@ export function travelAssembly(history: AssemblyHistory, direction: "undo" | "re
   const protectedStack = undo ? future : past;
   const distantStack = undo ? past : future;
   while (bytes > assemblyHistoryLimits.bytes) bytes -= (distantStack.shift() ?? protectedStack.shift()!).byteLength;
-  return { ok: true, value: { present: restored.value, past, future } };
+  return { ok: true, value: { present: restored.value, education: education.value, past, future } };
 }

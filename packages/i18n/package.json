@@ -11,6 +11,8 @@
     "./ui": "./src/ui.ts",
     "./vehicle": "./src/vehicle.ts",
     "./components": "./src/components.ts",
-    "./assembly": "./src/assembly.ts"
+    "./assembly": "./src/assembly.ts",
+    "./propulsion": "./src/propulsion.ts",
+    "./propulsion-lessons": "./src/propulsion-lessons.ts"
   }
 }

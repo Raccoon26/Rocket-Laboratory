@@ -9,13 +9,15 @@ import { uiMessages, uiText } from "./ui";
 import { vehicleMessages } from "./vehicle";
 import { componentMessages } from "./components";
 import { assemblyMessages } from "./assembly";
+import { propulsionMessages } from "./propulsion";
+import { propulsionLessonMessages } from "./propulsion-lessons";
 
 it("supplies five nonempty variants and the same placeholders for every message", () => {
   const writingSystem = { en: /[a-z]/i, ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,
     ko: /\p{Script=Hangul}/u, "zh-Hans": /\p{Script=Han}/u, "zh-Hant": /\p{Script=Han}/u };
   const sources: Record<string, Readonly<Record<string, Translation>>> = {
     homeMessages, inputWords, inputIssues, fieldNames, experimentNames, modelScopes, fieldDefinitions, experimentHints, uiMessages,
-    vehicleMessages, componentMessages, assemblyMessages,
+    vehicleMessages, componentMessages, assemblyMessages, propulsionMessages, propulsionLessonMessages,
   };
   for (const [tableName, table] of Object.entries(sources)) {
     for (const [key, entries] of Object.entries(table)) {

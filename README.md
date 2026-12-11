@@ -66,3 +66,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-09B 다단 조립과 배치 편집
 
 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **새 로켓 만들기 → 단 추가 → 부품 모음**으로 시작합니다. 부품 위치는 화면에서 끌거나 숫자로 편집할 수 있고, 확정한 조작은 실행 취소와 다시 실행으로 복원할 수 있습니다. [조립 편집 방법](docs/ASSEMBLY_EDITOR.md) · [검증](docs/DEV-09B_COMPLETION.md)
+
+## DEV-09C 엔진 교육 설정
+
+[로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 엔진 외형을 고르고 **엔진 설정**을 엽니다. 추진 방식과 연료 종류를 선택해 개념 설명을 읽고 엔진마다 학습 메모를 남길 수 있습니다. [사용 방법과 출처](docs/PROPULSION_EDUCATION.md) · [검증](docs/DEV-09C_COMPLETION.md)
