@@ -23,7 +23,8 @@ const server = createServer(async (request, response) => {
   }
 
   try {
-    const pathname = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
+    const url = new URL(request.url ?? "/", "http://localhost");
+    const pathname = decodeURIComponent(url.pathname);
     const isPages = pathname.startsWith(pagesBase);
     const directory = isPages ? pages : root;
     const resource = pathname.slice(isPages ? pagesBase.length : 1);
@@ -35,7 +36,13 @@ const server = createServer(async (request, response) => {
       return;
     }
     const bytes = await readFile(filename);
-    response.writeHead(200, { "Content-Type": mimeType, "X-Content-Type-Options": "nosniff" });
+    const headers = { "Content-Type": mimeType, "X-Content-Type-Options": "nosniff" };
+    if (resource === "cpu-check.html" && url.searchParams.get("isolated") === "1") {
+      headers["Cross-Origin-Opener-Policy"] = "same-origin";
+      headers["Cross-Origin-Embedder-Policy"] = "require-corp";
+    }
+    if (extname(filename) === ".js") headers["Cross-Origin-Embedder-Policy"] = "require-corp";
+    response.writeHead(200, headers);
     response.end(request.method === "HEAD" ? undefined : bytes);
   } catch (error) {
     if (error instanceof URIError) {

@@ -50,9 +50,9 @@ jobs:
           cargo metadata --locked --no-deps --format-version 1 > /dev/null
           node scripts/generate-science-contract.mjs --check
           cargo fmt --all --check
-          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
           cargo build --locked --workspace
-          cargo test --locked --workspace
+          cargo test --locked --workspace --all-features
           cargo check --locked -p rocket-contracts -p rocket-numerics --target wasm32-unknown-unknown
       - name: Build WASM and static web variants
         run: npm run build

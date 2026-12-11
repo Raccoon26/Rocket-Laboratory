@@ -8,7 +8,7 @@ mod verification;
 use rocket_contracts::{ErrorCode, Fault, SimulationTime};
 use rocket_math::Bounds;
 
-pub use solve::{solve, solve_with_control};
+pub use solve::{Execution, Progress, solve, solve_with_control};
 pub use verification::{ObservedOrder, observed_order, scaled_reference_error};
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");

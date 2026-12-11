@@ -23,3 +23,7 @@
 ## DEV-01 지원 범위
 
 Windows Edge에서 루트 및 저장소 하위 경로의 정적 HTML/JS, 단일 CPU Worker, WASM 스트리밍 로딩과 오류 재시도를 검증했다. 테스트는 GPU를 끄고 교차 출처 격리 헤더 없이 진행한다. CI는 같은 케이스를 headless Chromium 하나에 적용한다. 설치된 Chrome도 채널로 선택할 수 있다. Firefox·Safari·모바일·GPU와 실제 공개 브라우저 범위는 후속 시험 대상으로 남긴다. [결과](DEV-01_COMPLETION.md)
+
+## DEV-04 실제 WASM 기준 문제
+
+필수 경로는 일반 컨텍스트에서 GPU 없는 단일 Scalar Worker다. 로컬 루트와 저장소 하위 경로를 검증하며, 로컬 격리 컨텍스트에서는 두 사유 메모리 Worker와 SAB/공유 메모리 프로브를 추가 시험한다. SIMD가 로드되지 않거나 정확성·성능 검사에 실패하면 Scalar를 사용한다. 브라우저별 실측 범위는 [DEV-04 완료 보고서](DEV-04_COMPLETION.md)를 참고한다.

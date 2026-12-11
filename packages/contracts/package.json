@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/foundation.ts",
     "./science": "./src/science.ts",
-    "./units": "./src/units.ts"
+    "./units": "./src/units.ts",
+    "./cpu": "./src/cpu.ts"
   }
 }

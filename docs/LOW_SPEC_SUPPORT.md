@@ -11,3 +11,16 @@
 ## DEV-01 기본값 및 조절
 
 Cargo는 jobs=2와 증분 컴파일을 사용한다. Rust 테스트와 Vitest는 기본 1, Playwright는 1개 Worker에서 실행한다. 로컬 브라우저는 기존 Edge/Chrome을 우선 사용한다. 필요 시 브라우저 작업별로 90초, WASM 빌드 180초 제한을 적용한다. 일반 PC에서는 개발 환경 문서의 병렬도 설정으로 CPU 자원을 활용한다. DEV-01에서 재사용한 도구와 실제 실행 메모리는 [완료 보고서](DEV-01_COMPLETION.md)에 기록한다. [명령](DEVELOPMENT_SETUP.md)
+
+## DEV-04 실행 제한
+
+로컬 개발은 Cargo 작업 2개, Vitest와 Playwright 각각 1개를 유지한다. 기본 제품 경로는 단일 CPU Worker이며, 한 번에 최대 32개 적분 시도를 처리한다. 선택 Pool은 적어도 3개의 논리 프로세서가 보이는 격리 환경에서만 최대 두 Worker를 운영한다. 기존 GNU/LLD로 WASM을 빌드하려면 아래 Windows 설정을 현재 PowerShell에 지정한다. [DEV-04 절차와 기록](DEV-04_COMPLETION.md)
+
+```powershell
+rustup target add wasm32-unknown-unknown --toolchain 1.94.0-x86_64-pc-windows-gnu
+$env:RUSTUP_TOOLCHAIN = '1.94.0-x86_64-pc-windows-gnu'
+$env:RUSTC_WRAPPER = (Resolve-Path scripts/windows-gnu-rustc.cmd).Path
+npm run build
+```
+
+래퍼는 GNU 호스트에서 proc macro와 build script를 링크할 때 기존 툴체인의 LLD를 사용한다. WASM 타깃에는 Rust의 표준 타깃 링커를 사용한다.

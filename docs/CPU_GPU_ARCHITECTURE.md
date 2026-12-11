@@ -14,3 +14,7 @@
 작업에는 runId, batchId, 입력 해시·범위, CPU fallback 및 예산을 지정한다. 큐·스테이징과 readback 상한을 관리하고 충돌 가능한 작업의 커밋 순서를 고정한다. 손실·컴파일/드라이버 오류·오차 초과 시 해당 큐를 닫고 범위에 해당하는 결과를 폐기한다. 미커밋 작업은 마지막 확정 상태에서 CPU로 다시 실행하며 중복 시퀀스의 저장을 막는다. 재감지는 명시적 재시도 또는 세션 경계에서 한다. 시간 제한이 지나면 오류를 표면화한다. 브라우저 정책 때문에 정확한 하드웨어 점유율 강제는 가정하지 않는다.
 
 [호환성 및 근거](BROWSER_COMPATIBILITY.md) · [수치·GPU 승인](SCIENTIFIC_VALIDATION.md)
+
+## DEV-04 CPU 경로
+
+단일 Worker의 비공유 Scalar WASM이 순차 f64 계산을 수행한다. 선택 SIMD와 최대 두 독립 Worker는 합성 배열 커널에 한정한다. SAB 및 공유 WASM 메모리 감지는 해당 능력의 보고에 사용한다. 공유 메모리 스레드, GPU 탐지 및 GPU 계산은 후속 단계에서 따로 검증한다. [선택 기준](WASM_WORKER_ARCHITECTURE.md)

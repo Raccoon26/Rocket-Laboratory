@@ -234,3 +234,15 @@
 | RL-18-VALIDATION-STATE, RL-23-DISK | 후보 26개의 검증 상태 보존, 수치 시험과 산출물 전후 측정 | 후속 도메인 증거 |
 
 기존 81개 ID와 검증 계획을 유지했다. [DEV-03 검증 기록](DEV-03_COMPLETION.md)
+
+## DEV-04 검증 증거
+
+| 요구사항 | DEV-04 증거 | 남은 적용 범위 |
+| --- | --- | --- |
+| RL-03-WEB, RL-03-HARDWARE | GPU 미사용, 비격리 정적 루트·하위 경로의 Worker f64 | 공개 2D와 오프라인·내보내기 |
+| RL-05-SPLIT, RL-05-WASM | 독립된 Scalar/SIMD 자산, SAB 프로브, 격리 Pool과 Scalar 대체 | GPU 및 실제 제품 자원 행렬 |
+| RL-06-STATE | 기존 science-v1 스냅샷, 재개 후 시간·상태·순번 비교 | 렌더러 두 경로 |
+| RL-14-RESOURCES, RL-18-ROBUSTNESS | 분할, 승인 상태, 취소·실패·재초기화, 버퍼·Worker 상한 | 제품 부하 및 장시간 검증 |
+| RL-18-PARITY | 네이티브·WASM의 합성 결과와 Scalar/SIMD/Pool 비교 | GPU 및 공개 모델의 전체 교차 검증 |
+
+[DEV-04 완료 보고서](DEV-04_COMPLETION.md)

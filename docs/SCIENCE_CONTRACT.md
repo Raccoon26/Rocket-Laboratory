@@ -34,3 +34,7 @@ InputField는 ID·현지화 키, 정규 SI 단위와 차원, 표시 단위 목�
 메시지는 protocolVersion, runId, commandId, seq와 타입 구분자가 있는 body를 가진다. init·shutdown 요청과 initialized(기능 목록)·snapshot·terminated·error 응답을 지원한다. 상태와 엔벨로프의 runId를 대조한다. 실행·방향별 순번 검사는 증가 순서만 수락하며 중복·역순·잘못된 실행을 구분한다. 요청 commandId는 재사용할 수 없고 응답에서는 같은 식별자로 요청에 상관된 여러 응답을 보낼 수 있다. 거부한 값은 마지막 승인 순번을 변경하지 않는다. 실제 스케줄러·실행 수명 주기·재시도 저장 정책은 후속 단계다.
 
 v1 이전과 이후 버전은 지원하지 않는 버전으로 거부한다. DEV-01 연결 점검은 별도 형식으로 계속 사용한다. JSON 경계는 64 KiB, ID는 ASCII 64자, 카운터는 0~2⁵³−1이다. 선택 필드는 생략하고 null은 거부한다. 알 수 없는 필드·중복 JSON 필드·비유한 수를 거부한다. IEEE binary64를 사용하고 JSON 객체의 키 순서·정수 표기와 부동소수점 표기는 wire 의미에 포함하지 않는다. 부호 있는 0은 공통 wire에서 수학적 0으로 취급한다. 배열 순서는 보존한다. [Serde JSON float_roundtrip](https://docs.rs/serde_json/latest/serde_json/)
+
+## DEV-04 CPU 실행 봉투
+
+기존 science-v1 및 생성 타입은 그대로 사용한다. `packages/contracts/src/cpu.ts`의 v2 명령·응답은 합성 실행 설정, 기능 진단, 작업량, 요청형 스냅샷 및 구조화 오류를 감싼다. 실행 ID와 명령 ID를 분리하고 양방향 순번을 검사한다. 스냅샷 본문은 science-v1 규칙으로 다시 검증한다. [전이 및 버전 정책](WASM_WORKER_ARCHITECTURE.md)

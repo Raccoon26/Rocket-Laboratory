@@ -21,3 +21,9 @@ mod tests {
         assert_eq!(foundation_probe(i32::MAX, 1), i32::MIN);
     }
 }
+
+#[cfg(feature = "engine")]
+mod engine;
+
+#[cfg(any(feature = "engine", feature = "simd"))]
+mod kernel;

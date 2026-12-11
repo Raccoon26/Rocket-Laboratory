@@ -27,3 +27,7 @@ CI의 단일 표준 Ubuntu 작업은 lockfile 설치·npm audit·타입·lint·�
 ## DEV-03 수치 벤치마크와 게이트
 
 기존 99개 회귀에 Rust 해석 기준·경계 테스트를 추가했다. Windows GNU 및 Ubuntu CI는 같은 고정 허용 오차와 종료 규칙을 적용하고 동일 빌드에서 재현성을 확인한다. 기본 브라우저 smoke와 공통 계약 검증도 유지하며 CI에서 WASM 타깃의 numerics 크레이트 컴파일을 추가한다. 합성 입력과 분석식은 장기 재사용 가능한 검증 자료다. 로컬 release 예제는 시간을 측정하고, 정량 성능 기록은 DEV-03 보고서에 통합한다. [기준·테스트](NUMERICAL_ENGINE.md)
+
+## DEV-04 회귀 게이트
+
+기존 과학 계약·Rust·Vitest·브라우저 테스트를 유지한다. Rust all-features로 실제 ABI의 분할·연속 등가 및 취소 경계를, 정적 브라우저에서는 기본 실행·사건·오차·유휴 응답·Worker 복구·메시지 순서·Transferable·격리 Pool과 SIMD 대조를 시험한다. 별도 추적, 영상, 스크린샷과 CI Artifact를 생성하지 않는다. 측정치를 콘솔에 추가할 때만 `RL_CPU_BENCH=1`을 사용한다.

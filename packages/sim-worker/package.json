@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/foundation-client.ts",
+  "exports": {
+    ".": "./src/foundation-client.ts",
+    "./cpu": "./src/cpu-client.ts"
+  },
   "dependencies": {
     "@rocket-laboratory/contracts": "0.0.0"
   }

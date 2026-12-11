@@ -3,7 +3,7 @@ Rocket Laboratory
 
 Rocket Laboratory v3.1은 가상의 우주비행 실험을 브라우저에서 설계·실행·분석하는 민간 항공우주공학 교육 플랫폼입니다. 2D 공개 버전을 먼저 개발하며, 2D와 3D는 하나의 3차원 물리 상태를 공유합니다. 연산·저장·영상 처리는 기기에서 이루어지도록 설계합니다.
 
-현재 단계는 DEV-03 공통 수치해석 기반입니다. 제품 UI와 물리 모델에는 각각의 검토·검증 단계가 있습니다.
+현재 단계는 DEV-04 브라우저 CPU 연산 기반입니다. 제품 UI와 물리 모델에는 각각의 검토·검증 단계가 있습니다.
 
 | 문서 | 내용 |
 | --- | --- |
@@ -26,3 +26,7 @@ DEV-02의 f64 계산, SI 단위, 좌표·시간·상태·메시지 계약은 [�
 ## 공통 수치해석
 
 DEV-03에서 일반 초기값 문제의 고정·적응 RK4와 종료·오차·재현성 진단을 구현했습니다. 해석 기준, 작은 CPU 벤치마크와 결과는 [수치해석 엔진](docs/NUMERICAL_ENGINE.md) 및 [DEV-03 완료 보고서](docs/DEV-03_COMPLETION.md)에 있습니다.
+
+## 브라우저 CPU 연산
+
+DEV-04에서는 `cpu-check.html` 검증 페이지에서 등록된 합성 문제를 Rust f64 WASM과 전용 Worker로 실행합니다. 고정·적응 RK4와 일시정지·재개·취소는 GPU 및 교차 출처 격리 없이 작동합니다. 선택 SIMD와 독립 Worker Pool의 조건 및 실측치는 [WASM·Worker 설계](docs/WASM_WORKER_ARCHITECTURE.md)와 [DEV-04 완료 보고서](docs/DEV-04_COMPLETION.md)에 있습니다.
