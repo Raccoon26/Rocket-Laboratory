@@ -46,6 +46,14 @@ name = "rocket-math"
 version = "0.0.0"
 
 [[package]]
+name = "rocket-numerics"
+version = "0.1.0"
+dependencies = [
+ "rocket-contracts",
+ "rocket-math",
+]
+
+[[package]]
 name = "rocket-physics"
 version = "0.0.0"
 
