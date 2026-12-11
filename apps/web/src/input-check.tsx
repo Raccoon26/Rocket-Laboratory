@@ -8,6 +8,7 @@ import type { Snapshot } from "@rocket-laboratory/contracts/cpu";
 import type { InputField } from "@rocket-laboratory/contracts/science";
 import { inputText } from "@rocket-laboratory/i18n/inputs";
 import type { InputText } from "@rocket-laboratory/i18n/inputs";
+import { productName } from "@rocket-laboratory/i18n/ui";
 import { CpuRuntimeError, CpuWorker } from "@rocket-laboratory/sim-worker/cpu";
 import { fieldElementId, inputMessage, QuantityInput } from "./quantity-input";
 import { LanguageSelect, useSiteLocale } from "./site-language";
@@ -79,9 +80,9 @@ function focusInput(key: string) {
 
 function resultRows(result: Result["result"], text: InputText): [string, string][] {
   if ("science" in result) return [
-    [text.word("time"), result.science.time.seconds + " s"],
-    [text.word("position"), result.science.position.join(" · ") + " m"],
-    [text.word("velocity"), result.science.velocity.join(" · ") + " m/s"],
+    [text.ui("physicsTime"), result.science.time.seconds + " s"],
+    [text.ui("positionAxes"), result.science.position.join(" · ") + " m"],
+    [text.ui("velocityAxes"), result.science.velocity.join(" · ") + " m/s"],
   ];
   switch (result.kind) {
     case "atmosphere": return [
@@ -90,17 +91,16 @@ function resultRows(result: Result["result"], text: InputText): [string, string]
       [text.name("row-density"), result.sample.densityKgPerM3 + " kg/m³"],
     ];
     case "geodeticToCartesian": case "cartesianToGeodetic":
-      return [[text.word("position"), result.sample.positionM.join(" · ") + " m"]];
+      return [[text.ui("positionAxes"), result.sample.positionM.join(" · ") + " m"]];
     case "earthSpin": return [[text.word("orientation"), result.sample.angleRad + " rad"]];
-    case "validateVirtual": return [[text.word("profileId"), result.sample.profileId], [text.word("rows"), String(result.sample.rows)]];
+    case "validateVirtual": return [[text.word("profileId"), result.sample.profileId], [text.word("rowCount"), String(result.sample.rows)]];
     default: return [];
   }
 }
 
 function InputReview() {
-  const { locale, choose } = useSiteLocale();
+  const { locale, choose } = useSiteLocale("inputTitle");
   const text = useMemo(() => inputText(locale), [locale]);
-  useEffect(() => { document.title = text.word("title") + " · Rocket Laboratory"; }, [text]);
   const decimal = useMemo(() => decimalFor(locale), [locale]);
   const [profile, setProfile] = useState<Profile>("constant-force");
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -237,10 +237,10 @@ function InputReview() {
 
   return <main className="lab">
     <header className="masthead">
-      <div><span className="brand">Rocket Laboratory</span><h1>{text.word("title")}</h1></div>
+      <div><a className="brand" href="./">{productName}</a><h1>{text.ui("inputTitle")}</h1></div>
       <LanguageSelect locale={locale} choose={choose} disabled={Boolean(busy)} className="language" />
     </header>
-    <nav className="review-nav">
+    <nav className="review-nav" aria-label={text.ui("experiment")}>
       <button type="button" aria-pressed={runProfiles.has(profile)} disabled={Boolean(busy)} onClick={() => setProfile("constant-force")}>{text.word("physics")}</button>
       <button type="button" aria-pressed={!runProfiles.has(profile)} disabled={Boolean(busy)} onClick={() => setProfile("geometric-atmosphere")}>{text.word("environment")}</button>
     </nav>
@@ -249,13 +249,13 @@ function InputReview() {
         <label className="model-field">{text.word("model")}
           <select value={profile} disabled={Boolean(busy)} onChange={event => {
             const next = selectable.find(candidate => candidate === event.target.value); if (next) setProfile(next);
-          }}>{selectable.map(id => <option key={id} value={id}>{text.name(id)}</option>)}</select>
+          }}>{selectable.map(id => <option key={id} value={id}>{text.profile(id)}</option>)}</select>
         </label>
         {Object.keys(issues).length > 0 && <section id={summaryId} tabIndex={-1} role="alert" className="error-summary">
           <h2>{text.word("issues")}</h2>
           <ul>{Object.entries(issues).map(([key, issue]) => <li key={key}>{activeFields.has(key)
             ? <a href={"#" + fieldElementId(key)} onClick={event => { event.preventDefault(); focusInput(key); }}>
-              {inputMessage(text, issue)}</a>
+              {key === "profile-name" ? text.issue("profileName") : inputMessage(text, issue)}</a>
             : key === "connection" ? text.issue("connection") : inputMessage(text, issue)}</li>)}</ul>
         </section>}
         {catalog && draft && <>
@@ -273,7 +273,8 @@ function InputReview() {
                     aria-required={key !== "description" || undefined}
                     aria-invalid={Boolean(issues[id])} aria-describedby={issues[id] ? id + "-error" : undefined}
                     onChange={event => editDetails(key, event.currentTarget.value, id)} />
-                  {issues[id] && <span id={id + "-error"} className="field-error">{inputMessage(text, issues[id])}</span>}
+                  {issues[id] && <span id={id + "-error"} className="field-error">
+                    {key === "name" ? text.issue("profileName") : inputMessage(text, issues[id])}</span>}
                 </div>;
               })}
               {profile === "virtual-gas" && <label className="details-label">{text.word("weather")}
@@ -298,7 +299,7 @@ function InputReview() {
           <footer className="actions form-actions">
             <button type="submit" className="primary" disabled={Boolean(busy)}>{text.word("validate")}</button>
             <button type="button" disabled={dirty || !accepted || Boolean(busy)} onClick={execute}>
-              {text.word(catalog.executable ? "run" : "query")}
+              {catalog.executable ? text.ui("run") : text.word("query")}
             </button>
             <button type="button" disabled={busy === "checking"} onClick={() => restore(false)}>{text.word("defaults")}</button>
             <button type="button" disabled={!dirty || !accepted || busy === "checking"} onClick={() => restore(true)}>{text.word("cancel")}</button>
@@ -308,11 +309,11 @@ function InputReview() {
       <aside className="panel inspector">
         <h2>{text.word("scope")}</h2>
         {catalog && <><p className="model-id">{catalog.modelId} · v{catalog.modelVersion}</p>
-          <p lang="en">{catalog.purpose}. {catalog.scope}.</p>
-          <p className="warning"><strong>{catalog.verification}</strong> {text.word("warning")}</p></>}
+          <p>{text.scope(catalog.profile)}</p>
+          <p className="warning"><strong>{text.ui("verification")}</strong> {text.ui("limited")} ({catalog.verification})</p></>}
         <div role="status" className="run-status">{busy ? text.word("busy") : accepted && !dirty ? text.word("approved") : ""}</div>
         {result && <section className="results">
-          <h2>{text.word("completed")}</h2>
+          <h2>{text.ui("result")}</h2>
           <dl>{resultRows(result.result, text).map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
           <details><summary>{text.word("next")}</summary>
             <dl>{result.input.fields.map(value => <div key={value.fieldId}><dt>{text.name(value.fieldId)}</dt>

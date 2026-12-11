@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+test.use({ locale: "ko-KR" });
+
 async function disableGpu(page: Page) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "gpu", { value: undefined });
@@ -14,13 +16,13 @@ async function disableGpu(page: Page) {
   });
 }
 
-const viewport = (page: Page) => page.getByRole("region", { name: "관측 뷰포트" });
+const viewport = (page: Page) => page.getByRole("region", { name: "관찰 화면" });
 const science = (page: Page) => page.getByRole("region", { name: "실험 결과" });
 
 async function run(page: Page, profile: string, name: string) {
-  await page.getByLabel("교육 예제").selectOption(profile);
-  await page.getByRole("button", { name: "실험 실행" }).click();
-  await expect(page.getByRole("status").filter({ hasText: name + " 완료" })).toBeVisible();
+  await page.getByLabel("실험 예제").selectOption(profile);
+  await page.getByRole("button", { name: "실험 시작" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "‘" + name + "’ 완료" })).toBeVisible();
   await science(page).getByText("계산 세부 정보", { exact: true }).click();
   return science(page).innerText();
 }
@@ -36,7 +38,7 @@ for (const base of ["/", "/Rocket-Laboratory/"]) {
     });
     await disableGpu(page);
     await page.goto(base + "render-check.html");
-    await expect(page.getByLabel("관찰 시점")).toBeEnabled();
+    await expect(page.getByLabel("보는 방향")).toBeEnabled();
     const result = await run(page, "circular-orbit", "원 궤도");
     expect(result).toContain("education.kepler-orbit v1");
     expect(result).toContain("LIMITED");
@@ -45,8 +47,8 @@ for (const base of ["/", "/Rocket-Laboratory/"]) {
     expect(result).toContain("2516");
 
     for (const view of ["side", "front", "top"]) {
-      await page.getByLabel("관찰 시점").selectOption(view);
-      await page.getByRole("button", { name: "객체 중심" }).click();
+      await page.getByLabel("보는 방향").selectOption(view);
+      await page.getByRole("button", { name: "물체를 화면 가운데로" }).click();
       await expect.poll(() => page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
         const { width, height } = canvas;
         return [...canvas.getContext("2d")!.getImageData(Math.floor(width / 2 + 2), Math.floor(height / 2 + 2), 1, 1).data];
@@ -66,10 +68,10 @@ for (const base of ["/", "/Rocket-Laboratory/"]) {
       const py = Math.floor(canvas.height / 2 + 37 * canvas.height / canvas.clientHeight);
       return [...ctx.getImageData(px, py, 1, 1).data];
     })).toEqual([140, 196, 255, 255]);
-    await page.getByLabel("테마").selectOption("light");
-    await page.getByText("그래픽 설정", { exact: true }).click();
-    await page.getByLabel("그래픽 품질").selectOption("low");
-    await page.getByLabel("그리드 표시").uncheck();
+    await page.getByLabel("색상 테마").selectOption("light");
+    await page.getByText("화면 표시 설정", { exact: true }).click();
+    await page.getByLabel("화면 표시 품질").selectOption("low");
+    await page.getByLabel("격자 표시").uncheck();
     await page.getByLabel("좌표축 표시").uncheck();
     await viewport(page).focus();
     await page.keyboard.press("ArrowRight");
@@ -101,11 +103,11 @@ test("preserves CPU results before and after Canvas initialization failure on a 
   });
   await page.setViewportSize({ width: 360, height: 720 });
   await page.goto("/render-check.html");
-  await expect(page.getByLabel("관찰 시점")).toBeEnabled();
+  await expect(page.getByLabel("보는 방향")).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  await expect(page.getByRole("heading", { name: "물체의 움직임 살펴보기" })).toBeVisible();
-  await expect(page.getByLabel("교육 예제")).toHaveValue("constant-force");
-  expect((await page.getByRole("button", { name: "실험 실행" }).boundingBox())!.y)
+  await expect(page.getByRole("heading", { name: "물체의 움직임을 2D로 보기" })).toBeVisible();
+  await expect(page.getByLabel("실험 예제")).toHaveValue("constant-force");
+  expect((await page.getByRole("button", { name: "실험 시작" }).boundingBox())!.y)
     .toBeLessThan((await viewport(page).boundingBox())!.y);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Rocket Laboratory" })).toBeFocused();
@@ -119,14 +121,14 @@ test("preserves CPU results before and after Canvas initialization failure on a 
   expect(terminal).toContain("COMPLETED");
   await page.addInitScript(() => Object.defineProperty(HTMLCanvasElement.prototype, "getContext", { value: () => null }));
   await page.reload();
-  await expect(page.getByText("Canvas 2D를 초기화할 수 없습니다.")).toBeVisible();
-  await expect(page.getByLabel("관찰 시점")).toBeDisabled();
+  await expect(page.getByText("이 브라우저에서 2D 화면을 열 수 없습니다. 실험을 시작하고 결과를 읽을 수 있습니다.")).toBeVisible();
+  await expect(page.getByLabel("보는 방향")).toBeDisabled();
   expect(await run(page, "constant-force", "일정한 힘으로 밀기")).toBe(withCanvas);
   expect(await page.locator("body").getAttribute("data-input")).toBe(input);
   expect(await page.locator("body").getAttribute("data-terminal")).toBe(terminal);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   const rotor = await run(page, "free-rotor", "제자리에서 회전");
-  expect(rotor).toContain("자세 (w, x, y, z)");
+  expect(rotor).toContain("물체의 방향과 기울기 (사원수 w, x, y, z)");
   expect(rotor).toContain("LIMITED");
 });
 
@@ -139,9 +141,9 @@ test("routes the remaining education fixtures through approved local inputs", as
 
 test("releases the Canvas buffer on loss and still delivers the next experiment", async ({ page }) => {
   await page.goto("/render-check.html");
-  await expect(page.getByLabel("관찰 시점")).toBeEnabled();
+  await expect(page.getByLabel("보는 방향")).toBeEnabled();
   await page.locator("canvas").evaluate(canvas => canvas.dispatchEvent(new Event("contextlost")));
-  await expect(page.getByText("Canvas 2D 연결이 끊어졌습니다.")).toBeVisible();
+  await expect(page.getByText("2D 화면이 멈췄습니다. 실험 결과는 계속 볼 수 있습니다. 화면을 복구하려면 페이지를 새로고침하세요.")).toBeVisible();
   expect(await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => [canvas.width, canvas.height])).toEqual([0, 0]);
   expect(await run(page, "elliptic-orbit", "타원 궤도")).toContain("education.kepler-orbit");
 });
@@ -175,7 +177,7 @@ test("renders on demand and releases listeners, buffer and scheduling on repeate
     expect(await page.locator("body").getAttribute("data-disconnected")).toBe(String(cycle));
     expect(await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => [canvas.width, canvas.height])).toEqual([0, 0]);
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
-    await expect(page.getByLabel("관찰 시점")).toBeEnabled();
+    await expect(page.getByLabel("보는 방향")).toBeEnabled();
     await expect.poll(() => page.locator("body").getAttribute("data-frames")).not.toBe(frames);
   }
   const frames = await page.evaluate(async () => {

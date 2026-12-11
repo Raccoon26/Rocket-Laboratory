@@ -4,6 +4,7 @@ import { bufferSize, initialCamera, move, project, qualities, zoom } from "./pro
 import type { Camera, Size } from "./projection";
 import { SnapshotConsumer } from "./scene";
 import { drawScene } from "./drawing";
+import type { DisplayLabels } from "./drawing";
 
 export type CanvasFailure = "initialization" | "drawing" | "context-lost";
 
@@ -16,6 +17,7 @@ export class CanvasRenderer implements SceneRenderer {
   #camera: Camera = initialCamera;
   #settings: RenderSettings = { view: "top", quality: "standard", theme: "dark", hiddenLayers: [] };
   #selected: string | null = null;
+  #labels: DisplayLabels | null = null;
   #pending: number | null = null;
   #lastDraw = -Infinity;
   #drag: { id: number; x: number; y: number } | null = null;
@@ -72,6 +74,11 @@ export class CanvasRenderer implements SceneRenderer {
     this.#invalidate();
   }
 
+  setLabels(labels: DisplayLabels) {
+    this.#labels = labels;
+    this.#invalidate();
+  }
+
   pan(x: number, y: number) {
     this.#camera = move(this.#camera, x, y);
     this.#invalidate();
@@ -109,7 +116,7 @@ export class CanvasRenderer implements SceneRenderer {
       if (this.canvas.width !== buffer.width) this.canvas.width = buffer.width;
       if (!buffer.width || !buffer.height) return;
       ctx.setTransform(buffer.width / this.#size.width, 0, 0, buffer.height / this.#size.height, 0, 0);
-      drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected);
+      drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels);
     } catch {
       this.#fail("drawing");
     }

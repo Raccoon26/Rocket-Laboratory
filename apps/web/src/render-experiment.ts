@@ -3,15 +3,9 @@ import type { FrameDefinition } from "@rocket-laboratory/contracts/science";
 import type { RenderSnapshot } from "@rocket-laboratory/contracts/render";
 import { CpuRuntimeError, CpuWorker } from "@rocket-laboratory/sim-worker/cpu";
 
-export const experiments = {
-  "constant-force": "일정한 힘으로 밀기",
-  "linear-damping": "저항으로 느려지기",
-  "free-rotor": "제자리에서 회전",
-  "gravity-pair": "서로 끌어당기는 두 물체",
-  "circular-orbit": "원 궤도",
-  "elliptic-orbit": "타원 궤도",
-} as const;
-export type Experiment = keyof typeof experiments;
+export const experiments = ["constant-force", "linear-damping", "free-rotor", "gravity-pair",
+  "circular-orbit", "elliptic-orbit"] as const;
+export type Experiment = typeof experiments[number];
 
 export const educationFrame = {
   version: 1, frameId: "education-inertial", originId: "education-origin",
@@ -46,13 +40,13 @@ export async function runExperiment(fixture: Experiment, signal: AbortSignal,
   try {
     await cpu.initialize();
     const { value: catalog } = await cpu.queryInputs({ kind: "catalog", profile: fixture });
-    if (catalog.kind !== "catalog" || !catalog.value.executable) throw new Error("교육 모델을 실행할 수 없습니다.");
+    if (catalog.kind !== "catalog" || !catalog.value.executable) throw new Error("exampleUnavailable");
     const { modelId, modelVersion, fields } = catalog.value;
     const { value: accepted } = await cpu.queryInputs({ kind: "validate", snapshot: {
       version: 1, profile: fixture, modelId, modelVersion,
       fields: fields.map(field => ({ fieldId: field.fieldId, unit: field.unit, value: field.defaultValue })),
     } });
-    if (accepted.kind !== "accepted") throw new Error("교육 입력 검증에 실패했습니다.");
+    if (accepted.kind !== "accepted") throw new Error("exampleInputs");
     signal.throwIfAborted();
     begin(cpu.runId);
     const config = {
@@ -75,7 +69,11 @@ export async function runExperiment(fixture: Experiment, signal: AbortSignal,
   }
 }
 
-export function experimentError(error: unknown): string {
-  if (error instanceof CpuRuntimeError) return error.details.kind + " · " + error.details.fault.code;
-  return error instanceof Error ? error.message : "교육 실험 실행 오류";
+export function experimentError(error: unknown): {
+  key: "exampleUnavailable" | "exampleInputs" | "experimentError";
+  code?: string;
+} {
+  if (error instanceof CpuRuntimeError) return { key: "experimentError", code: error.details.fault.code };
+  const reason = error instanceof Error ? error.message : "";
+  return { key: reason === "exampleUnavailable" || reason === "exampleInputs" ? reason : "experimentError" };
 }

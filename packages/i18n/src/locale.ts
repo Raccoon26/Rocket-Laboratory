@@ -1,5 +1,10 @@
 export const locales = ["en", "ja", "ko", "zh-Hans", "zh-Hant"] as const;
 export type Locale = typeof locales[number];
+export type Translation = readonly [en: string, ja: string, ko: string, simplified: string, traditional: string];
+
+export function translate(locale: Locale, entry: Translation): string {
+  return entry[locales.indexOf(locale)]!;
+}
 
 export const localeNames: Readonly<Record<Locale, string>> = {
   en: "English", ja: "日本語", ko: "한국어", "zh-Hans": "简体中文", "zh-Hant": "繁體中文",

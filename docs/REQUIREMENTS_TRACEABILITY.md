@@ -366,3 +366,13 @@
 | RL-V4-DESKTOP-PACKAGE | desktop | DEV-36 | DEV-35 | 격리된 환경 설치·업데이트·복구, 오프라인 시작·웹과 설치형 파일 왕복 및 배포 비용을 검증한다. | 계획 · [설계](DESKTOP_ARCHITECTURE.md) |
 
 [DEV-08 완료 보고서](DEV-08_COMPLETION.md)에 기존 RL-06-STATE, RL-06-VIEW2D, RL-05-GPU-FALLBACK, RL-13-UX, RL-13-RESPONSIVE의 해당 단계 증거를 연결한다.
+
+## DEV-08 후속 현지화 검증
+
+| 기존 요구사항 | 현재 화면의 증거 | 후속 검증 |
+| --- | --- | --- |
+| RL-16-LANGUAGES | 홈·입력/환경·2D·CPU/GPU의 en·ja·ko·zh-Hans·zh-Hant 카탈로그와 360 px 시험 | DEV-16 통합 언어 검수·오프라인 언어팩 |
+| RL-16-I18N | 공통 용어·키와 보간 변수, 언어 선택 유지 및 언어 전환 전후 입력·계산 결과 동등성 | DEV-16 제품 전역 교환 및 접근성 |
+| RL-V4-2D-REVIEW | Canvas/DOM 상태·오류·조작의 5개 언어와 키보드 레이블, 과학 결과 회귀 | M1 기기·지원 기술 전체 검증 |
+
+[완료 보고서](DEV-08_COMPLETION.md) · [상시 현지화 정책](LOCALIZATION.md)

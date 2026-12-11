@@ -1,56 +1,51 @@
-import { locales } from "./locale";
-import type { Locale } from "./locale";
-type Translation = readonly [string, string, string, string, string];
+import { translate } from "./locale";
+import type { Locale, Translation } from "./locale";
+import { experimentNames, fieldDefinitions, modelScopes } from "./experiments";
+import { uiText } from "./ui";
 
-const words = {
-  title: ["Scientific input review", "科学入力のプレビュー", "과학 입력 미리보기", "科学输入预览", "科學輸入預覽"],
+export const inputWords = {
   physics: ["Physics", "物理", "물리", "物理", "物理"],
   environment: ["Environment", "環境", "환경", "环境", "環境"],
-  model: ["Education model", "学習モデル", "교육 모델", "教学模型", "教學模型"],
+  "model": ["Choose a model","モデルを選択","모델 선택","选择模型","選擇模型"],
   fields: ["Input values", "入力値", "입력값", "输入值", "輸入值"],
-  scope: ["Model scope", "適用範囲", "모델 적용 범위", "模型范围", "模型範圍"],
+  "scope": ["Where this model applies","モデルの適用範囲","모델을 쓸 수 있는 범위","模型适用范围","模型適用範圍"],
   defaults: ["Restore defaults", "初期値に戻す", "기본값 복원", "恢复默认值", "恢復預設值"],
   cancel: ["Cancel edits", "編集を取り消す", "편집 취소", "取消编辑", "取消編輯"],
-  validate: ["Validate inputs", "入力を検証", "입력 검증", "验证输入", "驗證輸入"],
-  run: ["Run experiment", "実験を実行", "실험 실행", "运行实验", "執行實驗"],
-  query: ["View result", "結果を表示", "결과 조회", "查看结果", "查看結果"],
-  busy: ["Working…", "処理中…", "처리 중…", "正在处理…", "正在處理…"],
-  approved: ["Inputs verified", "入力を検証済み", "입력 검증 완료", "输入已验证", "輸入已驗證"],
-  completed: ["Result", "結果", "결과", "结果", "結果"],
-  warning: ["Limited verification. Use within the stated model scope.", "検証範囲に限りがあります。指定範囲で使用してください。", "검증 범위가 제한됩니다. 표시된 모델 범위에서 사용하세요.", "验证范围有限，请在指定模型范围内使用。", "驗證範圍有限，請在指定模型範圍內使用。"],
-  formatting: ["Use a decimal point or scientific notation (−1.2e3). Digit grouping is unavailable.", "小数点または指数表記（−1.2e3）を使用してください。桁区切りは使えません。", "소수점 또는 과학적 표기(−1.2e3)를 사용하세요. 자릿수 구분 기호는 허용하지 않습니다.", "使用小数点或科学计数法（−1.2e3）。请勿使用分组符。", "使用小數點或科學記號（−1.2e3）。請勿使用分組符。"],
+  "validate": ["Check inputs","入力値を確認","입력값 확인","检查输入值","檢查輸入值"],
+  "query": ["Show result","結果を表示","결과 보기","查看结果","顯示結果"],
+  "busy": ["Checking or calculating…","入力値の確認または計算中…","입력값을 확인하거나 계산하는 중…","正在检查输入或计算…","正在檢查輸入值或進行計算…"],
+  "approved": ["Inputs are ready","入力値を確認しました","입력값을 확인했습니다","输入值已检查","輸入值已檢查"],
+  "formatting": ["Use a decimal point or an exponent, such as −1.2e3. Leave out digit separators.","小数点や指数表記（−1.2e3 など）を使えます。桁区切りは入れないでください。","소수점이나 지수 표기(예: −1.2e3)를 사용하세요. 자릿수 구분 기호는 빼 주세요.","可以使用小数点或指数写法，例如 −1.2e3。请勿使用千位分隔符。","可以使用小數點或指數寫法，例如 −1.2e3。請勿加上千位分隔符號。"],
   default: ["Default", "初期値", "기본값", "默认值", "預設值"],
   range: ["Range", "範囲", "범위", "范围", "範圍"],
   unit: ["Unit", "単位", "단위", "单位", "單位"],
   issues: ["Check these inputs", "次の入力を確認", "다음 입력을 확인하세요", "检查以下输入", "檢查以下輸入"],
-  advanced: ["Advanced profile details", "詳細プロファイル設定", "고급 프로필 설정", "高级配置", "進階設定"],
-  rows: ["Gas profile rows", "気体プロファイルの行", "기체 프로필 행", "气体配置行", "氣體設定列"],
+  "advanced": ["More environment settings","環境の詳細設定","환경 세부 설정","更多环境设置","更多環境設定"],
+  "rows": ["Gas values by height","高さごとの気体の値","높이별 기체 값","各高度的气体数据","各高度的氣體資料"],
   row: ["Row", "行", "행", "行", "列"],
   addRow: ["Add row", "行を追加", "행 추가", "添加行", "新增列"],
   removeRow: ["Remove last row", "最後の行を削除", "마지막 행 삭제", "删除最后一行", "刪除最後一列"],
-  profileId: ["Profile ID", "プロファイル ID", "프로필 ID", "配置 ID", "設定檔 ID"],
+  "profileId": ["Environment ID","環境ID","환경 ID","环境标识","環境識別碼"],
   profileName: ["Name", "名前", "이름", "名称", "名稱"],
   description: ["Description", "説明", "설명", "描述", "描述"],
   weather: ["Weather illustration", "天候の表示", "기상 표현", "天气示意", "天氣示意"],
   unspecified: ["Unspecified", "未指定", "미지정", "未指定", "未指定"],
   clear: ["Clear", "晴れ", "맑음", "晴朗", "晴朗"],
   cloudy: ["Cloudy", "曇り", "흐림", "阴天", "陰天"],
-  next: ["Current experiment inputs", "実行時の入力", "실행에 사용한 입력", "本次实验的输入", "本次實驗的輸入"],
-  time: ["Time", "時間", "시간", "时间", "時間"],
-  position: ["Position", "位置", "위치", "位置", "位置"],
-  velocity: ["Velocity", "速度", "속도", "速度", "速度"],
-  orientation: ["Angle", "角度", "각도", "角度", "角度"],
+  "next": ["Inputs used for this result","この結果の入力値","이 결과에 사용한 입력값","得出此结果所用的输入值","得出這項結果所用的輸入值"],
+  orientation: ["Rotation angle", "回転角", "회전각", "转角", "轉角"],
+  "rowCount": ["Number of heights","設定した高さの数","설정한 높이 수","已设置的高度数量","已設定的高度數量"],
 } satisfies Record<string, Translation>;
 
-const issues = {
+export const inputIssues = {
   missing: ["Enter a value.", "値を入力してください。", "값을 입력하세요.", "请输入数值。", "請輸入數值。"],
-  incomplete: ["Complete the number or exponent.", "数値または指数を完成してください。", "숫자 또는 지수 표기를 완성하세요.", "请完整输入数值或指数。", "請完整輸入數值或指數。"],
+  "incomplete": ["Finish entering the number or exponent.","数値または指数の入力を最後まで続けてください。","숫자나 지수 표기를 끝까지 입력하세요.","请补全数值或指数。","請把數值或指數輸入完整。"],
   syntax: ["Enter a complete number without grouping or unit text.", "区切り文字や単位を含めずに数値を入力してください。", "구분 기호와 단위 문자 없이 숫자 전체를 입력하세요.", "请输入不含分组符和单位的完整数值。", "請輸入不含分組符及單位的完整數值。"],
   length: ["Enter at most 96 characters.", "96 文字以内で入力してください。", "96자 이내로 입력하세요.", "请输入不超过 96 个字符。", "請輸入不超過 96 個字元。"],
   overflow: ["Enter a smaller magnitude.", "絶対値を小さくしてください。", "절댓값을 줄이세요.", "请减小数值的绝对值。", "請減小數值的絕對值。"],
-  underflow: ["This nonzero value is too small to represent.", "ゼロでない値が小さすぎます。", "0이 아닌 값이 너무 작아 표현할 수 없습니다.", "此非零值太小，无法表示。", "此非零值太小，無法表示。"],
+  "underflow": ["This number is too close to zero. Enter a value farther from zero.","0に近すぎる数値です。0からもう少し離れた値を入力してください。","0에 너무 가까워 처리할 수 없습니다. 0에서 더 먼 값을 입력하세요.","这个数值离零太近，无法处理。请输入离零更远的值。","這個數值太接近零，無法處理。請輸入離零更遠的值。"],
   nonfinite: ["Enter a finite number.", "有限な数値を入力してください。", "유한한 숫자를 입력하세요.", "请输入有限数值。", "請輸入有限數值。"],
-  INVALID_UNIT: ["Choose one of the field's compatible units.", "項目に対応する単位を選択してください。", "이 물리량에 사용할 수 있는 단위를 선택하세요.", "请选择与字段兼容的单位。", "請選擇與欄位相容的單位。"],
+  "INVALID_UNIT": ["Select a unit from this field’s list.","この項目の一覧から単位を選んでください。","이 항목의 목록에서 단위를 선택하세요.","请从此输入项的列表中选择单位。","請從這個欄位的清單選擇單位。"],
   OUT_OF_RANGE: ["Enter a value inside the stated range.", "表示された範囲内の値を入力してください。", "표시된 범위 안의 값을 입력하세요.", "请输入指定范围内的数值。", "請輸入指定範圍內的數值。"],
   INVALID_RANGE: ["Check the stated bounds and related values.", "範囲と関連する値を確認してください。", "표시된 범위와 관련 값을 확인하세요.", "请检查范围和相关数值。", "請檢查範圍及相關數值。"],
   INVALID_SEQUENCE: ["Heights must increase from one row to the next.", "行の高さを昇順にしてください。", "높이를 행마다 증가하도록 입력하세요.", "各行高度必须递增。", "各列高度必須遞增。"],
@@ -58,29 +53,18 @@ const issues = {
   INVALID_ID: ["Check identifiers and select the matching model.", "識別子とモデルの組み合わせを確認してください。", "식별자와 적용 모델을 확인하세요.", "请核对标识符及对应模型。", "請核對識別碼及對應模型。"],
   DUPLICATE: ["Each input field may appear once.", "各項目は一度だけ入力できます。", "각 입력 필드는 한 번만 사용할 수 있습니다.", "每个输入字段只能出现一次。", "每個輸入欄位只能出現一次。"],
   LIMIT_EXCEEDED: ["Reduce the size of the input.", "入力サイズを減らしてください。", "입력 크기를 줄이세요.", "请缩小输入大小。", "請縮小輸入大小。"],
-  NUMERIC_ERROR: ["This number cannot be used in the selected unit or model.", "選択した単位またはモデルで扱えない数値です。", "선택한 단위 또는 모델에서 처리할 수 없는 값입니다.", "所选单位或模型无法处理此值。", "所選單位或模型無法處理此值。"],
-  idealGas: ["Check pressure = density × gas constant × absolute temperature.", "圧力＝密度×気体定数×絶対温度を確認してください。", "기압 = 밀도 × 비기체상수 × 절대온도를 확인하세요.", "请核对气压 = 密度 × 气体常数 × 绝对温度。", "請核對氣壓 = 密度 × 氣體常數 × 絕對溫度。"],
+  "NUMERIC_ERROR": ["The model cannot calculate with this value. Check the unit and the allowed range.","この値では計算できません。単位と入力範囲を確認してください。","이 값으로는 계산할 수 없습니다. 단위와 허용 범위를 확인하세요.","模型无法使用此值进行计算。请检查单位和允许的范围。","模型無法使用這個值計算。請檢查單位與允許範圍。"],
+  "idealGas": ["Check pressure = density × specific gas constant × absolute temperature.","圧力＝密度×比気体定数×絶対温度になるように値を確認してください。","기압 = 밀도 × 비기체상수 × 절대온도에 맞도록 값을 확인하세요.","请核对气压 = 密度 × 比气体常数 × 绝对温度。","請核對氣壓 = 密度 × 比氣體常數 × 絕對溫度。"],
   other: ["Check the field and its related inputs.", "項目と関連入力を確認してください。", "해당 필드와 관련 입력을 확인하세요.", "请检查此字段及相关输入。", "請檢查此欄位及相關輸入。"],
-  connection: ["The local calculation is unavailable. Try again.", "ローカル計算を使用できません。もう一度お試しください。", "로컬 계산을 사용할 수 없습니다. 다시 시도하세요.", "本地计算不可用，请重试。", "本機計算無法使用，請重試。"],
+  "connection": ["The calculation could not start on this device. Reload the page and try again.","この端末で計算を開始できませんでした。ページを再読み込みしてからやり直してください。","이 기기에서 계산을 시작하지 못했습니다. 페이지를 새로고침한 뒤 다시 시도하세요.","无法在此设备上开始计算。请刷新页面后重试。","無法在這部裝置上開始計算。請重新載入頁面後再試一次。"],
+  "profileName": ["Enter a name for this environment.","この環境の名前を入力してください。","이 환경의 이름을 입력하세요.","请输入此环境的名称。","請輸入這個環境的名稱。"],
+  "INVALID_PAYLOAD": ["Some inputs could not be read. Check the fields and try again.","一部の入力値を読み取れませんでした。入力項目を確認してからやり直してください。","일부 입력값을 읽지 못했습니다. 입력 항목을 확인하고 다시 시도하세요.","无法读取部分输入值。请检查输入项后重试。","無法讀取部分輸入值。請檢查欄位後再試一次。"],
 } satisfies Record<string, Translation>;
 
-const names: Record<string, Translation> = {
-  "constant-force": ["Constant force", "一定の力", "일정한 힘", "恒力", "恆力"],
-  "linear-damping": ["Linear damping", "線形減衰", "선형 감쇠", "线性阻尼", "線性阻尼"],
-  "free-rotor": ["Torque-free rotation", "無トルク回転", "무토크 회전", "无力矩转动", "無力矩轉動"],
-  "gravity-pair": ["Two fictional masses", "仮想の二質点", "두 가상 질점", "两个虚构质点", "兩個虛構質點"],
-  "circular-orbit": ["Circular reference motion", "円運動の参照例", "원운동 기준 예제", "圆周运动示例", "圓周運動範例"],
-  "elliptic-orbit": ["Elliptic reference motion", "楕円運動の参照例", "타원 운동 기준 예제", "椭圆运动示例", "橢圓運動範例"],
-  "geometric-atmosphere": ["Standard atmosphere · geometric", "標準大気・幾何高度", "표준 대기 · 기하 고도", "标准大气 · 几何高度", "標準大氣 · 幾何高度"],
-  "geopotential-atmosphere": ["Standard atmosphere · geopotential", "標準大気・ジオポテンシャル高度", "표준 대기 · 지오포텐셜 고도", "标准大气 · 位势高度", "標準大氣 · 位勢高度"],
-  wgs84: ["WGS84 reference ellipsoid", "WGS84 基準楕円体", "WGS84 기준 타원체", "WGS84 参考椭球", "WGS84 參考橢球"],
-  sphere: ["Mean-radius sphere", "平均半径の球", "평균 반지름 구", "平均半径球体", "平均半徑球體"],
-  "earth-spin": ["Synthetic rotation", "合成回転", "합성 자전", "合成自转", "合成自轉"],
-  "virtual-vacuum": ["Fictional vacuum", "仮想の真空", "가상 진공", "虚构真空", "虛構真空"],
-  "virtual-gas": ["Fictional ideal gas", "仮想の理想気体", "가상 이상기체", "虚构理想气体", "虛構理想氣體"],
+export const fieldNames: Record<string, Translation> = {
   mass: ["Mass", "質量", "질량", "质量", "質量"],
   force: ["Force along X", "X 軸方向の力", "X축 방향 힘", "X 轴方向的力", "X 軸方向的力"],
-  "damping-time": ["Damping time", "減衰時間", "감쇠 시간", "阻尼时间", "阻尼時間"],
+  "damping-time": ["Time to slow down (damping time)","減速の時間尺度（減衰時定数）","느려지는 시간 척도(감쇠 시간)","减速的时间尺度（阻尼时间常数）","減速的時間尺度（阻尼時間常數）"],
   "min-separation": ["Minimum center separation", "中心間の最小距離", "중심 간 최소 거리", "中心最小间距", "中心最小間距"],
   "spin-z": ["Angular velocity about Z", "Z 軸まわりの角速度", "Z축 각속도", "绕 Z 轴的角速度", "繞 Z 軸的角速度"],
   "geometric-altitude": ["Geometric altitude", "幾何高度", "기하 고도", "几何高度", "幾何高度"],
@@ -88,9 +72,9 @@ const names: Record<string, Translation> = {
   latitude: ["Latitude", "緯度", "위도", "纬度", "緯度"],
   longitude: ["Longitude", "経度", "경도", "经度", "經度"],
   height: ["Height above reference surface", "基準面からの高さ", "기준면 높이", "参考面以上高度", "參考面以上高度"],
-  "spin-time": ["Time since frame alignment", "座標軸整列からの時間", "합성 축 정렬 후 시간", "坐标轴对齐后的时间", "座標軸對齊後的時間"],
+  "spin-time": ["Time since the axes aligned","座標軸がそろってからの時間","좌표축이 일치한 뒤 흐른 시간","坐标轴对齐后经过的时间","座標軸對齊後經過的時間"],
   radius: ["Radius", "半径", "반지름", "半径", "半徑"],
-  "surface-gravity": ["Surface gravity", "表面重力", "표면 중력", "表面重力", "表面重力"],
+  "surface-gravity": ["Surface gravity acceleration","表面の重力加速度","표면 중력 가속도","表面重力加速度","表面重力加速度"],
   "gas-constant": ["Specific gas constant", "比気体定数", "비기체상수", "比气体常数", "比氣體常數"],
   "row-height": ["Height", "高さ", "높이", "高度", "高度"],
   "row-temperature": ["Absolute temperature", "絶対温度", "절대온도", "绝对温度", "絕對溫度"],
@@ -98,39 +82,29 @@ const names: Record<string, Translation> = {
   "row-density": ["Density", "密度", "밀도", "密度", "密度"],
 };
 
-const definitions: Readonly<Record<string, string>> = {
-  mass: "Inertial mass of the model's point particle.",
-  "education.two-body-gravity.mass": "Each of the two fictional bodies uses this mass.",
-  force: "Constant force component along the fixed laboratory X axis.",
-  "damping-time": "Time constant for the exponential decay of speed.",
-  "min-separation": "Lower separation bound for the centers of the two bodies.",
-  "spin-z": "Initial angular speed with the sign indicating direction about the principal Z axis.",
-  "geometric-altitude": "Distance above the standard sea-level reference surface.",
-  "geopotential-altitude": "Height expressed using standard gravity and potential energy per unit mass.",
-  latitude: "Signed north–south angle for the selected reference surface.",
-  longitude: "Signed angle east or west of the prime meridian.",
-  height: "Ellipsoidal or radial height for the selected reference surface.",
-  "spin-time": "Relative time starting when the two synthetic frames are aligned.",
-  radius: "Reference radius of the fictional body.",
-  "surface-gravity": "Independently specified fictional gravity at the surface.",
-  "gas-constant": "Pressure divided by the product of mass density and absolute temperature.",
-  "row-height": "Height of this gas row in the fictional column.",
-  "row-temperature": "Absolute thermodynamic temperature of this gas row.",
-  "row-pressure": "Static pressure of this gas row.",
-  "row-density": "Mass of gas per unit volume in this row.",
-};
+function byField<T>(table: Readonly<Record<string, T>>, key: string) {
+  const short = key.split(".").at(-1) ?? key;
+  if (Object.hasOwn(table, key)) return table[key];
+  return Object.hasOwn(table, short) ? table[short] : undefined;
+}
 
 export function inputText(locale: Locale) {
-  const index = locales.indexOf(locale);
-  function of(value: Translation) { return value[index] ?? value[0]; }
+  const ui = uiText(locale);
   return {
-    word: (key: keyof typeof words) => of(words[key]),
+    ui,
+    word: (key: keyof typeof inputWords) => translate(locale, inputWords[key]),
     name: (key: string) => {
-      const name = names[key] ?? names[key.split(".").at(-1)!];
-      return name ? of(name) : key;
+      const entry = byField(fieldNames, key);
+      return entry ? translate(locale, entry) : ui("unknownInput");
     },
-    definition: (key: string) => definitions[key] ?? definitions[key.split(".").at(-1)!],
-    issue: (key: string) => of(Object.hasOwn(issues, key) ? issues[key as keyof typeof issues] : issues.other),
+    profile: (key: keyof typeof experimentNames) => translate(locale, experimentNames[key]),
+    scope: (key: keyof typeof modelScopes) => translate(locale, modelScopes[key]),
+    definition: (key: string) => {
+      const entry = byField(fieldDefinitions, key);
+      return entry ? translate(locale, entry) : undefined;
+    },
+    issue: (key: string) => translate(locale, Object.hasOwn(inputIssues, key)
+      ? inputIssues[key as keyof typeof inputIssues] : inputIssues.other),
   };
 }
 export type InputText = ReturnType<typeof inputText>;

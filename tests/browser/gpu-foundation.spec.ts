@@ -20,7 +20,7 @@ for (const base of ["/", "/Rocket-Laboratory/"]) {
       await route.fulfill({ response: original, body });
     });
     await page.goto(base + "gpu-check.html");
-    await expect(page.getByRole("heading", { name: "Optional WebGPU check" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "GPU diagnostics" })).toBeVisible();
 
     const runCpu = async () => page.evaluate(async (config) => {
       const cpu = await window.gpuCheck.cpu();

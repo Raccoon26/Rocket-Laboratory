@@ -50,7 +50,7 @@ export const QuantityInput = memo(function QuantityInput({ field, fieldKey, draf
       </select> : <span className="fixed-unit">{field.unit}</span>}
     </div>
     <div className="field-help" id={id + "-help"}>
-      <div lang="en">{text.definition(field.fieldId)}</div>
+      <div>{text.definition(field.fieldId)}</div>
       {text.word("default")} {base.text} {base.unit}
       <span> · {text.word("range")} {range.minInclusive ? "[" : "("}{range.min}, {range.max}{range.maxInclusive ? "]" : ")"} {field.unit}</span>
     </div>

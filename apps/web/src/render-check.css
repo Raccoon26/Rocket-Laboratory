@@ -25,6 +25,7 @@ body { margin: 0; background: #111827; }
 }
 .page-header, .workspace, .experiment-panel { max-width: 1520px; margin-inline: auto; }
 .page-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.page-preferences { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 a { color: var(--accent); }
 h1 { margin: 4px 0 0; font-size: clamp(24px, 4vw, 36px); line-height: 1.2; }
 h2 { margin: 0 0 12px; font-size: 18px; }
@@ -38,7 +39,7 @@ p { margin: 12px 0 0; }
 .view-toolbar, .inspector section, details { padding: 12px; }
 .view-toolbar, .zoom-controls, .experiment-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .experiment-controls label { min-width: min(240px, 100%); }
-.experiment-controls select { max-width: 100%; }
+.experiment-controls select, .view-toolbar select { max-width: 100%; }
 .inspector section + section, details { border-top: 1px solid var(--edge); }
 label { display: grid; gap: 4px; }
 select, button, summary {
