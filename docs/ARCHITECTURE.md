@@ -80,3 +80,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-05 교육 모델
 
 `crates/physics`가 수학·과학 계약·수치해석을 사용해 등록된 독립 모델을 실행한다. 브라우저의 CPU WASM 모듈은 같은 Rust 모델의 마지막 승인 상태를 science-v1로 내보낸다. 교육 연산 경로는 WebGPU 또는 표시 계층에 의존하지 않는다. [모델 경계](CLASSICAL_PHYSICS.md)
+
+## DEV-06 독립 환경 조회
+
+`rocket_physics::environment`는 `rocket_math`와 `rocket_contracts`의 SI·좌표·상대시간을 사용한다. CPU Worker가 유휴 상태일 때 별도의 고정 길이 WASM 입력과 제한된 응답으로 조회한다. 수치 적분 상태, `ScienceState`, GPU 관리자 및 렌더러로의 의존성을 추가하지 않았다. [환경 모델 및 입력 범위](ENVIRONMENT_PHYSICS.md)

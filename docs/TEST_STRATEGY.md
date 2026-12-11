@@ -61,3 +61,7 @@ npm.cmd run test:browser -- tests/browser/compute-eligibility.spec.ts
 ## DEV-05 모델과 Worker 회귀
 
 Rust 기준 시험은 해석해·보존량·수렴·경계·오류를 검사한다. ABI 시험은 같은 교육 문제의 연속 네이티브 실행과 분할 결과, 출력 science-v1 및 작업량을 대조한다. Playwright는 루트와 하위 경로의 실제 WASM, 취소와 재개, 단독 CPU 동작을 확인한다. 대표 부하의 선택 측정은 `RL_DEV05_TIMING=1`로 실행한다. [검증 조건](DEV-05_COMPLETION.md)
+
+## DEV-06 환경 모델 검증
+
+Rust의 공식 표·독립 좌표·대기층 경계·가상 입력·ABI 검증과 실제 브라우저의 동일 데이터 대조를 유지한다. Playwright는 루트와 하위 경로에서 외부·GPU 자산 요청 0건과 기존 CPU 교육 적분을 검사한다. 로컬 대표 타이밍은 `RL_DEV06_TIMING=1`에서 같은 시험의 선택 표본만 기록한다. 환경 조회 시험은 물리 적분 및 GPU 시험에 추가한다. [검증 기준](ENVIRONMENT_PHYSICS.md)

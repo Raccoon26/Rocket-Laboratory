@@ -28,5 +28,8 @@ mod engine;
 #[cfg(feature = "engine")]
 mod education;
 
+#[cfg(feature = "engine")]
+mod environment;
+
 #[cfg(any(feature = "engine", feature = "simd"))]
 mod kernel;

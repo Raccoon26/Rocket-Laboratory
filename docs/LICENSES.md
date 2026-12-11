@@ -22,3 +22,7 @@ npm 감사는 알려진 레지스트리 종속성 권고를 대상으로 한다.
 ## DEV-02 Rust 직렬화 의존성
 
 계약 경계에 Serde와 serde_json을 추가해 직접 JSON 파서·직렬화 형식을 유지하는 부담을 줄였다. serde_json은 float_roundtrip을 사용한다. Serde·serde_json은 MIT 또는 Apache-2.0이고, 고정된 전이 항목은 MIT 또는 Apache-2.0 계열이며 memchr는 Unlicense 또는 MIT, unicode-ident는 Unicode-3.0 고지를 추가로 요구한다. Cargo metadata의 버전·라이선스 선언을 확인했다. 수학 crate와 기존 브라우저 smoke 런타임에는 새 의존성이 없다. [Serde](https://github.com/serde-rs/serde) · [Serde JSON](https://github.com/serde-rs/json)
+
+## DEV-06 과학 자료
+
+U.S. Standard Atmosphere 1976은 NASA NTRS 레코드에 미국 정부 저작물이며 공개 사용이 허용되는 것으로 표시되어 있다. Table I의 온도·압력·밀도 수치 5행만 독립 기준으로 보존한다. NGA·EPSG의 수치 정의와 예제, IERS의 프레임 구분과 NASA 설명을 인용하며 원문 PDF, 그림, 웹페이지 및 EPSG 데이터베이스는 자산으로 배포하지 않는다. 새 외부 라이브러리는 추가하지 않았고 기존 워크스페이스의 Serde를 직접 참조한다. [NTRS 권한 표시](https://ntrs.nasa.gov/citations/19770009539) · [행과 문서 출처](ENVIRONMENT_PHYSICS.md)

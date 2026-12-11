@@ -1,4 +1,6 @@
 import spec from "../spec/science-v1.json";
+import { ENVIRONMENT_OUTPUT_BYTES, validEnvironmentRequest, validEnvironmentSample } from "./environment";
+import type { EnvironmentRequest, EnvironmentSample } from "./environment";
 import { scienceStateContract } from "./science";
 import type { Fault, ScienceState } from "./science";
 
@@ -91,6 +93,7 @@ export interface Terminal {
 export type CommandBody =
   | { kind: "init"; simd: boolean }
   | { kind: "run"; config: RunConfig }
+  | { kind: "environment"; query: EnvironmentRequest }
   | { kind: "pause" | "resume" | "poll" | "checkpoint" | "cancel" | "close" }
   | { kind: "batch"; input: ArrayBuffer; mode: "scalar" | "auto" };
 export type ResponseBody =
@@ -98,6 +101,7 @@ export type ResponseBody =
   | { kind: "snapshot"; state: CpuState; last: Snapshot | null }
   | { kind: "report"; result: Terminal }
   | { kind: "batch"; output: ArrayBuffer; mode: "scalar" | "simd"; copyMs: number; computeMs: number; memoryBytes: number }
+  | { kind: "environment"; value: EnvironmentSample; computeMs: number; wireBytes: number; memoryBytes: number }
   | { kind: "rejected"; error: CpuFault };
 export type CpuCommand = Envelope & { body: CommandBody };
 export type CpuResponse = Envelope & { body: ResponseBody };
@@ -147,6 +151,7 @@ export function cpuCommand(v: unknown): CpuCommand | null {
   const b = v.body;
   if (shape(b, "kind", "simd") && b.kind === "init" && typeof b.simd === "boolean") return v as CpuCommand;
   if (shape(b, "kind", "config") && b.kind === "run" && validConfig(b.config)) return v as CpuCommand;
+  if (shape(b, "kind", "query") && b.kind === "environment" && validEnvironmentRequest(b.query)) return v as CpuCommand;
   if (shape(b, "kind", "input", "mode") && b.kind === "batch" && isBuffer(b.input, 16)
     && (b.mode === "scalar" || b.mode === "auto")) return v as CpuCommand;
   return shape(b, "kind") && typeof b.kind === "string"
@@ -238,6 +243,9 @@ export function cpuResponse(v: unknown): CpuResponse | null {
   if (shape(b, "kind", "output", "mode", "copyMs", "computeMs", "memoryBytes") && b.kind === "batch" && isBuffer(b.output, 8)
     && (b.mode === "scalar" || b.mode === "simd") && finite(b.copyMs) && b.copyMs >= 0
     && finite(b.computeMs) && b.computeMs >= 0 && count(b.memoryBytes, 16 * 1024 * 1024)) return v as CpuResponse;
+  if (shape(b, "kind", "value", "computeMs", "wireBytes", "memoryBytes") && b.kind === "environment"
+    && duration(b.computeMs) && count(b.wireBytes, ENVIRONMENT_OUTPUT_BYTES) && b.wireBytes > 0
+    && count(b.memoryBytes, 16 * 1024 * 1024) && b.memoryBytes > 0 && validEnvironmentSample(b.value)) return v as CpuResponse;
   if (shape(b, "kind", "error") && b.kind === "rejected" && validFault(b.error)) return v as CpuResponse;
   if (shape(b, "kind", "result") && b.kind === "report") {
     const t = b.result;

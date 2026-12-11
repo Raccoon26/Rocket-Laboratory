@@ -2,6 +2,8 @@ import engineUrl from "./generated/engine.wasm?url&no-inline";
 import simdUrl from "./generated/kernel-simd.wasm?url&no-inline";
 import { CPU_FIXTURES, cpuFault, MAX_BATCH_ROWS, MAX_EDUCATION_BYTES, validFault } from "@rocket-laboratory/contracts/cpu";
 import type { Capabilities, CpuFault, EducationSnapshot, RunConfig, Snapshot } from "@rocket-laboratory/contracts/cpu";
+import { ENVIRONMENT_INPUT_BYTES, ENVIRONMENT_OUTPUT_BYTES, validEnvironmentSample } from "@rocket-laboratory/contracts/environment";
+import type { EnvironmentRequest, EnvironmentSample } from "@rocket-laboratory/contracts/environment";
 
 type Kernel = {
   memory: WebAssembly.Memory;
@@ -23,9 +25,14 @@ type Engine = Kernel & {
   engine_education_snapshot_len(): number;
   engine_error_ptr(): number;
   engine_error_len(): number;
+  environment_input_ptr(): number;
+  environment_query(length: number): number;
+  environment_output_len(): number;
+  environment_reset(): void;
 };
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
+const encoder = new TextEncoder();
 type BatchMode = "scalar" | "auto";
 
 async function asset(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
@@ -207,6 +214,35 @@ export class WasmCpu {
     return cpuFault("WasmFault", "NUMERIC_ERROR", "wasm");
   }
 
+  queryEnvironment(query: EnvironmentRequest): { ok: true; value: EnvironmentSample; computeMs: number;
+    wireBytes: number; memoryBytes: number } | { ok: false; error: CpuFault } {
+    try {
+      const input = encoder.encode(JSON.stringify(query));
+      if (input.byteLength > ENVIRONMENT_INPUT_BYTES) {
+        return { ok: false, error: cpuFault("EnvironmentInput", "LIMIT_EXCEEDED", "environment.requestBytes") };
+      }
+      const inputPtr = this.core.environment_input_ptr();
+      if (!inputPtr) throw new Error("Missing environment input.");
+      new Uint8Array(this.core.memory.buffer, inputPtr, input.length).set(input);
+      const start = performance.now();
+      const output = this.core.environment_query(input.byteLength);
+      const computeMs = performance.now() - start;
+      const wireBytes = this.core.environment_output_len();
+      if (!output || !wireBytes) throw new Error("Missing environment output.");
+      const result: unknown = JSON.parse(text(this.core.memory, output, wireBytes, ENVIRONMENT_OUTPUT_BYTES));
+      if (typeof result === "object" && result !== null && Object.keys(result).length === 1) {
+        if ("Ok" in result && validEnvironmentSample(result.Ok)) {
+          return { ok: true, value: result.Ok, computeMs, wireBytes, memoryBytes: this.core.memory.buffer.byteLength };
+        }
+        if ("Err" in result) {
+          const error = { kind: "EnvironmentQuery", fault: result.Err };
+          if (validFault(error)) return { ok: false, error };
+        }
+      }
+    } catch { /* The transport failure does not mutate the integration session. */ }
+    return { ok: false, error: cpuFault("EnvironmentTransport", "NUMERIC_ERROR", "environment") };
+  }
+
   batch(input: ArrayBuffer, mode: BatchMode) {
     const core = mode === "auto" && input.byteLength >= 16 * 32_768 && this.simd ? this.simd : this.core;
     const selected = core === this.core ? "scalar" : "simd";
@@ -229,6 +265,7 @@ export class WasmCpu {
 
   dispose(): void {
     this.core.engine_reset();
+    this.core.environment_reset();
     this.core.kernel_release();
     this.simd?.kernel_release();
   }

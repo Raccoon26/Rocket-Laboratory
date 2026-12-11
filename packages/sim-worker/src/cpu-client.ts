@@ -1,7 +1,8 @@
 import { CPU_VERSION, MAX_BATCH_ROWS, cpuCommand, cpuFault, cpuResponse } from "@rocket-laboratory/contracts/cpu";
 import type { Capabilities, CommandBody, CpuCommand, CpuFault, CpuState, ResponseBody, RunConfig, Snapshot, Terminal } from "@rocket-laboratory/contracts/cpu";
+import type { EnvironmentRequest } from "@rocket-laboratory/contracts/environment";
 
-type MessageKind = "ack" | "snapshot" | "batch";
+type MessageKind = "ack" | "snapshot" | "batch" | "environment";
 type Reply<K extends MessageKind> = Extract<ResponseBody, { kind: K }>;
 type Pending = {
   accept(body: ResponseBody): void;
@@ -9,6 +10,7 @@ type Pending = {
 };
 type Active = { id: string; resolve(result: Terminal): void };
 export type BatchResult = Omit<Reply<"batch">, "kind" | "output"> & { values: Float64Array };
+export type EnvironmentResult = Omit<Reply<"environment">, "kind">;
 
 const requestTimeoutMs = 5_000;
 const runTimeoutMs = 30_000;
@@ -118,6 +120,21 @@ export class CpuWorker {
       computeMs: response.computeMs, memoryBytes: response.memoryBytes };
   }
 
+  async queryEnvironment(query: EnvironmentRequest): Promise<EnvironmentResult> {
+    if (this.#state !== "READY" || this.#active) {
+      throw new CpuRuntimeError(cpuFault("InvalidTransition", "INVALID_PAYLOAD", "state"));
+    }
+    const requestedKind = query?.body?.kind;
+    const reply = await this.#request({ kind: "environment", query }, "environment");
+    if (reply.value.kind !== requestedKind) {
+      const fault = cpuFault("UnexpectedReply", "INVALID_PAYLOAD", "environment");
+      this.#stop("FAILED", fault);
+      throw new CpuRuntimeError(fault);
+    }
+    const { value, computeMs, wireBytes, memoryBytes } = reply;
+    return { value, computeMs, wireBytes, memoryBytes };
+  }
+
   async dispose(): Promise<void> {
     try {
       if (this.#worker) await this.#request({ kind: "close" }, "ack");
@@ -136,7 +153,7 @@ export class CpuWorker {
     const command: CpuCommand = { protocolVersion: CPU_VERSION, runId: this.#runId, commandId: "c" + seq, seq, body };
     const fail = (kind: string) => new CpuRuntimeError(cpuFault(kind, "INVALID_PAYLOAD", "command"));
     if (!worker || !cpuCommand(command)) return Promise.reject(fail("InvalidCommand"));
-    if (this.#pending.size >= 4 || (body.kind === "batch" && this.#pending.size > 0)) {
+    if (this.#pending.size >= 4 || ((body.kind === "batch" || body.kind === "environment") && this.#pending.size > 0)) {
       return Promise.reject(fail("Backpressure"));
     }
     return new Promise((resolve, reject) => {

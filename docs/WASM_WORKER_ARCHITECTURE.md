@@ -72,3 +72,7 @@ Scalar, 비교용 SIMD, 격리된 독립 Worker Pool을 f64 참조와 대조했�
 ## DEV-05 교육 실행
 
 기존 ABI 1의 등록 문제 번호에 3~8을 추가했다. 기존 17개 f64 진행 요약과 기존 v2 Worker 명령을 보존한다. 교육 상태는 별도 ABI 읽기에서 최대 4 KiB의 검증된 JSON으로 전달한다. 같은 WASM에서 합성 또는 교육 중 하나의 실행 슬롯만 활성화된다. 일시정지·취소·작업량 제한은 기존 분할 실행을 사용한다. 모듈의 최대 선형 메모리는 16 MiB다. [실제 Worker 검증](DEV-05_COMPLETION.md)
+
+## DEV-06 유휴 Worker 환경 조회
+
+`CpuWorker.queryEnvironment`는 초기화된 READY 상태에서 한 건을 요청하며 실행 중에는 거부한다. 입력 JSON 8 KiB, 출력 4 KiB를 제한한다. 독립 WASM 조회는 입력을 사용 후 지우며 Worker 종료 시 ABI 버퍼를 해제한다. 출력 바이트·선형 메모리·ABI 실행 시간을 제공하며 적분·결과 스냅샷 발행을 호출하지 않는다. 전체 Worker 요청 시간은 호출 측 계측이다. [검증과 측정](DEV-06_COMPLETION.md)

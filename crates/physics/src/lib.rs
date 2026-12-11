@@ -1,5 +1,6 @@
 //! Independent classical educational models. All solver and wire values are CPU f64 SI.
 
+pub mod environment;
 mod equations;
 mod fixtures;
 mod metadata;

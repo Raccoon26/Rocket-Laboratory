@@ -40,3 +40,7 @@ npm run build
 ## DEV-04D 저사양 회귀
 
 Intel Core 3 N350과 7.68 GiB RAM에서 CPU 단일 Worker와 합성 GPU·독립 Pool을 검증했다. 저사양 설정의 관리자 직렬화와 4건·입력 2 MiB·예약 6 MiB 상한은 모의 동시 작업으로 확인했다. 4 GiB 실기기 성능은 후속 검증 대상이다. [시험 범위](DEV-04D_COMPLETION.md)
+
+## DEV-06 환경 조회
+
+한 건의 환경 조회에는 CPU Scalar와 로컬 자료만 필요하다. 조회용 별도 Worker·GPU·네트워크 요청을 추가하지 않았다. 기존 빌드 2개 작업, 테스트 동시성 1, Playwright Worker 1을 유지한다. 4 GiB 실기기의 확인은 후속 검증이다. [표본과 자원 사용](DEV-06_COMPLETION.md)

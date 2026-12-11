@@ -43,3 +43,13 @@
 | `education.kepler-orbit` | PM-04 | 1 | LIMITED | 원·타원 독립 해, 면적 속도와 주기, 10주기 위상·보존 오차 |
 
 PM-24의 기존 고정·적응 RK4 구현을 재사용했다. 집계는 상위 후보 UNVERIFIED 26개와 구현된 하위 모델 LIMITED 4개다. 하위 모델의 근거는 [적용 범위](CLASSICAL_PHYSICS.md)와 [구체적 검증 결과](DEV-05_COMPLETION.md)에 있다.
+
+## DEV-06 구현 항목
+
+| 상위 후보 | 세부 ID | 범위 및 유형 | 상태 |
+| --- | --- | --- | --- |
+| PM-16 | `environment.ussa1976-lower` v1 | 하층 표준 건조 대기 근사, Z 0~80 km | LIMITED |
+| PM-17 | `environment.earth-shape` v1 | 정적 WGS84와 평균 반지름 구의 지도 기하 | LIMITED |
+| PM-17 | `environment.nominal-earth-spin` v1 | 합성 프레임의 0~7일 균일 회전 교육 근사 | LIMITED |
+
+가상 환경 `environment.virtual-profile` v1의 LIMITED는 입력 계약과 일관성 검사에 해당하며 물리 모델 집계에서 제외한다. DEV-05의 하위 모델 4개와 DEV-06의 하위 모델 3개가 LIMITED다. 상위 후보 26개는 모두 UNVERIFIED다. VALIDATED와 EXPERIMENTAL은 각각 0개다. PM-06·07에는 정지 물성 데이터와 단위 경계만 제공한다. [근거 및 한계](ENVIRONMENT_PHYSICS.md)
