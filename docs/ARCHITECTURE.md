@@ -60,3 +60,7 @@ Renderer는 초기화, 스냅샷 구독, resize, 카메라 적용, draw 및 disp
 ## DEV-04 브라우저 실행 경계
 
 `packages/sim-worker/cpu`는 전용 Worker 생성과 CPU v2 명령을 관리한다. Worker에서 `crates/wasm`의 비공유 메모리 ABI를 통해 `crates/numerics`를 호출한다. 호스트는 요청형 최신 스냅샷과 최종 결과를 수신한다. DEV-04에서 동일 실행의 중복 명령은 재실행 없이 구조화 순번 오류를 반환한다. 오류나 종료 후에는 새 Worker 세대를 생성한다. [실행 상태와 모듈 경계](WASM_WORKER_ARCHITECTURE.md)
+
+## DEV-04A 선택 장치 경계
+
+`packages/compute-gpu`는 WebGPU 어댑터·장치·합성 점검·수명 주기를 담당한다. 검증 진입점에서 요청할 때 가져오며 전용 GPU 검증 Worker의 수명은 CPU Worker와 분리한다. GPU 모듈은 과학 상태와 모델별 실행 경로를 변경하지 않는다. [WebGPU 실행 기반](WEBGPU_FOUNDATION.md)

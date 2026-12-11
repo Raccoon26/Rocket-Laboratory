@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 const port = process.env.RL_SMOKE_PORT ?? "4173";
 const origin = "http://127.0.0.1:" + port;
 const channel = process.env.RL_BROWSER_CHANNEL;
+const realWebGpu = process.env.RL_REAL_WEBGPU === "1";
 
 export default defineConfig({
   testDir: "./tests/browser",
@@ -14,7 +15,8 @@ export default defineConfig({
   use: {
     baseURL: origin,
     ...(channel ? { channel } : {}),
-    launchOptions: { args: ["--disable-gpu"] },
+    headless: process.env.RL_BROWSER_HEADED !== "1",
+    launchOptions: { args: realWebGpu ? [] : ["--disable-gpu"] },
     serviceWorkers: "block",
     screenshot: "off",
     video: "off",
