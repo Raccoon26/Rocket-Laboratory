@@ -2,7 +2,7 @@
 
 ## 판정과 사용 방법
 
-로컬 조립 편집을 구현했다. 구현 PR과 GitHub CI, main 동기화 및 생성물 정리를 확인한 뒤 최종 판정을 기록한다.
+**PASS.** 필수 검증과 GitHub CI, 구현 PR 병합, main 동기화 및 생성물 정리를 완료했다. DEV-09C 착수 조건을 충족했다.
 
 `npm run dev`를 실행하고 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 **새 로켓 만들기 → 단 추가 → 부품 모음**으로 시작한다. **위치 바꾸기**에서 직접 입력하거나 **화면에서 부품 옮기기**로 배치한다. 최종 제품 UI는 사용자 디자인 검토 대기다. [조작 방법과 데이터 정책](ASSEMBLY_EDITOR.md)
 
@@ -56,4 +56,19 @@ Canvas는 GPU 비활성 Edge, 800×460 CSS px와 저화질 설정에서 36회 �
 
 ## GitHub·정리·후속 단계
 
-구현 PR 번호와 CI 결과, 병합 커밋, 동일 경로의 정리 전후 파일 수와 바이트, Rust 빌드 캐시 잔존량 및 DEV-09C 착수 상태는 검증이 끝난 후 기록한다.
+[구현 PR #22](https://github.com/Raccoon26/Rocket-Laboratory/pull/22)에서 작업 커밋 `cdf434446b049b77cbbb0ab2be697462ecd9f7d9`의 [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48802643870)가 성공했다. 웹 코드, Rust, WASM 및 정적 빌드, Linux Chromium, Git 검사를 확인했다. 구현 CI Artifact는 0개다. Ready for review와 실제 검토·브랜치 정책을 확인했고, GitHub에서 이 PR의 자동 병합을 활성화할 수 없어 모든 조건을 확인한 후 정상 병합했다. 병합 커밋은 `a0ce31e9b18f7fca88789ef5de47c2c3dcf2fdbc`이다.
+
+시작 시 Rust 빌드 캐시가 없었다. 병합 후 로컬 main을 fast-forward하고 Cargo 기본 경로와 WASM의 명시 경로가 모두 `E:\Rocket-Laboratory\target`임을 확인했다. `cargo clean` 후 프로젝트 생성 파일을 정리했다. 아래 값은 같은 경로에서 잰 파일 수 및 파일 길이(바이트)다.
+
+| 경로 | 정리 전 파일 | 정리 전 바이트 | 정리 후 파일 | 정리 후 바이트 |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,975,032 | 0 | 0 |
+| `dist` | 74 | 2,264,736 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 1,784 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 52 | 1,041,053 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 합계 | 2,804 | 670,874,351 | 0 | 0 |
+
+파일 2,804개를 삭제해 670,874,351바이트를 확보했다. **Rust 빌드 캐시와 증분 데이터 잔존량은 0바이트**다. 테스트 임시 폴더는 실행 직후 정리했고, 설치된 npm/Cargo 의존성, 도구체인, 소스·lockfile, 검증 파일과 사용자 데이터는 제외했다. 정리 뒤 로컬 빌드나 테스트를 실행하지 않았다.
