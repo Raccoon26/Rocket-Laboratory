@@ -46,3 +46,7 @@ DEV-09B는 v1과 v2를 같은 검증기로 읽고, 슬롯마다 한 부품을 �
 ## 독립 실험 참조
 
 ScienceLinks v1은 기체 외형에 대한 별도 참조다. v1·v2 조립 JSON과 기존 외형 위치 및 방향의 의미는 유지한다. 기체를 복제하면 복제본에서 실험을 새로 연결할 수 있다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)
+
+## 관찰 설정과 외형 문서
+
+표시 변환은 가시 부품 ID와 공통 장면을 참조한다. 관찰 방식과 확대·이동 상태는 VehicleDesign v1·v2의 직렬화 및 visualRevision에 포함되지 않는다. [관찰 계약](VEHICLE_VIEW_MODES.md) · [검증 기록](DEV-09E_COMPLETION.md)

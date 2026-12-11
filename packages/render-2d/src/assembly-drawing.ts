@@ -1,5 +1,6 @@
-import type { Layer, RenderSettings, View } from "@rocket-laboratory/contracts/render";
-import type { AssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
+import { vehicleViewLimits } from "@rocket-laboratory/contracts/vehicle-view";
+import type { DisplayPart, VehiclePresentation } from "@rocket-laboratory/contracts/vehicle-view";
+import type { Layer, View } from "@rocket-laboratory/contracts/render";
 import { project } from "./projection";
 import type { Camera, Point, Size } from "./projection";
 
@@ -8,8 +9,26 @@ export interface AssemblyLabels {
   readonly scale: (units: number) => string;
 }
 
+interface ProjectedPart {
+  readonly item: DisplayPart;
+  readonly points: readonly Point[];
+  readonly hull: readonly Point[];
+  readonly outline: Path2D;
+  readonly fill: Path2D;
+  readonly wire?: Path2D;
+  readonly center: Point;
+  readonly bounds: { left: number; right: number; top: number; bottom: number };
+}
+
+export interface ProjectedAssembly {
+  readonly shapes: readonly ProjectedPart[];
+  readonly centers: ReadonlyMap<string, Point>;
+  readonly sectionX: number;
+}
+
 export interface AssemblyDisplay {
-  readonly scene: AssemblyScene;
+  readonly view: VehiclePresentation;
+  readonly projected: ProjectedAssembly;
   readonly selected: string | null;
   readonly selectedParts?: ReadonlySet<string>;
   readonly gridStep?: number;
@@ -18,14 +37,7 @@ export interface AssemblyDisplay {
 
 const depthAxis: Record<View, 0 | 1 | 2> = { side: 1, front: 0, top: 2 };
 
-function drawingOrder(scene: AssemblyScene, view: View) {
-  const axis = depthAxis[view];
-  const direction = view === "side" ? -1 : 1;
-  return scene.parts.filter(part => part.visible && part.appearance)
-    .sort((a, b) => direction * (a.position[axis] - b.position[axis]));
-}
-
-function silhouette(points: Point[]): Point[] {
+function silhouette(points: readonly Point[]): Point[] {
   const ordered = points.toSorted((a, b) => a.x - b.x || a.y - b.y);
   const cross = (a: Point, b: Point, c: Point) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
   function edge(sorted: readonly Point[]) {
@@ -40,16 +52,85 @@ function silhouette(points: Point[]): Point[] {
   return [...edge(ordered), ...edge(ordered.toReversed())];
 }
 
-function traceFaces(ctx: CanvasRenderingContext2D, projected: readonly Point[], faces: readonly (readonly number[])[]) {
-  ctx.beginPath();
+function trace(path: Path2D, points: readonly Point[]) {
+  path.moveTo(points[0]!.x, points[0]!.y);
+  for (let i = 1; i < points.length; i++) path.lineTo(points[i]!.x, points[i]!.y);
+  path.closePath();
+}
+
+function facePath(points: readonly Point[], faces: readonly (readonly number[])[]) {
+  const path = new Path2D();
   for (const face of faces) {
-    const polygon = face.map(index => projected[index]!);
+    const polygon = face.map(index => points[index]!);
     const area = polygon.reduce((sum, point, index) => {
       const next = polygon[(index + 1) % polygon.length]!;
       return sum + point.x * next.y - point.y * next.x;
     }, 0);
-    if (area !== 0) trace(ctx, area > 0 ? polygon : polygon.reverse(), false);
+    if (area !== 0) trace(path, area > 0 ? polygon : polygon.reverse());
   }
+  return path;
+}
+
+function wirePath(points: readonly Point[], faces: readonly (readonly number[])[]) {
+  const path = new Path2D();
+  const edges = new Set<number>();
+  for (const face of faces) {
+    for (let i = 0; i < face.length; i++) {
+      const a = face[i]!;
+      const b = face[(i + 1) % face.length]!;
+      const key = Math.min(a, b) * points.length + Math.max(a, b);
+      if (edges.has(key)) continue;
+      edges.add(key);
+      path.moveTo(points[a]!.x, points[a]!.y);
+      path.lineTo(points[b]!.x, points[b]!.y);
+      if (edges.size === vehicleViewLimits.edgesPerPart) return path;
+    }
+  }
+  return path;
+}
+
+export function projectAssembly(display: VehiclePresentation, view: View, size: Size, camera: Camera): ProjectedAssembly {
+  const axis = depthAxis[view];
+  const direction = view === "side" ? -1 : 1;
+  const depth = (part: DisplayPart) => part.source.position[axis] + part.offset[axis];
+  const centers = new Map<string, Point>();
+  const shapes: ProjectedPart[] = [];
+  let cutLeft = Infinity;
+  let cutRight = -Infinity;
+  for (const item of display.parts.toSorted((a, b) => direction * (depth(a) - depth(b)))) {
+    const part = item.source;
+    const [dx, dy, dz] = item.offset;
+    const center = project([part.position[0] + dx, part.position[1] + dy, part.position[2] + dz], view, size, camera);
+    if (!center) continue;
+    centers.set(part.id, center);
+    if (!part.appearance) continue;
+    const points = part.appearance.vertices.map(([x, y, z]) => project([x + dx, y + dy, z + dz], view, size, camera)!);
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const { x, y } of points) {
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+    if (item.affected && display.settings.mode === "cutaway") {
+      cutLeft = Math.min(cutLeft, left);
+      cutRight = Math.max(cutRight, right);
+    }
+    const hull = silhouette(points);
+    if (hull.length < 3) continue;
+    const outline = new Path2D();
+    trace(outline, hull);
+    const faces = part.appearance.faces;
+    const wire = display.settings.mode === "wireframe" && item.affected;
+    const fill = faces && !wire ? facePath(points, faces) : outline;
+    shapes.push({ item, points, hull, outline, fill, center, bounds: { left, right, top, bottom },
+      ...(wire && { wire: faces ? wirePath(points, faces) : outline }) });
+  }
+  const sectionX = Number.isFinite(cutLeft) ? cutLeft + (cutRight - cutLeft) * display.settings.section / 100 : 0;
+  return { shapes, centers, sectionX };
 }
 
 function contains(outline: readonly Point[], target: Point) {
@@ -63,74 +144,135 @@ function contains(outline: readonly Point[], target: Point) {
   return inside;
 }
 
-export function pickAssembly(scene: AssemblyScene, target: Point, view: View, size: Size, camera: Camera) {
-  for (const part of drawingOrder(scene, view).reverse()) {
-    const appearance = part.appearance!;
-    const points = appearance.vertices.map(vertex => project(vertex, view, size, camera)!);
-    if (appearance.faces
-      ? appearance.faces.some(face => contains(face.map(i => points[i]!), target))
-      : contains(silhouette(points), target)) return part.id;
+export function pickAssembly(projected: ProjectedAssembly, target: Point) {
+  for (let i = projected.shapes.length - 1; i >= 0; i--) {
+    const { item, points, hull } = projected.shapes[i]!;
+    const faces = item.source.appearance?.faces;
+    if (faces ? faces.some(face => contains(face.map(index => points[index]!), target)) : contains(hull, target)) return item.source.id;
   }
   return null;
 }
 
-export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDisplay, size: Size,
-  camera: Camera, settings: RenderSettings, accent: string, text: (label: string, x: number, y: number, maxWidth: number) => void,
-  visible: (layer: Layer) => boolean) {
-  const { scene, selected, selectedParts, labels } = display;
-  const shapes = drawingOrder(scene, settings.view);
-  const selectedPaths: Point[][] = [];
-  for (const part of shapes) {
-    const appearance = part.appearance!;
-    const projected = appearance.vertices.flatMap(vertex => project(vertex, settings.view, size, camera) ?? []);
-    if (!projected.length || projected.every(point => point.x < 0) || projected.every(point => point.x > size.width)
-      || projected.every(point => point.y < 0) || projected.every(point => point.y > size.height)) continue;
-    const path = silhouette(projected);
-    if (path.length < 3) continue;
-    if (appearance.faces) traceFaces(ctx, projected, appearance.faces);
-    else trace(ctx, path);
-    ctx.fillStyle = appearance.color;
-    if (appearance.surface === "metal" || appearance.surface === "ceramic" || appearance.surface === "reflective") {
-      const xs = path.map(point => point.x);
-      const sheen = ctx.createLinearGradient(Math.min(...xs), 0, Math.max(...xs), 0);
-      sheen.addColorStop(0, appearance.color);
-      sheen.addColorStop(0.45, { metal: "#B9C4CF", ceramic: "#F5E8D6", reflective: "#F3F6FC" }[appearance.surface]);
-      sheen.addColorStop(1, appearance.color);
-      ctx.fillStyle = sheen;
-    }
-    ctx.fill();
-    if (!appearance.faces) {
-      ctx.strokeStyle = appearance.surface === "gloss" ? "#F3F6FC" : "#283B53";
-      ctx.stroke();
-    }
-    if (appearance.logoId) {
-      const center = project(part.position, settings.view, size, camera)!;
-      ctx.fillStyle = "#182234";
-      ctx.fillRect(center.x - 4, center.y - 4, 8, 8);
-      ctx.strokeStyle = "#F3F6FC";
-      ctx.strokeRect(center.x - 4, center.y - 4, 8, 8);
+function drawSurface(ctx: CanvasRenderingContext2D, shape: ProjectedPart) {
+  const appearance = shape.item.source.appearance!;
+  const { left, right } = shape.bounds;
+  ctx.fillStyle = appearance.color;
+  if (appearance.surface === "metal" || appearance.surface === "ceramic" || appearance.surface === "reflective") {
+    const sheen = ctx.createLinearGradient(left, 0, right, 0);
+    sheen.addColorStop(0, appearance.color);
+    sheen.addColorStop(0.45, { metal: "#B9C4CF", ceramic: "#F5E8D6", reflective: "#F3F6FC" }[appearance.surface]);
+    sheen.addColorStop(1, appearance.color);
+    ctx.fillStyle = sheen;
+  }
+  ctx.fill(shape.fill);
+  if (!appearance.faces) {
+    ctx.strokeStyle = appearance.surface === "gloss" ? "#F3F6FC" : "#283B53";
+    ctx.stroke(shape.outline);
+  }
+  if (appearance.logoId) {
+    const { x, y } = shape.center;
+    ctx.fillStyle = "#182234";
+    ctx.fillRect(x - 4, y - 4, 8, 8);
+    ctx.strokeStyle = "#F3F6FC";
+    ctx.strokeRect(x - 4, y - 4, 8, 8);
+  }
+}
+
+function drawGuides(ctx: CanvasRenderingContext2D, display: AssemblyDisplay, accent: string) {
+  const { mode, connections, spread } = display.view.settings;
+  if (!connections || (mode !== "exploded" && mode !== "cutaway") || (mode === "exploded" && spread === 0)) return;
+  const { centers } = display.projected;
+  ctx.save();
+  ctx.strokeStyle = accent;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  for (const item of display.view.parts) {
+    if (!item.affected || item.source.parentId === null) continue;
+    const a = centers.get(item.source.id);
+    const b = centers.get(item.source.parentId);
+    if (!a || !b) continue;
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDisplay, size: Size, pan: Point, accent: string,
+  text: (label: string, x: number, y: number, maxWidth: number) => void, visible: (layer: Layer) => boolean) {
+  const { selected, selectedParts, labels } = display;
+  const { mode, opacity } = display.view.settings;
+  const { shapes, sectionX } = display.projected;
+  const selectedPaths: Path2D[] = [];
+  const inView = shapes.filter(({ bounds }) => bounds.right + pan.x >= 0 && bounds.left + pan.x <= size.width
+    && bounds.bottom + pan.y >= 0 && bounds.top + pan.y <= size.height);
+  ctx.save();
+  ctx.translate(pan.x, pan.y);
+  for (const shape of inView) {
+    const { item, outline, wire, bounds } = shape;
+    const part = item.source;
+    if (wire) {
+      ctx.strokeStyle = accent;
+      ctx.stroke(wire);
+    } else if (mode === "cutaway" && item.affected) {
+      if (sectionX > bounds.left) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-pan.x, -pan.y, Math.max(0, sectionX + pan.x), size.height);
+        ctx.clip();
+        drawSurface(ctx, shape);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke(outline);
+      ctx.restore();
+    } else if (mode === "transparent" && item.affected) {
+      ctx.globalAlpha = opacity / 100;
+      drawSurface(ctx, shape);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = accent;
+      ctx.stroke(outline);
+    } else {
+      drawSurface(ctx, shape);
     }
     if (selectedParts
       ? selectedParts.has(part.id) || part.ancestors.some(id => selectedParts.has(id))
-      : selected && (part.id === selected || part.ancestors.includes(selected))) selectedPaths.push(path);
+      : selected && (part.id === selected || part.ancestors.includes(selected))) selectedPaths.push(outline);
+  }
+  drawGuides(ctx, display, accent);
+  if (mode === "cutaway" && sectionX + pan.x > 0 && sectionX + pan.x < size.width && inView.some(shape => shape.item.affected)) {
+    ctx.save();
+    ctx.strokeStyle = accent;
+    ctx.setLineDash([8, 5]);
+    ctx.beginPath();
+    ctx.moveTo(sectionX, 28 - pan.y);
+    ctx.lineTo(sectionX, size.height - 26 - pan.y);
+    ctx.stroke();
+    ctx.restore();
   }
   if (visible("selection") && selectedPaths.length) {
     ctx.save();
     ctx.lineWidth = 3;
     ctx.strokeStyle = accent;
     ctx.setLineDash([7, 3]);
-    for (const path of selectedPaths) { trace(ctx, path); ctx.stroke(); }
+    for (const path of selectedPaths) ctx.stroke(path);
     ctx.restore();
-    if (visible("labels") && labels && size.width >= 140) {
-      const part = scene.parts.find(item => item.id === selected);
-      if (part) text(labels.part(part.id, part.name), 12, 20, size.width - 54);
+  }
+  ctx.restore();
+  if (visible("selection") && selectedPaths.length && visible("labels") && labels && size.width >= 140) {
+    const part = display.view.parts.find(item => item.source.id === selected)?.source;
+    if (part) text(labels.part(part.id, part.name), 12, 20, size.width - 54);
+  }
+  if (mode === "exploded" && labels && visible("labels") && size.width >= 200) {
+    for (const { item, center } of inView.filter(shape => shape.item.affected).slice(0, vehicleViewLimits.labels)) {
+      const x = center.x + pan.x;
+      const y = center.y + pan.y;
+      const maxWidth = size.width - x - 8;
+      if (maxWidth > 20 && y >= 35 && y < size.height - 35) {
+        text(labels.part(item.source.id, item.source.name), x + 6, y - 6, maxWidth);
+      }
     }
   }
-}
-
-function trace(ctx: CanvasRenderingContext2D, path: readonly Point[], begin = true) {
-  if (begin) ctx.beginPath();
-  ctx.moveTo(path[0]!.x, path[0]!.y);
-  for (const point of path.slice(1)) ctx.lineTo(point.x, point.y);
-  ctx.closePath();
 }

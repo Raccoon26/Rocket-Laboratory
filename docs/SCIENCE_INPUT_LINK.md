@@ -42,3 +42,7 @@
 - 기존 일반 과학 교육 모델에만 연결한다. 검증 상태와 제품 GPU 가속 승인 수는 기존 모델 등록부와 적격성 문서가 정한다.
 
 [입력 계약](PHYSICS_INPUT_SYSTEM.md) · [조립 편집](ASSEMBLY_EDITOR.md) · [교육 자료](PROPULSION_EDUCATION.md) · [검증 및 성능](DEV-09D_COMPLETION.md)
+
+## 관찰 모드의 승인 값
+
+질량과 힘 보기는 연결 실험의 승인 입력, 단위와 모델 검증 범위를 읽는다. 온도 안내는 독립 환경 조회로 연결한다. 공통 실험 결과 화면은 현재 관찰 방식과 독립적으로 표시한다. [관찰 계약](VEHICLE_VIEW_MODES.md) · [검증 기록](DEV-09E_COMPLETION.md)

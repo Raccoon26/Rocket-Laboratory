@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { RenderSettings } from "@rocket-laboratory/contracts/render";
 import type { AssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
+import type { VehicleViewSettings } from "@rocket-laboratory/contracts/vehicle-view";
 import type { CanvasRenderer } from "@rocket-laboratory/render-2d";
 
 interface CanvasInputs {
   scene: AssemblyScene;
   labels: { part: (id: string, name: string) => string; scale: (units: number) => string };
   settings: RenderSettings;
+  view: VehicleViewSettings;
   ids: readonly string[];
   primary: string | null;
   placementMode: boolean;
@@ -18,6 +20,7 @@ function sync(instance: CanvasRenderer, input: CanvasInputs) {
   instance.setAssembly(input.scene);
   instance.setAssemblyLabels(input.labels);
   instance.selectAssemblyParts(input.ids, input.primary);
+  instance.setAssemblyView(input.view);
   instance.setPlacementMode(input.placementMode, input.gridStep);
 }
 

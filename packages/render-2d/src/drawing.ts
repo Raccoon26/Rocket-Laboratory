@@ -98,7 +98,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: Size, camera: Cam
     }
   }
 
-  if (assembly && visible("objects")) drawAssembly(ctx, assembly, size, camera, settings, colors.primary, text, visible);
+  if (assembly && visible("objects")) drawAssembly(ctx, assembly, size, camera, colors.primary, text, visible);
 
   if (visible("scale") && width >= 115 && height >= 65) {
     const bar = scale(camera.zoom, Math.min(100, width / 3), false);

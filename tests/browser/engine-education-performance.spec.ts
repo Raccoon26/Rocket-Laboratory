@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { EngineEducationInput } from "@rocket-laboratory/contracts/engine-education";
-import type { VehicleDesign, VehiclePart, VehicleResult, VisualSlot } from "@rocket-laboratory/contracts/vehicle";
+import type { VehicleResult } from "@rocket-laboratory/contracts/vehicle";
+import { educationAssemblyFixture } from "./education-assembly-fixture";
 
 test.use({ locale: "en-US" });
 
@@ -30,28 +31,10 @@ test("measures engine education data, bounded transactions and the 128-part CPU 
   const { editAssembly, startAssemblyHistory, recordAssembly, recordEngineSetting, assemblyHistorySize } =
     await import("@rocket-laboratory/contracts/assembly-editor");
   const { buildAssemblyScene } = await import("@rocket-laboratory/contracts/vehicle-scene");
-  const { vehicleFixture } = await import("@rocket-laboratory/contracts/vehicle-fixtures");
   const { cloneVehicle, encodeVehicle } = await import("@rocket-laboratory/contracts/vehicle");
-  const fixture = vehicleFixture("catalog");
-  const engine = fixture.visual.parts.find(part => part.kind === "engine")!;
-  const root = fixture.visual.parts[0]!;
   const base = { preset: "solid", fuel: "mixed", name: "Sample", description: "Qualitative learning notes for this part.",
     customFuel: "", customMethod: "" } satisfies EngineEducationInput;
-  function sample(count: number): VehicleDesign {
-    const parts: VehiclePart[] = [root];
-    const slots: VisualSlot[] = [];
-    for (let i = 1; i < count; i++) {
-      const slotId = "s" + i;
-      const partId = "e" + i;
-      const appearance = { ...engine.appearance!, size: [0.7, 0.3, 0.8],
-        profile: { preset: "custom", roundness: 0.7, spread: 0.25, mirrored: true, widths: [0.61, 0.47, 0.88, 1, 0.55, 0.78] } } as const;
-      parts.push({ ...engine, id: partId, name: partId, slotId, order: i, ...(count > 5 ? { appearance } : {}) });
-      slots.push({ id: slotId, ownerId: "root", accepts: ["engine"],
-        pose: { offset: [(i % 12 - 5) * 0.76, 0, (Math.floor(i / 12) - 5) * 1.02], orientation: [1, 0, 0, 0] } });
-    }
-    return { ...fixture, designId: "demo-" + count, visual: { parts, slots, assets: [] } };
-  }
-  const cases = [5, 64, 128].map(sample);
+  const cases = [5, 64, 128].map(educationAssemblyFixture);
   const measurement = cases.map(model => {
     let education = emptyEngineEducation(model);
     for (const part of model.visual.parts) {
