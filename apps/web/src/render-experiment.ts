@@ -4,12 +4,12 @@ import type { RenderSnapshot } from "@rocket-laboratory/contracts/render";
 import { CpuRuntimeError, CpuWorker } from "@rocket-laboratory/sim-worker/cpu";
 
 export const experiments = {
-  "constant-force": "질점 운동",
-  "linear-damping": "감쇠 운동",
-  "free-rotor": "자유 회전 강체",
-  "gravity-pair": "가상 두 물체",
-  "circular-orbit": "원운동",
-  "elliptic-orbit": "타원운동",
+  "constant-force": "일정한 힘으로 밀기",
+  "linear-damping": "저항으로 느려지기",
+  "free-rotor": "제자리에서 회전",
+  "gravity-pair": "서로 끌어당기는 두 물체",
+  "circular-orbit": "원 궤도",
+  "elliptic-orbit": "타원 궤도",
 } as const;
 export type Experiment = keyof typeof experiments;
 

@@ -19,26 +19,49 @@ const failureMessages = {
 type RenderStatus = "loading" | "ready" | CanvasFailure | "load";
 const initialSettings: RenderSettings = { view: "top", quality: "standard", theme: "dark", hiddenLayers: [] };
 const nudge = 40;
+const descriptions: Record<Experiment, string> = {
+  "constant-force": "일정한 힘을 받는 물체가 어디로 움직이고 얼마나 빨라지는지 살펴봅니다.",
+  "linear-damping": "저항을 받는 물체가 움직이면서 얼마나 느려지는지 살펴봅니다.",
+  "free-rotor": "한곳에서 도는 물체의 방향이 어떻게 바뀌는지 살펴봅니다.",
+  "gravity-pair": "서로 끌어당기는 두 가상 물체의 위치를 비교합니다.",
+  "circular-orbit": "서로 끌어당기는 두 물체가 한 바퀴를 돈 뒤 어디에 있는지 봅니다.",
+  "elliptic-orbit": "타원 궤도를 도는 두 물체의 위치와 속력을 비교합니다.",
+};
+const readable = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
+const number = (value: number) => readable.format(Math.abs(value) < 0.0005 ? 0 : value);
 
 function ResultData({ result }: { result: Snapshot | null }) {
-  if (!result) return <p>실험을 실행하면 과학 상태가 표시됩니다.</p>;
+  if (!result) return <p className="help">실험을 실행하면 물체의 위치와 속력, 실험에서 흐른 시간이 여기에 나옵니다.</p>;
   const { science, education } = result;
   const rows = renderSnapshot(result).states;
   return <>
-    <dl className="facts">
-      <dt>모델</dt><dd>{education?.modelId} v{education?.modelVersion}</dd>
-      <dt>검증 상태</dt><dd>{science.verification}</dd>
-      <dt>좌표계</dt><dd>{science.frameId}</dd>
-      <dt>물리 시간</dt><dd>{science.time.seconds} s</dd>
-      <dt>승인 스텝</dt><dd>{result.accepted}</dd>
-      <dt>미분 평가</dt><dd>{result.rhs}</dd>
-    </dl>
-    {rows.map(body => <dl className="facts object-data" key={body.bodyId ?? body.stateId}>
-      <dt>객체</dt><dd>{body.bodyId ?? body.stateId}</dd>
-      <dt>위치 (X, Y, Z)</dt><dd>{body.position.join(", ")} {body.units.position}</dd>
-      <dt>속도 (X, Y, Z)</dt><dd>{body.velocity.join(", ")} {body.units.velocity}</dd>
-      {body.rotation && <><dt>자세 (w, x, y, z)</dt><dd>{body.rotation.orientation.join(", ")}</dd></>}
-    </dl>)}
+    <p className="elapsed">실험 시작 후 <strong>{number(science.time.seconds)}초</strong></p>
+    {rows.map((body, index) => <section className="body-result" key={body.bodyId ?? body.stateId}>
+      <h3><span aria-hidden="true">{index === 0 ? "●" : "■"}</span> {rows.length === 1 ? "물체" : "물체 " + (index === 0 ? "A" : "B")}</h3>
+      <dl className="facts">
+        <dt>원점 기준 위치</dt>
+        <dd>{body.position.map((value, axis) => ["X", "Y", "Z"][axis] + " " + number(value)).join(" · ")} m</dd>
+        <dt>속력</dt><dd>{number(Math.hypot(...body.velocity))} m/s</dd>
+        {body.rotation?.angularVelocity && <><dt>회전 속력</dt><dd>{number(Math.hypot(...body.rotation.angularVelocity))} rad/s</dd></>}
+      </dl>
+    </section>)}
+    <details className="result-details">
+      <summary>계산 세부 정보</summary>
+      <dl className="facts">
+        <dt>모델</dt><dd>{education?.modelId} v{education?.modelVersion}</dd>
+        <dt>검증 범위</dt><dd>{science.verification === "LIMITED" ? "교육 예제 범위에서 검증됨 (LIMITED)" : science.verification}</dd>
+        <dt>좌표계</dt><dd>{science.frameId}</dd>
+        <dt>정확한 실험 시간</dt><dd>{science.time.seconds} s</dd>
+        <dt>승인 스텝</dt><dd>{result.accepted}</dd>
+        <dt>미분 평가</dt><dd>{result.rhs}</dd>
+      </dl>
+      {rows.map(body => <dl className="facts object-data" key={body.bodyId ?? body.stateId}>
+        <dt>객체 ID</dt><dd>{body.bodyId ?? body.stateId}</dd>
+        <dt>위치 (X, Y, Z)</dt><dd>{body.position.join(", ")} {body.units.position}</dd>
+        <dt>속도 (X, Y, Z)</dt><dd>{body.velocity.join(", ")} {body.units.velocity}</dd>
+        {body.rotation && <><dt>자세 (w, x, y, z)</dt><dd>{body.rotation.orientation.join(", ")}</dd></>}
+      </dl>)}
+    </details>
   </>;
 }
 
@@ -47,11 +70,11 @@ function RenderReview() {
   const renderer = useRef<CanvasRenderer | null>(null);
   const experiment = useRef<AbortController | null>(null);
   const scene = useRef<{ id: string | null; latest: Snapshot | null; done: boolean } | null>(null);
-  const [selected, select] = useState<Experiment>("circular-orbit");
+  const [selected, select] = useState<Experiment>("constant-force");
   const [settings, setSettings] = useState(initialSettings);
   const [renderStatus, setRenderStatus] = useState<RenderStatus>("loading");
   const [running, setRunning] = useState(false);
-  const [status, setStatus] = useState("실험 대기");
+  const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState<Snapshot | null>(null);
   const [revision, renew] = useState(0);
@@ -177,12 +200,25 @@ function RenderReview() {
   const ready = renderStatus === "ready";
   return <main className="review" data-theme={settings.theme}>
     <header className="page-header">
-      <div><a href="./">Rocket Laboratory</a><h1>2D 렌더링 검토</h1></div>
+      <div><a href="./">Rocket Laboratory</a><h1>물체의 움직임 살펴보기</h1>
+        <p className="intro">예제를 실행하면 물체가 어디에 있고 얼마나 빠르게 움직이는지 그림과 숫자로 볼 수 있습니다.</p>
+      </div>
       <label>테마<select value={settings.theme}
         onChange={event => setSettings({ ...settings, theme: event.target.value as RenderSettings["theme"] })}>
         <option value="dark">다크</option><option value="light">라이트</option>
       </select></label>
     </header>
+    <section className="experiment-panel" aria-label="교육 실험">
+      <div className="experiment-controls">
+        <label>교육 예제<select value={selected} disabled={running} onChange={event => select(event.target.value as Experiment)}>
+          {Object.entries(experiments).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select></label>
+        <button className="primary" onClick={() => void execute()} disabled={running}>실험 실행</button>
+      </div>
+      <p className="help">{descriptions[selected]}</p>
+      <div role="status">{status}</div>
+      {error && <p role="alert">{error}</p>}
+    </section>
     <div className="workspace">
       <section className="viewport-panel" aria-label="2D 관측">
         <div className="view-toolbar">
@@ -205,20 +241,9 @@ function RenderReview() {
         </div>
         <p id="view-help" className="help">드래그 또는 방향키로 이동합니다. +/−로 확대·축소하고 Home으로 보기를 복원합니다.</p>
       </section>
-      <aside className="inspector" aria-label="렌더링 및 실험 설정">
-        <section>
-          <h2>교육 실험</h2>
-          <div className="experiment-controls">
-            <label>교육 예제<select value={selected} disabled={running} onChange={event => select(event.target.value as Experiment)}>
-              {Object.entries(experiments).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-            </select></label>
-            <button className="primary" onClick={() => void execute()} disabled={running}>실험 실행</button>
-          </div>
-          <p role="status">{status}</p>
-          {error && <p role="alert">{error}</p>}
-        </section>
-        <section aria-label="과학 상태">
-          <h2>과학 상태</h2>
+      <aside className="inspector" aria-label="실험 결과 및 그래픽 설정">
+        <section aria-label="실험 결과">
+          <h2>실험 결과</h2>
           <ResultData result={result} />
         </section>
         <details>
