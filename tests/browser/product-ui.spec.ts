@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { productText } from "@rocket-laboratory/i18n/product";
+import { replayText } from "@rocket-laboratory/i18n/replay";
+import { uiText } from "@rocket-laboratory/i18n/ui";
 
 const text = productText("en");
 test.use({ locale: "en-US" });
@@ -44,4 +46,26 @@ test("keeps an edited rocket while switching theme and opening its mobile inspec
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+test("makes the real record available at the top of replay and export", async ({ page }) => {
+  const replay = replayText("en");
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/render-check.html#screen=replay");
+  await page.getByRole("button", { name: uiText("en")("run"), exact: true }).click();
+  const player = page.locator(".replay-player");
+  await expect(player).toHaveAttribute("data-replay-layout", "replay");
+  const timeline = player.getByRole("slider", { name: new RegExp(replay("seek")) });
+  await expect(timeline).toBeInViewport();
+  await timeline.press("ArrowRight");
+  const position = await player.getAttribute("data-replay-at");
+  await page.evaluate(() => { location.hash = "screen=export"; });
+  await expect(player).toHaveAttribute("data-replay-layout", "export");
+  await expect(player).toHaveAttribute("data-replay-at", position!);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const capture = player.getByRole("button", { name: replay("capture"), exact: true });
+  await capture.click();
+  await expect(page.getByRole("dialog", { name: replay("capture") })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(capture).toBeFocused();
 });

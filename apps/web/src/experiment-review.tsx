@@ -241,6 +241,9 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
 
 
   const Root = linked ? "section" : "main";
+  const replayWorkspace = screen === "replay" || screen === "export";
+  const collection = <label key="collect" className="check"><input type="checkbox" checked={collect} disabled={running}
+    onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>;
   return <Root className={linked ? "linked-observation" : "review experiment-review"} data-theme={settings.theme} data-analysis-workspace={focusedAnalysis}>
     {!linked && <header className="page-header">
       <div><a href="./">{productName}</a><h1>{focusedAnalysis ? productText(locale)(screen) : text("renderTitle")}</h1>
@@ -297,9 +300,9 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
       </ProductInspector>
     </div>
     <div className="analysis-entry">
-      <label className="check"><input type="checkbox" checked={collect} disabled={running}
-        onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>
+      {!replayWorkspace && collection}
       <AnalysisDetails locale={locale} theme={settings.theme} opened={focusedAnalysis} />
+      {replayWorkspace && collection}
     </div>
     {!linked && <ProjectLibrary locale={locale} />}
   </Root>;

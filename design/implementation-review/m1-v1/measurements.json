@@ -54,8 +54,8 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 117784,
-    "rgbDelta": 3.14
+    "bytes": 127475,
+    "rgbDelta": 3.27
   },
   {
     "ref": "desktop/dark/03-vehicle.png",
@@ -376,7 +376,7 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 149499,
+    "bytes": 149698,
     "rgbDelta": 14.9
   },
   {
@@ -410,7 +410,7 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 149060,
+    "bytes": 149015,
     "rgbDelta": 9.91
   },
   {
@@ -512,7 +512,7 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 141291,
+    "bytes": 141074,
     "rgbDelta": 3.53
   },
   {
@@ -546,7 +546,7 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 145303,
+    "bytes": 145317,
     "rgbDelta": 3.58
   },
   {
@@ -561,27 +561,27 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 5116.640625,
+        "height": 4766.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 5180.640625,
+        "bottom": 4830.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 4092.84375,
+        "y": 3742.53125,
         "width": 1304,
         "height": 969.796875,
-        "top": 4092.84375,
+        "top": 3742.53125,
         "right": 1544,
-        "bottom": 5062.640625,
+        "bottom": 4712.328125,
         "left": 240
       },
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 137917,
-    "rgbDelta": 6.9
+    "bytes": 136448,
+    "rgbDelta": 7.12
   },
   {
     "ref": "desktop/dark/18-export.png",
@@ -595,27 +595,27 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 5116.640625,
+        "height": 4447.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 5180.640625,
+        "bottom": 4511.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 4092.84375,
+        "y": 3423.53125,
         "width": 1304,
         "height": 969.796875,
-        "top": 4092.84375,
+        "top": 3423.53125,
         "right": 1544,
-        "bottom": 5062.640625,
+        "bottom": 4393.328125,
         "left": 240
       },
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 140583,
-    "rgbDelta": 4.84
+    "bytes": 155200,
+    "rgbDelta": 5.08
   },
   {
     "ref": "desktop/dark/19-library.png",
@@ -711,17 +711,17 @@
         "x": 0,
         "y": 104,
         "width": 390,
-        "height": 1141.9375,
+        "height": 1297.9375,
         "top": 104,
         "right": 390,
-        "bottom": 1245.9375,
+        "bottom": 1401.9375,
         "left": 0
       },
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 58357,
-    "rgbDelta": 8.95
+    "bytes": 55391,
+    "rgbDelta": 9.01
   },
   {
     "ref": "mobile/dark/03-vehicle.png",
@@ -1135,7 +1135,7 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 42049,
+    "bytes": 42066,
     "rgbDelta": 13.77
   },
   {
@@ -1169,8 +1169,8 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 43090,
-    "rgbDelta": 16.29
+    "bytes": 43121,
+    "rgbDelta": 16.28
   },
   {
     "ref": "mobile/dark/13-history.png",
@@ -1286,20 +1286,20 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6159.265625,
+        "height": 6207.265625,
         "top": 57,
         "right": 390,
-        "bottom": 6216.265625,
+        "bottom": 6264.265625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5151.390625,
+        "y": 5199.390625,
         "width": 366,
         "height": 856.875,
-        "top": 5151.390625,
+        "top": 5199.390625,
         "right": 378,
-        "bottom": 6008.265625,
+        "bottom": 6056.265625,
         "left": 12
       },
       "theme": "rgb(17, 24, 39)",
@@ -1320,27 +1320,27 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6758.515625,
+        "height": 5986.140625,
         "top": 57,
         "right": 390,
-        "bottom": 6815.515625,
+        "bottom": 6043.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5732.640625,
+        "y": 4960.265625,
         "width": 366,
         "height": 874.875,
-        "top": 5732.640625,
+        "top": 4960.265625,
         "right": 378,
-        "bottom": 6607.515625,
+        "bottom": 5835.140625,
         "left": 12
       },
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 53064,
-    "rgbDelta": 14.54
+    "bytes": 47642,
+    "rgbDelta": 13.85
   },
   {
     "ref": "mobile/dark/18-export.png",
@@ -1354,27 +1354,27 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6080.515625,
+        "height": 5065.140625,
         "top": 57,
         "right": 390,
-        "bottom": 6137.515625,
+        "bottom": 5122.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5054.640625,
+        "y": 4039.265625,
         "width": 366,
         "height": 874.875,
-        "top": 5054.640625,
+        "top": 4039.265625,
         "right": 378,
-        "bottom": 5929.515625,
+        "bottom": 4914.140625,
         "left": 12
       },
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 55182,
-    "rgbDelta": 8.58
+    "bytes": 49731,
+    "rgbDelta": 8.77
   },
   {
     "ref": "mobile-details/dark/18-export.png",
@@ -1388,20 +1388,20 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6080.515625,
+        "height": 5065.140625,
         "top": 57,
         "right": 390,
-        "bottom": 6137.515625,
+        "bottom": 5122.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5054.640625,
+        "y": 4039.265625,
         "width": 366,
         "height": 874.875,
-        "top": 5054.640625,
+        "top": 4039.265625,
         "right": 378,
-        "bottom": 5929.515625,
+        "bottom": 4914.140625,
         "left": 12
       },
       "theme": "rgb(17, 24, 39)",
@@ -1522,8 +1522,8 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 118508,
-    "rgbDelta": 3.74
+    "bytes": 128358,
+    "rgbDelta": 3.69
   },
   {
     "ref": "desktop/light/03-vehicle.png",
@@ -1626,7 +1626,7 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 183045,
+    "bytes": 183003,
     "rgbDelta": 4.75
   },
   {
@@ -1844,7 +1844,7 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 151275,
+    "bytes": 151360,
     "rgbDelta": 17.52
   },
   {
@@ -1878,7 +1878,7 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 153373,
+    "bytes": 153577,
     "rgbDelta": 15.96
   },
   {
@@ -1980,7 +1980,7 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 142005,
+    "bytes": 142148,
     "rgbDelta": 3.22
   },
   {
@@ -2014,7 +2014,7 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 146221,
+    "bytes": 146253,
     "rgbDelta": 3.37
   },
   {
@@ -2029,27 +2029,27 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 5116.640625,
+        "height": 4766.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 5180.640625,
+        "bottom": 4830.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 4092.84375,
+        "y": 3742.53125,
         "width": 1304,
         "height": 969.796875,
-        "top": 4092.84375,
+        "top": 3742.53125,
         "right": 1544,
-        "bottom": 5062.640625,
+        "bottom": 4712.328125,
         "left": 240
       },
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 139547,
-    "rgbDelta": 9.45
+    "bytes": 138949,
+    "rgbDelta": 9.07
   },
   {
     "ref": "desktop/light/18-export.png",
@@ -2063,27 +2063,27 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 5116.640625,
+        "height": 4447.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 5180.640625,
+        "bottom": 4511.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 4092.84375,
+        "y": 3423.53125,
         "width": 1304,
         "height": 969.796875,
-        "top": 4092.84375,
+        "top": 3423.53125,
         "right": 1544,
-        "bottom": 5062.640625,
+        "bottom": 4393.328125,
         "left": 240
       },
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 141478,
-    "rgbDelta": 10.44
+    "bytes": 158459,
+    "rgbDelta": 10.31
   },
   {
     "ref": "desktop/light/19-library.png",
@@ -2179,17 +2179,17 @@
         "x": 0,
         "y": 104,
         "width": 390,
-        "height": 1141.9375,
+        "height": 1297.9375,
         "top": 104,
         "right": 390,
-        "bottom": 1245.9375,
+        "bottom": 1401.9375,
         "left": 0
       },
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 58034,
-    "rgbDelta": 10.05
+    "bytes": 54780,
+    "rgbDelta": 10.18
   },
   {
     "ref": "mobile/light/03-vehicle.png",
@@ -2603,7 +2603,7 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 41829,
+    "bytes": 41826,
     "rgbDelta": 35.41
   },
   {
@@ -2637,7 +2637,7 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 42596,
+    "bytes": 42584,
     "rgbDelta": 25.81
   },
   {
@@ -2788,27 +2788,27 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6758.515625,
+        "height": 5986.140625,
         "top": 57,
         "right": 390,
-        "bottom": 6815.515625,
+        "bottom": 6043.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5732.640625,
+        "y": 4960.265625,
         "width": 366,
         "height": 874.875,
-        "top": 5732.640625,
+        "top": 4960.265625,
         "right": 378,
-        "bottom": 6607.515625,
+        "bottom": 5835.140625,
         "left": 12
       },
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 52473,
-    "rgbDelta": 19.79
+    "bytes": 47050,
+    "rgbDelta": 19.28
   },
   {
     "ref": "mobile/light/18-export.png",
@@ -2822,27 +2822,27 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6080.515625,
+        "height": 5065.140625,
         "top": 57,
         "right": 390,
-        "bottom": 6137.515625,
+        "bottom": 5122.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5054.640625,
+        "y": 4039.265625,
         "width": 366,
         "height": 874.875,
-        "top": 5054.640625,
+        "top": 4039.265625,
         "right": 378,
-        "bottom": 5929.515625,
+        "bottom": 4914.140625,
         "left": 12
       },
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 54501,
-    "rgbDelta": 18.48
+    "bytes": 48993,
+    "rgbDelta": 18.72
   },
   {
     "ref": "mobile-details/light/18-export.png",
@@ -2856,20 +2856,20 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6080.515625,
+        "height": 5065.140625,
         "top": 57,
         "right": 390,
-        "bottom": 6137.515625,
+        "bottom": 5122.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5054.640625,
+        "y": 4039.265625,
         "width": 366,
         "height": 874.875,
-        "top": 5054.640625,
+        "top": 4039.265625,
         "right": 378,
-        "bottom": 5929.515625,
+        "bottom": 4914.140625,
         "left": 12
       },
       "theme": "rgb(242, 244, 247)",

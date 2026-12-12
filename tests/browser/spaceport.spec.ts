@@ -129,7 +129,7 @@ test("keeps editing and the control room usable in five languages without Canvas
     const words = spaceportText(locale);
     await expect(editor(page).getByRole("heading", { name: words("designer"), exact: true })).toBeVisible();
     await expect(editor(page).getByLabel(words("type"), { exact: true })).toHaveValue("recoveryShip");
-    await editor(page).getByLabel(uiText(locale)("theme")).selectOption("light");
+    await editor(page).getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await editor(page).getByRole("button", { name: words("controlRoom"), exact: true }).click();
     await expect(mission(page).getByRole("heading", { name: words("controlRoom"), exact: true })).toBeVisible();

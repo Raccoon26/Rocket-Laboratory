@@ -125,35 +125,41 @@ export function ProjectLibrary({ locale, onLogo }: { locale: Locale; onLogo?: (a
     {open && <section aria-labelledby={headingId} data-project-status={status} data-project-revision={entry?.meta.revision}>
       <h2 id={headingId}>{text("library")}</h2>
       <p>{text("help")}</p>
-      <p role="status" data-project-message>{text(status ?? "none")}{project.selected && <> · {project.selected.project.meta.name}</>}</p>
-      {status === "conflict" && <p>{text("readOnly")}</p>}
-      {project.draftBlocked && <p>{text("draft")}</p>}
-      {notice && <p role={notice.endsWith("Error") ? "alert" : "status"}>{text(notice)}</p>}
-      <div className="project-controls">
-        <label>{text("name")}<input maxLength={80} value={currentName} onChange={event => setName(event.currentTarget.value)} /></label>
-        <button type="button" disabled={!title || busy || project.draftBlocked} onClick={() => safe(() => project.create(title, "blank"))}>{text("new")}</button>
-        {!entry && <button type="button" disabled={!title || busy || project.draftBlocked} onClick={() => void project.create(title, "workspace")}>{text("saveWorkspace")}</button>}
-        {entry && <>
-          <button type="button" disabled={busy || status === "conflict"} onClick={() => void project.save()}>{text(status === "quota" || status === "failed" ? "retry" : "save")}</button>
-          <button type="button" disabled={!title || busy || status === "conflict"} onClick={() => void project.save(title)}>{text("rename")}</button>
-          <button type="button" disabled={!title || busy || project.draftBlocked} onClick={() => void project.duplicate(title)}>{text("duplicate")}</button>
-        </>}
-        {status === "saving" && <button type="button" onClick={project.cancelSave}>{text("cancelSave")}</button>}
+      <div className="project-workspace">
+      <div className="project-current">
+          <p role="status" data-project-message>{text(status ?? "none")}{project.selected && <> · {project.selected.project.meta.name}</>}</p>
+          {status === "conflict" && <p>{text("readOnly")}</p>}
+          {project.draftBlocked && <p>{text("draft")}</p>}
+          {notice && <p role={notice.endsWith("Error") ? "alert" : "status"}>{text(notice)}</p>}
+          <div className="project-controls">
+            <label>{text("name")}<input maxLength={80} value={currentName} onChange={event => setName(event.currentTarget.value)} /></label>
+            <button type="button" disabled={!title || busy || project.draftBlocked} onClick={() => safe(() => project.create(title, "blank"))}>{text("new")}</button>
+            {!entry && <button type="button" disabled={!title || busy || project.draftBlocked} onClick={() => void project.create(title, "workspace")}>{text("saveWorkspace")}</button>}
+            {entry && <>
+              <button type="button" disabled={busy || status === "conflict"} onClick={() => void project.save()}>{text(status === "quota" || status === "failed" ? "retry" : "save")}</button>
+              <button type="button" disabled={!title || busy || status === "conflict"} onClick={() => void project.save(title)}>{text("rename")}</button>
+              <button type="button" disabled={!title || busy || project.draftBlocked} onClick={() => void project.duplicate(title)}>{text("duplicate")}</button>
+            </>}
+            {status === "saving" && <button type="button" onClick={project.cancelSave}>{text("cancelSave")}</button>}
+          </div>
       </div>
-      <div className="project-controls">
-        <label>{text("search")}<input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} /></label>
-        <label>{text("sort")}<select value={sort} onChange={event => setSort(event.currentTarget.value)}>
-          <option value="latest">{text("latest")}</option><option value="name">{text("name")}</option>
-        </select></label>
+      <div className="project-browser">
+          <div className="project-controls">
+            <label>{text("search")}<input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} /></label>
+            <label>{text("sort")}<select value={sort} onChange={event => setSort(event.currentTarget.value)}>
+              <option value="latest">{text("latest")}</option><option value="name">{text("name")}</option>
+            </select></label>
+          </div>
+          {rows.length ? <ul className="project-rows">{rows.map(item => <li key={item.id} data-project-entry={item.id}>
+            <strong>{item.meta.name}</strong> · <time>{date.format(item.meta.updatedAt)}</time> · {bytes(item.current.bytes)}
+            {" · "}{item.current.backend === "opfs" ? "OPFS" : "IndexedDB"}{item.previous && <> · {text("previous")}</>}
+            <div className="project-controls">
+              <button type="button" disabled={busy || project.draftBlocked} onClick={() => safe(() => project.choose(item.id))}>{text("open")}</button>
+              <button type="button" disabled={busy} onClick={() => confirm({ message: "confirmDelete", name: item.meta.name, run: () => project.erase(item) })}>{text("delete")}</button>
+            </div>
+          </li>)}</ul> : <p>{text("noRows")}</p>}
       </div>
-      {rows.length ? <ul className="project-rows">{rows.map(item => <li key={item.id} data-project-entry={item.id}>
-        <strong>{item.meta.name}</strong> · <time>{date.format(item.meta.updatedAt)}</time> · {bytes(item.current.bytes)}
-        {" · "}{item.current.backend === "opfs" ? "OPFS" : "IndexedDB"}{item.previous && <> · {text("previous")}</>}
-        <div className="project-controls">
-          <button type="button" disabled={busy || project.draftBlocked} onClick={() => safe(() => project.choose(item.id))}>{text("open")}</button>
-          <button type="button" disabled={busy} onClick={() => confirm({ message: "confirmDelete", name: item.meta.name, run: () => project.erase(item) })}>{text("delete")}</button>
-        </div>
-      </li>)}</ul> : <p>{text("noRows")}</p>}
+      </div>
       <div className="project-controls">
         <button type="button" disabled={busy} onClick={() => void fileTask(async () =>
           download(await exportProject(project.selected ? { ...project.selected.project, data: project.read() } :

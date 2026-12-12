@@ -122,9 +122,9 @@ test("retains the recovery timeline with keyboard, tab suspension and five langu
   let previous: (typeof locales)[number] = "en";
   for (const locale of locales) {
     await mission(page).getByLabel(uiText(previous)("language")).selectOption(locale);
-    await mission(page).getByLabel(uiText(locale)("theme")).selectOption("light");
+    await mission(page).getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-    await mission(page).getByLabel(uiText(locale)("theme")).selectOption("dark");
+    await mission(page).getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("dark");
     await expect(event(page, "recovery-equipment")).toContainText(launchText(locale)("recovery-equipment"));
     await expect(event(page, "recovery-equipment")).toHaveAttribute("data-event-id", id!);
     await expect(phase(page)).toHaveAttribute("data-held", "true");

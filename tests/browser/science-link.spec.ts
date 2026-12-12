@@ -185,7 +185,7 @@ test("keeps edited and approved values accessible across five locales with 360px
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   }
   await page.getByLabel(uiText(previous)("language")).selectOption("en");
-  await page.getByLabel("Color theme").selectOption("light");
+  await page.getByRole("combobox", { name: "Color theme" }).selectOption("light");
   await expect(page.locator(".linked-observation")).toHaveAttribute("data-theme", "light");
   await expect(panel(page).getByText(uiText("en")("initialization"), { exact: true })).toBeVisible();
   await button(page, "Restore checked values").click();
