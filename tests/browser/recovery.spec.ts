@@ -52,13 +52,18 @@ test("uses the captured recovery vessel while the new layout is edited and draws
   await expect(phase(page)).toHaveAttribute("data-held", "true");
   await expect(mission(page).locator("[data-launch-site-revision]")).toHaveAttribute("data-launch-site-revision", "2");
   await expect(mission(page).getByLabel("View from")).toBeEnabled();
-  const before = await canvas(page).evaluate((element: HTMLCanvasElement) => element.toDataURL());
-  expect(before).not.toBe("data:,");
+  const image = () => canvas(page).evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  // A restored context can enable the controls before the first frame has been drawn.
+  await expect.poll(image).not.toBe("data:,");
+  const before = await image();
   await button(page, spaceport("resume")).click();
   await page.clock.runFor(4900);
   await expect(phase(page)).toHaveText(words("completed"));
   await expect(event(page, "recovery-transport")).toHaveAttribute("data-facility-ref", id!);
-  expect(await canvas(page).evaluate((element: HTMLCanvasElement) => element.toDataURL())).not.toBe(before);
+  await expect.poll(async () => {
+    const frame = await image();
+    return frame !== "data:," && frame !== before;
+  }).toBe(true);
   expect(requests).toEqual([]);
 });
 
