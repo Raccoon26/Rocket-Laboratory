@@ -119,7 +119,7 @@ export function ProjectLibrary({ locale, onLogo }: { locale: Locale; onLogo?: (a
   const active = open;
   return <details className="project-library" open={active} onToggle={event => project.setLibraryOpen(event.currentTarget.open)}>
     <summary>{text("library")}</summary>
-    {open && <section aria-labelledby={headingId} data-project-status={status}>
+    {open && <section aria-labelledby={headingId} data-project-status={status} data-project-revision={entry?.meta.revision}>
       <h2 id={headingId}>{text("library")}</h2>
       <p>{text("help")}</p>
       <p role="status" data-project-message>{text(status ?? "none")}{project.selected && <> · {project.selected.project.meta.name}</>}</p>

@@ -1,4 +1,4 @@
-import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { captureProjectData, defaultProjectData, newProject } from "@rocket-laboratory/contracts/project";
 import type { Project, ProjectData, ProjectImage } from "@rocket-laboratory/contracts/project";
@@ -43,7 +43,7 @@ export function useProject() { return useContext(ProjectContext); }
 export function useProjectLogos() { return useProject()?.logos ?? noLogos; }
 export function useProjectChange(patch: Partial<ProjectData>) {
   const update = useProject()?.update;
-  useEffect(() => { update?.(patch); }, [patch, update]);
+  useLayoutEffect(() => { update?.(patch); }, [patch, update]);
 }
 export function useProjectView(scope: keyof ProjectData["views"], settings: RenderSettings) {
   const project = useProject();

@@ -41,7 +41,9 @@ test("saves confirmed vehicle changes, reopens them and guards project deletion"
   await page.goto("/vehicle-check.html");
   await saveWorkspace(page, "Workshop");
   const original = page.url();
+  const prior = Number(await panel(page).getAttribute("data-project-revision"));
   await page.getByRole("button", { name: "Add stage", exact: true }).click();
+  await expect.poll(async () => Number(await panel(page).getAttribute("data-project-revision"))).toBeGreaterThan(prior);
   await status(page, "saved");
   const backup = await download(page, "backup");
   const file = JSON.parse(backup.bytes.toString("utf8"));
