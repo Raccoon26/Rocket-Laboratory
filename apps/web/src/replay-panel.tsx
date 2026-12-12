@@ -347,9 +347,12 @@ function Controls({ source, peer, locale, settings, reports, mode, selector }: {
         {!mode && <button type="button" onClick={rewind}>{text("rewind")}</button>}
         {!mode && stepButtons}
       </div>
-      <p role="status" className="replay-status">{text(state.status)}</p>
-      <label className="replay-timeline">{text("seek")} · {text("playTime")} · {num.format(relative)} s
-        <input type="range" min={start} max={end} step={rangeStep > 0 ? "any" : 1} value={at} disabled={end <= start}
+      <div className="replay-timeline">
+        <div className="replay-time-row">
+          <label htmlFor={id + "-time"}>{text("seek")} · {num.format(relative)} s</label>
+          <p role="status" className="replay-status">{text(state.status)}</p>
+        </div>
+        <input id={id + "-time"} type="range" aria-label={text("seek") + " · " + text("playTime")} min={start} max={end} step={rangeStep > 0 ? "any" : 1} value={at} disabled={end <= start}
           aria-valuetext={num.format(relative) + " s"}
           onKeyDown={event => {
             const key = event.key;
@@ -358,7 +361,8 @@ function Controls({ source, peer, locale, settings, reports, mode, selector }: {
               seek(at + (key === "ArrowLeft" || key === "ArrowDown" ? -1 : 1) * rangeStep);
             }
           }}
-          onChange={event => seek(event.currentTarget.valueAsNumber)} /></label>
+          onChange={event => seek(event.currentTarget.valueAsNumber)} />
+      </div>
       </div>
       {mode === "replay" && <div className="replay-buttons replay-step">{stepButtons}
         <select aria-label={text("rate")} value={state.rate}

@@ -1967,12 +1967,12 @@
       "scrollY": 0,
       "viewport": {
         "x": 240,
-        "y": 356.546875,
+        "y": 367.046875,
         "width": 1308,
-        "height": 756.890625,
-        "top": 356.546875,
+        "height": 735.890625,
+        "top": 367.046875,
         "right": 1548,
-        "bottom": 1113.4375,
+        "bottom": 1102.9375,
         "left": 240
       },
       "layout": {
@@ -1998,50 +1998,50 @@
         },
         "viewport": {
           "x": 240,
-          "y": 357,
+          "y": 367,
           "width": 1308,
-          "height": 757,
-          "bottom": 1113,
+          "height": 736,
+          "bottom": 1103,
           "fitsBeforeWorkBar": false,
           "receivesPointer": true,
           "disabled": false
         },
         "canvas": {
           "x": 241,
-          "y": 398,
+          "y": 408,
           "width": 1306,
           "height": 410,
-          "bottom": 808,
+          "bottom": 818,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "tools": {
           "x": 241,
-          "y": 857,
+          "y": 867,
           "width": 1306,
           "height": 58,
-          "bottom": 915,
+          "bottom": 925,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "transport": {
           "x": 241,
-          "y": 915,
+          "y": 925,
           "width": 1306,
-          "height": 135,
-          "bottom": 1049,
+          "height": 114,
+          "bottom": 1039,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "progress": {
           "x": 251,
-          "y": 1023,
+          "y": 1013,
           "width": 1290,
           "height": 16,
-          "bottom": 1039,
+          "bottom": 1029,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -2068,30 +2068,30 @@
         },
         "play": {
           "x": 249,
-          "y": 922,
+          "y": 932,
           "width": 54,
           "height": 44,
-          "bottom": 966,
+          "bottom": 976,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "pause": {
           "x": 308,
-          "y": 922,
+          "y": 932,
           "width": 54,
           "height": 44,
-          "bottom": 966,
+          "bottom": 976,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "stop": {
           "x": 367,
-          "y": 922,
+          "y": 932,
           "width": 54,
           "height": 44,
-          "bottom": 966,
+          "bottom": 976,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -2103,10 +2103,10 @@
           "w": 1306,
           "h": 410,
           "x": 241,
-          "y": 398,
+          "y": 408,
           "width": 1306,
           "height": 410,
-          "bottom": 808,
+          "bottom": 818,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -2117,8 +2117,8 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 152131,
-    "rgbDelta": 11.85
+    "bytes": 152143,
+    "rgbDelta": 11.74
   },
   {
     "ref": "desktop/dark/18-export.png",
@@ -2251,7 +2251,7 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 152928,
+    "bytes": 152862,
     "rgbDelta": 4.89
   },
   {
@@ -4758,10 +4758,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1134.84375,
+        "height": 1096.96875,
         "top": 57,
         "right": 390,
-        "bottom": 1191.84375,
+        "bottom": 1153.96875,
         "left": 0
       },
       "scrollY": 0,
@@ -4769,10 +4769,10 @@
         "x": 12,
         "y": 236.796875,
         "width": 366,
-        "height": 530.046875,
+        "height": 492.171875,
         "top": 236.796875,
         "right": 378,
-        "bottom": 766.84375,
+        "bottom": 728.96875,
         "left": 12
       },
       "layout": {
@@ -4810,8 +4810,8 @@
           "x": 12,
           "y": 237,
           "width": 366,
-          "height": 530,
-          "bottom": 767,
+          "height": 492,
+          "bottom": 729,
           "fitsBeforeWorkBar": false,
           "receivesPointer": true,
           "disabled": false
@@ -4820,38 +4820,38 @@
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 203,
-          "bottom": 480,
+          "height": 186,
+          "bottom": 463,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "tools": {
           "x": 13,
-          "y": 510,
+          "y": 493,
           "width": 364,
           "height": 58,
-          "bottom": 568,
+          "bottom": 551,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "transport": {
           "x": 13,
-          "y": 568,
+          "y": 551,
           "width": 364,
-          "height": 135,
-          "bottom": 703,
+          "height": 114,
+          "bottom": 665,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "progress": {
           "x": 23,
-          "y": 677,
+          "y": 639,
           "width": 348,
           "height": 16,
-          "bottom": 693,
+          "bottom": 655,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -4878,30 +4878,30 @@
         },
         "play": {
           "x": 21,
-          "y": 575,
+          "y": 558,
           "width": 113,
           "height": 44,
-          "bottom": 619,
+          "bottom": 602,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "pause": {
           "x": 139,
-          "y": 575,
+          "y": 558,
           "width": 113,
           "height": 44,
-          "bottom": 619,
+          "bottom": 602,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "stop": {
           "x": 256,
-          "y": 575,
+          "y": 558,
           "width": 113,
           "height": 44,
-          "bottom": 619,
+          "bottom": 602,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -4931,12 +4931,12 @@
       "activeCanvases": [
         {
           "w": 364,
-          "h": 202,
+          "h": 185,
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 203,
-          "bottom": 480,
+          "height": 186,
+          "bottom": 463,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -4947,8 +4947,8 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 51283,
-    "rgbDelta": 9.97
+    "bytes": 52482,
+    "rgbDelta": 9.91
   },
   {
     "ref": "mobile/dark/18-export.png",
@@ -4962,10 +4962,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1085.640625,
+        "height": 1079.078125,
         "top": 57,
         "right": 390,
-        "bottom": 1142.640625,
+        "bottom": 1136.078125,
         "left": 0
       },
       "scrollY": 0,
@@ -5034,8 +5034,8 @@
           "x": 21,
           "y": 530,
           "width": 348,
-          "height": 187,
-          "bottom": 717,
+          "height": 180,
+          "bottom": 710,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -5101,8 +5101,8 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 55429,
-    "rgbDelta": 8.22
+    "bytes": 54750,
+    "rgbDelta": 8.19
   },
   {
     "ref": "mobile-details/dark/18-export.png",
@@ -5116,10 +5116,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1085.640625,
+        "height": 1079.078125,
         "top": 57,
         "right": 390,
-        "bottom": 1142.640625,
+        "bottom": 1136.078125,
         "left": 0
       },
       "scrollY": 0,
@@ -5188,8 +5188,8 @@
           "x": 21,
           "y": 530,
           "width": 348,
-          "height": 187,
-          "bottom": 717,
+          "height": 180,
+          "bottom": 710,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false
@@ -7367,12 +7367,12 @@
       "scrollY": 0,
       "viewport": {
         "x": 240,
-        "y": 356.546875,
+        "y": 367.046875,
         "width": 1308,
-        "height": 756.890625,
-        "top": 356.546875,
+        "height": 735.890625,
+        "top": 367.046875,
         "right": 1548,
-        "bottom": 1113.4375,
+        "bottom": 1102.9375,
         "left": 240
       },
       "layout": {
@@ -7398,50 +7398,50 @@
         },
         "viewport": {
           "x": 240,
-          "y": 357,
+          "y": 367,
           "width": 1308,
-          "height": 757,
-          "bottom": 1113,
+          "height": 736,
+          "bottom": 1103,
           "fitsBeforeWorkBar": false,
           "receivesPointer": true,
           "disabled": false
         },
         "canvas": {
           "x": 241,
-          "y": 398,
+          "y": 408,
           "width": 1306,
           "height": 410,
-          "bottom": 808,
+          "bottom": 818,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "tools": {
           "x": 241,
-          "y": 857,
+          "y": 867,
           "width": 1306,
           "height": 58,
-          "bottom": 915,
+          "bottom": 925,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "transport": {
           "x": 241,
-          "y": 915,
+          "y": 925,
           "width": 1306,
-          "height": 135,
-          "bottom": 1049,
+          "height": 114,
+          "bottom": 1039,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "progress": {
           "x": 251,
-          "y": 1023,
+          "y": 1013,
           "width": 1290,
           "height": 16,
-          "bottom": 1039,
+          "bottom": 1029,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -7468,30 +7468,30 @@
         },
         "play": {
           "x": 249,
-          "y": 922,
+          "y": 932,
           "width": 54,
           "height": 44,
-          "bottom": 966,
+          "bottom": 976,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "pause": {
           "x": 308,
-          "y": 922,
+          "y": 932,
           "width": 54,
           "height": 44,
-          "bottom": 966,
+          "bottom": 976,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "stop": {
           "x": 367,
-          "y": 922,
+          "y": 932,
           "width": 54,
           "height": 44,
-          "bottom": 966,
+          "bottom": 976,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -7503,10 +7503,10 @@
           "w": 1306,
           "h": 410,
           "x": 241,
-          "y": 398,
+          "y": 408,
           "width": 1306,
           "height": 410,
-          "bottom": 808,
+          "bottom": 818,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -7517,8 +7517,8 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 152408,
-    "rgbDelta": 13.42
+    "bytes": 152426,
+    "rgbDelta": 13.4
   },
   {
     "ref": "desktop/light/18-export.png",
@@ -7651,7 +7651,7 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 155664,
+    "bytes": 155661,
     "rgbDelta": 16.67
   },
   {
@@ -10158,10 +10158,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1134.84375,
+        "height": 1096.96875,
         "top": 57,
         "right": 390,
-        "bottom": 1191.84375,
+        "bottom": 1153.96875,
         "left": 0
       },
       "scrollY": 0,
@@ -10169,10 +10169,10 @@
         "x": 12,
         "y": 236.796875,
         "width": 366,
-        "height": 530.046875,
+        "height": 492.171875,
         "top": 236.796875,
         "right": 378,
-        "bottom": 766.84375,
+        "bottom": 728.96875,
         "left": 12
       },
       "layout": {
@@ -10210,8 +10210,8 @@
           "x": 12,
           "y": 237,
           "width": 366,
-          "height": 530,
-          "bottom": 767,
+          "height": 492,
+          "bottom": 729,
           "fitsBeforeWorkBar": false,
           "receivesPointer": true,
           "disabled": false
@@ -10220,38 +10220,38 @@
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 203,
-          "bottom": 480,
+          "height": 186,
+          "bottom": 463,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "tools": {
           "x": 13,
-          "y": 510,
+          "y": 493,
           "width": 364,
           "height": 58,
-          "bottom": 568,
+          "bottom": 551,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "transport": {
           "x": 13,
-          "y": 568,
+          "y": 551,
           "width": 364,
-          "height": 135,
-          "bottom": 703,
+          "height": 114,
+          "bottom": 665,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "progress": {
           "x": 23,
-          "y": 677,
+          "y": 639,
           "width": 348,
           "height": 16,
-          "bottom": 693,
+          "bottom": 655,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -10278,30 +10278,30 @@
         },
         "play": {
           "x": 21,
-          "y": 575,
+          "y": 558,
           "width": 113,
           "height": 44,
-          "bottom": 619,
+          "bottom": 602,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "pause": {
           "x": 139,
-          "y": 575,
+          "y": 558,
           "width": 113,
           "height": 44,
-          "bottom": 619,
+          "bottom": 602,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "stop": {
           "x": 256,
-          "y": 575,
+          "y": 558,
           "width": 113,
           "height": 44,
-          "bottom": 619,
+          "bottom": 602,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -10331,12 +10331,12 @@
       "activeCanvases": [
         {
           "w": 364,
-          "h": 202,
+          "h": 185,
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 203,
-          "bottom": 480,
+          "height": 186,
+          "bottom": 463,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -10347,8 +10347,8 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 51388,
-    "rgbDelta": 10.79
+    "bytes": 52435,
+    "rgbDelta": 10.93
   },
   {
     "ref": "mobile/light/18-export.png",
@@ -10362,10 +10362,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1085.640625,
+        "height": 1079.078125,
         "top": 57,
         "right": 390,
-        "bottom": 1142.640625,
+        "bottom": 1136.078125,
         "left": 0
       },
       "scrollY": 0,
@@ -10434,8 +10434,8 @@
           "x": 21,
           "y": 530,
           "width": 348,
-          "height": 187,
-          "bottom": 717,
+          "height": 180,
+          "bottom": 710,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -10501,8 +10501,8 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 55875,
-    "rgbDelta": 15.73
+    "bytes": 55248,
+    "rgbDelta": 15.83
   },
   {
     "ref": "mobile-details/light/18-export.png",
@@ -10516,10 +10516,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1085.640625,
+        "height": 1079.078125,
         "top": 57,
         "right": 390,
-        "bottom": 1142.640625,
+        "bottom": 1136.078125,
         "left": 0
       },
       "scrollY": 0,
@@ -10588,8 +10588,8 @@
           "x": 21,
           "y": 530,
           "width": 348,
-          "height": 187,
-          "bottom": 717,
+          "height": 180,
+          "bottom": 710,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false

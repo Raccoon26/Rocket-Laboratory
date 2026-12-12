@@ -58,7 +58,7 @@ async function startsAboveWorkbar(locator: import("@playwright/test").Locator, b
   const workbar = await bar.boundingBox();
   expect(rect).not.toBeNull();
   expect(rect!.y).toBeGreaterThanOrEqual(0);
-  expect(rect!.y + rect!.height).toBeLessThanOrEqual(workbar!.y);
+  expect(rect!.y + rect!.height, locator.toString()).toBeLessThanOrEqual(workbar!.y);
 }
 
 test("exposes replay and real export controls on the first mobile screen", async ({ page }) => {
