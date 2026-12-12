@@ -5,6 +5,7 @@ import type { Snapshot, Terminal } from "@rocket-laboratory/contracts/cpu";
 import { isExperimentProfile } from "@rocket-laboratory/contracts/inputs";
 import type { ScienceLink } from "@rocket-laboratory/contracts/science-link";
 import type { VehicleReference } from "@rocket-laboratory/contracts/vehicle";
+import { analysisRun } from "@rocket-laboratory/contracts/telemetry";
 import { SnapshotConsumer } from "@rocket-laboratory/render-2d/scene";
 import { educationFrame, experimentError, experiments, renderSnapshot, runExperiment } from "./render-experiment";
 import type { Experiment, ExperimentControls } from "./render-experiment";
@@ -16,6 +17,9 @@ import type { UiText } from "@rocket-laboratory/i18n/ui";
 import { scienceLinkText } from "@rocket-laboratory/i18n/science-link";
 import { LanguageSelect } from "./site-language";
 import { CameraWorkspace } from "./camera-workspace";
+import { analysisText } from "@rocket-laboratory/i18n/analysis";
+import { AnalysisDetails } from "./analysis-details";
+import { closeAnalysisRun, observeAnalysisSample, openAnalysisRun } from "./analysis-session";
 import "./render-check.css";
 
 const qualities = ["low", "standard", "high"] as const;
@@ -87,6 +91,8 @@ function ResultData({ result, locale, direction = false }: { result: Snapshot | 
 export function ExperimentReview({ locale, choose, linked }: { locale: Locale; choose?: (locale: Locale) => void; linked?: LinkedObservation }) {
   const text = useMemo(() => uiText(locale), [locale]);
   const shared = scienceLinkText(locale);
+  const analysis = analysisText(locale);
+  const [collect, setCollect] = useState(true);
   const labels = useMemo(() => {
     const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 });
     return { body: (index: number, count: number) => bodyLabel(text, index, count),
@@ -154,20 +160,25 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
     setFirstSample(null);
     setError(null);
     setStatus({ key: "running", example: selected });
+    let analysisId: string | null = null;
     try {
-      const { terminal } = await runExperiment(selected, lifecycle.signal, id => {
+      const { terminal } = await runExperiment(selected, lifecycle.signal, (id, engine, input, config) => {
         active.id = id;
         source.begin(id, educationFrame);
+        analysisId = openAnalysisRun(analysisRun(id, engine, input, config, captured?.vehicle ?? null, Date.now()));
       }, value => {
         if (active.id !== value.science.runId || lifecycle.signal.aborted) return;
+        observeAnalysisSample(analysisId, value, collect);
         if (!active.latest) setFirstSample(value);
         active.latest = value;
         source.receive(renderSnapshot(value));
         if (captured) setResult(value);
-      }, captured ? {
-        input: captured.association.profile.approved.snapshot,
-        controls: value => { if (!lifecycle.signal.aborted && experiment.current === lifecycle) setControls(value); },
-      } : undefined);
+      }, {
+        collect,
+        ...(captured && { input: captured.association.profile.approved.snapshot,
+          controls: value => { if (!lifecycle.signal.aborted && experiment.current === lifecycle) setControls(value); } }),
+      });
+      closeAnalysisRun(analysisId, terminal);
       setResult(terminal.last);
       setStatus({ key: terminal.state === "COMPLETED" ? "completed" : terminal.state === "CANCELLED" ? "cancelled" : "ended", example: selected });
       if (captured) linked?.complete(captured, terminal);
@@ -179,6 +190,7 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
         setError(experimentError(failure));
       }
     } finally {
+      closeAnalysisRun(analysisId, null);
       if (experiment.current === lifecycle) {
         experiment.current = null;
         active.done = true;
@@ -269,6 +281,11 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
             onChange={event => toggleLayer("axes", event.target.checked)} />{text("axes")}</label>
         </details>
       </aside>
+    </div>
+    <div className="analysis-entry">
+      <label className="check"><input type="checkbox" checked={collect} disabled={running}
+        onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>
+      <AnalysisDetails locale={locale} theme={settings.theme} />
     </div>
   </Root>;
 }

@@ -708,7 +708,7 @@ function VehicleReview() {
       <summary>{historyText("history")}</summary>
       {showJournal && <Suspense fallback={<p role="status">{text("loading")}</p>}>
         <VehicleHistoryPanel locale={locale} design={design} name={labelRocket(tab)} journal={journal.value} records={scienceRecords}
-          labelPart={labels.part} submit={service} restore={restoreExterior} />
+          labelPart={labels.part} submit={service} restore={restoreExterior} theme={settings.theme} />
       </Suspense>}
     </details>
     {scienceRequest && <div id="vehicle-experiments"><Suspense fallback={<p className="experiment-panel">{text("loading")}</p>}>

@@ -47,11 +47,11 @@ export function renderSnapshot(state: Snapshot): RenderSnapshot {
 }
 
 export async function runExperiment(fixture: Experiment, signal: AbortSignal,
-  begin: (runId: string) => void, update: (snapshot: Snapshot) => void,
-  options?: { input: InputSnapshot; controls?: (controls: ExperimentControls | null) => void }) {
+  begin: (runId: string, engine: string, input: InputSnapshot, config: RunConfig) => void, update: (snapshot: Snapshot) => void,
+  options?: { input?: InputSnapshot; controls?: (controls: ExperimentControls | null) => void; collect?: boolean }) {
   const cpu = new CpuWorker();
   const terminate = () => cpu.terminate();
-  let candidate = options ? structuredClone(options.input) : null;
+  let candidate = options?.input ? structuredClone(options.input) : null;
   let poll: ReturnType<typeof setTimeout> | undefined;
   let active = false;
 
@@ -69,7 +69,7 @@ export async function runExperiment(fixture: Experiment, signal: AbortSignal,
   signal.throwIfAborted();
   signal.addEventListener("abort", terminate, { once: true });
   try {
-    await cpu.initialize();
+    const capabilities = await cpu.initialize();
     if (!candidate) {
       const { value: catalog } = await cpu.queryInputs({ kind: "catalog", profile: fixture });
       if (catalog.kind !== "catalog" || !catalog.value.executable) throw new Error("exampleUnavailable");
@@ -79,17 +79,17 @@ export async function runExperiment(fixture: Experiment, signal: AbortSignal,
     }
     if (candidate.profile !== fixture) throw new Error("exampleInputs");
     const accepted = await validate(cpu, candidate);
-    if (options && !sameExperimentInput(candidate, accepted.snapshot)) throw new Error("exampleInputs");
+    if (options?.input && !sameExperimentInput(candidate, accepted.snapshot)) throw new Error("exampleInputs");
     signal.throwIfAborted();
-    begin(cpu.runId);
     const config = {
       fixture, input: accepted.snapshot, end: fixture.endsWith("-orbit") ? 2 * Math.PI : 0.75,
       method: "fixed", step: 0.01, min: 0, max: 0, absolute: 0, relative: 0, attempts: 1000, rhs: 12000,
     } satisfies RunConfig;
+    begin(cpu.runId, capabilities.engine, accepted.snapshot, config);
     active = true;
-    const result = cpu.run(config);
+    const result = cpu.run(config, options?.collect ? snapshot => { if (active && !signal.aborted) update(snapshot); } : undefined);
     options?.controls?.({ pause: () => cpu.pause(), resume: () => cpu.resume(), cancel: () => cpu.cancel() });
-    poll = setTimeout(() => void sample(), 40);
+    if (!options?.collect) poll = setTimeout(() => void sample(), 40);
     const terminal = await result;
     active = false;
     signal.throwIfAborted();

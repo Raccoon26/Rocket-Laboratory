@@ -9,6 +9,7 @@ import type { Fault, ScienceState } from "./science";
 export const CPU_VERSION = 2;
 export const MAX_BATCH_ROWS = 65_536;
 export const MAX_EDUCATION_BYTES = 4096;
+export const MAX_OBSERVED_ATTEMPTS = 1000;
 export const CPU_FIXTURES = {
   exponential: 0, oscillator: 1, "ramp-event": 2, "constant-force": 3, "linear-damping": 4,
   "free-rotor": 5, "gravity-pair": 6, "circular-orbit": 7, "elliptic-orbit": 8,
@@ -95,7 +96,7 @@ export interface Terminal {
 
 export type CommandBody =
   | { kind: "init"; simd: boolean }
-  | { kind: "run"; config: RunConfig }
+  | { kind: "run"; config: RunConfig; observe?: true }
   | { kind: "environment"; query: EnvironmentRequest }
   | { kind: "input"; query: InputCommand }
   | { kind: "pause" | "resume" | "poll" | "checkpoint" | "cancel" | "close" }
@@ -157,6 +158,8 @@ export function cpuCommand(v: unknown): CpuCommand | null {
   const b = v.body;
   if (shape(b, "kind", "simd") && b.kind === "init" && typeof b.simd === "boolean") return v as CpuCommand;
   if (shape(b, "kind", "config") && b.kind === "run" && validConfig(b.config)) return v as CpuCommand;
+  if (shape(b, "kind", "config", "observe") && b.kind === "run" && b.observe === true && validConfig(b.config)
+    && b.config.input && b.config.fixture === b.config.input.profile && b.config.attempts <= MAX_OBSERVED_ATTEMPTS) return v as CpuCommand;
   if (shape(b, "kind", "query") && b.kind === "environment" && validEnvironmentRequest(b.query)) return v as CpuCommand;
   if (shape(b, "kind", "query") && b.kind === "input" && validInputCommand(b.query)) return v as CpuCommand;
   if (shape(b, "kind", "input", "mode") && b.kind === "batch" && isBuffer(b.input, 16)

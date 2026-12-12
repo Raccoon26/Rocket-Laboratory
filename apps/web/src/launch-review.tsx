@@ -301,7 +301,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
         <details onToggle={event => { if (event.currentTarget.open) setShowJournal(true); }}>
           <summary>{journalText("history")}</summary>
           {showJournal && <VehicleHistoryPanel locale={locale} design={design} name={partName(design.name, design.designId)}
-            journal={journal.value} />}
+            journal={journal.value} theme={settings.theme} />}
         </details>
       </aside>
     </div>

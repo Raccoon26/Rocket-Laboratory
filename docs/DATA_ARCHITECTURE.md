@@ -53,3 +53,7 @@ ScienceLinks v1은 기체 ID, 연결 당시 외형 revision, 승인 입력, 적�
 ## 시설과 관제 메모리 경계
 
 SpaceportDesign v1과 준비 시점 LaunchSetup은 조립·과학 데이터와 분리된다. 현재 시설을 편집해도 과거에 기록한 시설 ID와 외형 revision의 의미가 유지된다. [시설 계약](SPACEPORT_DESIGNER.md) · [가상 관제](MISSION_CONTROL.md)
+
+## DEV-13 실험 분석
+
+분석 세션은 승인된 교육 실행의 데이터 버전·입력·계산 조건과 승인 표본, 마지막 유효 상태를 보존한다. 임무에 저장된 이전 실험은 당시에 기록한 데이터로 읽는다. 시계열은 별도의 세션 자원 예산을 사용한다. [분석 계약](TELEMETRY_ANALYSIS.md)

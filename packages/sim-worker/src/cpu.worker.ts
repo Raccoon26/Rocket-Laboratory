@@ -10,6 +10,7 @@ let responseSeq = 0;
 let activeCommand = "";
 let wasm: WasmCpu | null = null;
 let last: Snapshot | null = null;
+let observe = false;
 let timer: number | undefined;
 let init: AbortController | null = null;
 
@@ -37,6 +38,7 @@ function settle(next: TerminalState, error: CpuFault | null = null): void {
   if (activeCommand) {
     send(activeCommand, { kind: "report", result: { state: next, last, error, forced: false } });
     activeCommand = "";
+    observe = false;
   }
 }
 
@@ -45,7 +47,9 @@ function sample(): void {
   const reading = wasm.read(runId);
   last = reading.last;
   switch (reading.status) {
-    case 0: return;
+    case 0:
+      if (observe && activeCommand && last) send(activeCommand, { kind: "snapshot", state: "RUNNING", last });
+      return;
     case 1:
     case 4: settle("COMPLETED"); return;
     case 2: settle("CANCELLED"); return;
@@ -116,6 +120,7 @@ port.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
     } else if (body.kind === "run" && wasm && state === "READY") {
       if (!wasm.start(body.config)) { reject(commandId, wasm.error()); return; }
       activeCommand = commandId;
+      observe = body.observe === true;
       state = "RUNNING";
       ack(commandId);
       sample();
