@@ -38,14 +38,14 @@ export function zoom(camera: Camera, factor: number): Camera {
     ? { ...camera, zoom: clamp(camera.zoom * factor, minZoom, maxZoom) } : camera;
 }
 
-export function bufferSize(size: Size, dpr: number, quality: Quality): Size {
+export function bufferSize(size: Size, dpr: number, quality: Quality, share = Infinity): Size {
   const { width, height } = size;
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
     return { width: 0, height: 0 };
   }
   const limit = qualities[quality];
   const ratio = Math.min(Number.isFinite(dpr) && dpr > 0 ? dpr : 1, limit.dpr, maxDimension / width,
-    maxDimension / height, Math.sqrt(limit.pixels / width / height));
+    maxDimension / height, Math.sqrt(Math.min(limit.pixels, share) / width / height));
   return { width: Math.floor(width * ratio), height: Math.floor(height * ratio) };
 }
 

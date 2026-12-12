@@ -19,6 +19,7 @@ interface Scene {
 
 export class SnapshotConsumer {
   #runId: string | null = null;
+  #subscribers = new Set<() => void>();
   frame: FrameDefinition | null = null;
   latest: Scene | null = null;
   previous: Scene | null = null;
@@ -29,6 +30,7 @@ export class SnapshotConsumer {
     this.reset();
     this.#runId = runId;
     this.frame = { ...parsed.value, axes: [...parsed.value.axes] };
+    this.#changed();
     return true;
   }
 
@@ -62,6 +64,7 @@ export class SnapshotConsumer {
       || eventSeq < last.time.eventSeq || epochId !== last.time.epochId || scale !== last.time.scale)) return false;
     this.previous = this.latest;
     this.latest = { bodies, seq: reference.seq, time: { seconds, epochId, scale, outputSeq, eventSeq }, eventId: snapshot.eventId };
+    this.#changed();
     return true;
   }
 
@@ -70,5 +73,13 @@ export class SnapshotConsumer {
   reset() {
     this.finish();
     this.frame = this.latest = this.previous = null;
+    this.#changed();
   }
+
+  subscribe(listener: () => void) {
+    this.#subscribers.add(listener);
+    return () => { this.#subscribers.delete(listener); };
+  }
+
+  #changed() { for (const listener of this.#subscribers) listener(); }
 }

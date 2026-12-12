@@ -86,3 +86,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-10A 우주발사장 만들기와 관제 화면
 
 `npm run dev` 후 [우주발사장 만들기](http://127.0.0.1:5173/launch-check.html#spaceport)를 열거나 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)에서 같은 버튼을 선택합니다. 시설을 배치하고 **관제 화면 → 장면 준비 → 발사 장면 시작**으로 확인합니다. 장면의 일시정지·재개·중지·취소와 이전 사건은 관제 화면에서 볼 수 있습니다. [시설 편집](docs/SPACEPORT_DESIGNER.md) · [가상 관제](docs/MISSION_CONTROL.md) · [검증 기록](docs/DEV-10A_COMPLETION.md)
+
+## DEV-12 카메라와 여러 화면
+
+가상 관제의 `/launch-check.html` 또는 독립 실험의 `/render-check.html`에서 **카메라 → 화면 수**를 선택합니다. 카메라마다 옆·앞·위 보기, 확대, 이동을 따로 설정할 수 있습니다. 가상 장면에는 기체·시설 추적과 자동 전환이 있고, 독립 실험의 케플러 예제에는 천체·궤도 보기가 있습니다. [사용 방법과 지원 범위](docs/CAMERA_SYSTEM.md) · [검증 기록](docs/DEV-12_COMPLETION.md)

@@ -61,7 +61,7 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-06-STATE | DEV-02, DEV-04, DEV-08, DEV-18 | 스냅샷과 시간 검증 | 두 렌더러가 동일 Worker 계약을 소비한다 |
-| RL-06-VIEW2D | DEV-08, DEV-10, DEV-11, DEV-12 | GPU 차단 상태에서 각 투영과 장면 검사 | 2D 기능은 GL/GPU에 의존하지 않는다. DEV-10에서 지상 장면·세 투영·Canvas 대체를 검증했다. [증거](DEV-10_COMPLETION.md) |
+| RL-06-VIEW2D | DEV-08, DEV-10, DEV-11, DEV-12 | GPU 차단 상태에서 각 투영과 장면 검사 | DEV-12에서 CPU 2D 다중 화면, 기존 직교 투영, 부분 실패와 Canvas 대체를 검증했다. [증거](DEV-12_COMPLETION.md) |
 | RL-06-VIEW3D | DEV-18, DEV-19, DEV-20, DEV-21, DEV-22 | 기기별 시각·자산·카메라 시험 | 지원 기기에서 모든 요구 장면과 품질 조절이 설명된다 |
 | RL-06-SWITCH | DEV-23 | 전환·전환 실패·시퀀스 비교 | 전환 전후 같은 runId, 시간 순서 및 기록 내용이다 |
 | RL-06-ASSETS | DEV-18, DEV-23 | 초기 2D 네트워크와 SW manifest 검사 | 3D 자산·모듈 요청 0건 |
@@ -93,8 +93,8 @@
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-10-PRESETS | DEV-12, DEV-22 | 시점별 표시와 2D 평면 대체 검사 | 모든 시점에 명시된 표현 또는 대응 안내가 있다 |
-| RL-10-ISOLATION | DEV-12, DEV-15, DEV-22, DEV-23 | 카메라 전환·녹화 전후 상태 해시 | 권위 상태가 보존되고 동일 기록을 재생한다 |
+| RL-10-PRESETS | DEV-12, DEV-22 | 시점별 표시와 2D 평면 대체 검사 | 웹에서 21개 기본 시점, 사용자 프리셋 및 평면 대체를 검증한다. 고급 3D는 DEV-22에서 검증한다. [증거](DEV-12_COMPLETION.md) |
+| RL-10-ISOLATION | DEV-12, DEV-15, DEV-22, DEV-23 | 카메라 전환·녹화 전후 상태 해시 | DEV-12의 웹 카메라 전환 전후 과학 결과와 사건·임무 기록을 비교했다. 기록 재생과 녹화·3D 전환은 후속 검증이다. [증거](DEV-12_COMPLETION.md) |
 
 ## 11. 녹화와 영상
 
@@ -348,8 +348,8 @@
 | RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 계획 · [설계](DATA_ARCHITECTURE.md) |
 | RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 계획 · [설계](RECORDING_EXPORT.md) |
 | RL-V4-SCIENCE-LIBRARY | web·desktop | DEV-16·DEV-31 | DEV-13·DEV-15 | 자료 링크·버전과 다국어·오프라인 제공, 등록부와 사용 상태 일치를 검증한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
-| RL-V4-CAMERA-PRESETS | web·desktop | DEV-12 | DEV-08·DEV-11A | 카메라 변경 전후 동일 과학 상태·시간·기록과 키보드 조작을 확인한다. | 계획 · [설계](CAMERA_SYSTEM.md) |
-| RL-V4-CAMERA-MULTI | web·desktop | DEV-12·DEV-25·DEV-35 | DEV-12·DEV-23 | 동시성·디스플레이·입력 장치별 자원 상한과 단일 화면 대체를 확인한다. | 계획 · [설계](CAMERA_SYSTEM.md) |
+| RL-V4-CAMERA-PRESETS | web·desktop | DEV-12 | DEV-08·DEV-11A | 카메라 변경 전후 동일 과학 상태·시간·기록과 키보드 조작을 확인한다. | 웹 · DEV-12 직교 카메라와 키보드·과학 상태 독립성 검증. Desktop 검증 대기. [증거](DEV-12_COMPLETION.md) |
+| RL-V4-CAMERA-MULTI | web·desktop | DEV-12·DEV-25·DEV-35 | DEV-12·DEV-23 | 동시성·디스플레이·입력 장치별 자원 상한과 단일 화면 대체를 확인한다. | 웹 · DEV-12 최대 4개, 총 픽셀 상한, Low와 좁은 화면 대체 검증. 실기기 성능과 별도 창은 후속 검증. [증거](DEV-12_COMPLETION.md) |
 | RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 계획 · [설계](RECORDING_EXPORT.md) |
 | RL-V4-RECORD-3D | web·desktop | DEV-24 | DEV-15·DEV-23 | 가용 코덱·해상도별 시험, GPU 메모리/장치 손실 및 원본 과학 기록 보존을 확인한다. | 계획 · [설계](RECORDING_EXPORT.md) |
 | RL-V4-GRAPHICS-BACKEND | web·desktop | DEV-18·DEV-23 | M1 | 기능·실기기·시각 회귀·장치 손실/복구를 확인하고 그래픽 GPU 지원을 연산 적격성과 별도로 판정한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |

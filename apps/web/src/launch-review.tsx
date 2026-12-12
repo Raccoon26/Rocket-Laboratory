@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { captureLaunchVehicle, countdownMs, effectLevels, launchDuration, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
   updateLaunch } from "@rocket-laboratory/contracts/launch";
 import type { EffectLevel, LaunchEventKind, LaunchScenario } from "@rocket-laboratory/contracts/launch";
@@ -9,7 +9,6 @@ import type { Quality, RenderSettings, View } from "@rocket-laboratory/contracts
 import type { VehicleDesign, VehicleIssue } from "@rocket-laboratory/contracts/vehicle";
 import { matchingRuns, missionOutcome } from "@rocket-laboratory/contracts/vehicle-history";
 import type { LinkedRun } from "@rocket-laboratory/contracts/science-link";
-import { defaultVehicleView } from "@rocket-laboratory/contracts/vehicle-view";
 import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import type { VehicleExample } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import { componentText } from "@rocket-laboratory/i18n/components";
@@ -20,9 +19,9 @@ import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
 import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import { LanguageSelect } from "./site-language";
-import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { useLaunchPlayback } from "./use-launch-playback";
-import { operateView } from "./view-keyboard";
+import { CameraWorkspace } from "./camera-workspace";
+import { launchCameraContext } from "./camera-targets";
 import { SpaceportEditor } from "./spaceport-editor";
 import { ExperimentSelector, historyIssue, VehicleHistoryPanel } from "./vehicle-history-panel";
 import type { VehicleHistoryStore } from "./use-vehicle-history";
@@ -31,14 +30,10 @@ import "./render-check.css";
 import "./launch-review.css";
 
 const initial: RenderSettings = { view: "side", quality: "standard", theme: "dark", hiddenLayers: [] };
-const views = ["side", "front", "top"] as const;
 const qualities = ["low", "standard", "high"] as const;
 const effectKey = { full: "effectFull", reduced: "effectReduced", off: "effectOff" } as const;
 const reasonKey = { "ignition-failed": "ignitionReason", "departure-failed": "departureReason",
   "deployment-failed": "deploymentReason", "recovery-failed": "recoveryFailureReason" } as const;
-const noSelection: readonly string[] = [];
-const labels = { part: (_id: string, name: string) => name, scale: () => "" };
-const ignoreGesture = () => {};
 
 function MissionRecorder({ session, journal, design, locale, records }: {
   session: LaunchSession; journal: VehicleHistoryStore; design: VehicleDesign; locale: Locale; records: readonly LinkedRun[];
@@ -86,7 +81,8 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const startButton = useRef<HTMLButtonElement>(null);
   const stopButton = useRef<HTMLButtonElement>(null);
   const canvasWasReady = useRef(false);
-  const helpId = useId();
+  const initialView = useRef<View>("side");
+  const reportView = useCallback((view: View) => { initialView.current = view; }, []);
   const exampleId = useId();
   const scenarioId = useId();
   const eventId = useId();
@@ -103,20 +99,20 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const boundTarget = session?.setup?.recovery?.facility;
   const playing = session !== null && launchPlaying(session.phase);
   const moment = useMemo(() => launchMoment(session), [session]);
-  const input = useMemo(() => ({ scene, settings, view: defaultVehicleView, labels, ids: noSelection, primary: null, placementMode: false,
-    gridStep: null, launch: { moment, effects, facilities, spaceport: captured } }),
-  [scene, settings, moment, effects, facilities, captured]);
-  const { canvas, renderer, status } = useAssemblyCanvas(input, ignoreGesture, missionActive);
-  const canvasReady = status === "ready";
-
+  const launchDisplay = useMemo(() => ({ moment, effects, facilities, spaceport: captured }), [moment, effects, facilities, captured]);
+  const context = useMemo(() => launchCameraContext(scene, launchDisplay, session?.phase), [scene, launchDisplay, session?.phase]);
+  const input = useMemo(() => ({ launch: { scene, display: launchDisplay, sink: draw } }), [scene, launchDisplay, draw]);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [allUnavailable, setAllUnavailable] = useState(false);
+  const reportCameras = useCallback((ready: boolean, unavailable: boolean) => {
+    setCanvasReady(ready);
+    setAllUnavailable(unavailable);
+  }, []);
   useEffect(() => {
-    draw.current = moment => renderer.current?.setLaunchDisplay({ moment, effects, facilities, spaceport: captured });
-  }, [draw, renderer, effects, facilities, captured]);
-  useEffect(() => {
-    if (status === "unavailable" && playing && canvasWasReady.current) command("display-error");
-    if (status === "ready") canvasWasReady.current = true;
-    if (!missionActive || status === "unavailable") canvasWasReady.current = false;
-  }, [missionActive, playing, status, command]);
+    if (allUnavailable && playing && canvasWasReady.current) command("display-error");
+    if (canvasReady) canvasWasReady.current = true;
+    if (!missionActive || allUnavailable) canvasWasReady.current = false;
+  }, [missionActive, playing, canvasReady, allUnavailable, command]);
   useEffect(() => { if (missionActive && returnToAssembly) heading.current?.focus(); }, [missionActive, returnToAssembly]);
   useEffect(() => { if (active) setEditing(startInDesigner); }, [active, startInDesigner]);
   useEffect(() => setHistory(value => trimSpaceportHistory(value, historyAvailable)), [historyAvailable]);
@@ -129,7 +125,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
     const recovery = recoveryMode ? captureRecovery(scenario, candidate.value.scene, confirmed.value) : null;
     if (recovery && !recovery.ok) { setProblem("missingRecoveryFacility"); return; }
     setProblem(null);
-    const next = prepareLaunch(candidate.value, scenario, { spaceport: confirmed.value, initialView: settings,
+    const next = prepareLaunch(candidate.value, scenario, { spaceport: confirmed.value, initialView: { ...settings, view: initialView.current },
       ...(recovery?.ok && { recovery: recovery.value }) });
     const ready = updateLaunch(next, { type: "prepared", sessionId: next.id });
     replace(restart ? updateLaunch(ready, { type: "start", sessionId: ready.id }) : ready);
@@ -187,28 +183,11 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
     </header>
     <div className="workspace launch-workspace">
       <section className="viewport-panel" aria-label={text("pad")}>
-        <div className="view-toolbar">
-          <label>{ui("direction")}<select value={settings.view} disabled={!canvasReady}
-            onChange={event => setSettings({ ...settings, view: event.currentTarget.value as View })}>
-            {views.map(view => <option key={view} value={view}>{ui(view)}</option>)}
-          </select></label>
-          <div className="zoom-controls" role="group" aria-label={ui("viewTools")}>
-            <button disabled={!canvasReady} onClick={() => renderer.current?.zoom(1.25)}>{ui("zoomIn")}</button>
-            <button disabled={!canvasReady} onClick={() => renderer.current?.zoom(0.8)}>{ui("zoomOut")}</button>
-            <button disabled={!canvasReady} onClick={() => renderer.current?.restoreView()}>{ui("resetView")}</button>
-          </div>
-        </div>
-        <div className="viewport launch-viewport" role="region" aria-label={ui("viewport")} aria-describedby={helpId}
-          tabIndex={canvasReady ? 0 : undefined} onKeyDown={event => operateView(event, renderer.current)}>
-          <canvas ref={canvas} aria-hidden="true" hidden={status === "unavailable"} />
-          {status !== "ready" && <p className="viewport-message">
-            {status === "loading" ? ui("loading") : text("unavailable")}
-          </p>}
-          {session?.phase === "countdown" && <span className="launch-countdown" data-countdown>
+        <CameraWorkspace locale={locale} context={context} input={input} settings={settings} enabled={missionActive}
+          onStatus={reportCameras} onView={reportView} unavailable={text("unavailable")} help={text("note")}
+          overlay={session?.phase === "countdown" && <span className="launch-countdown" data-countdown>
             {text("countdownNumber", { number: seconds.format(Math.ceil((countdownMs - session.elapsedMs) / 1000)) })}
-          </span>}
-        </div>
-        <p id={helpId} className="help">{text("note")}{canvasReady && <> {ui("viewHelp")}</>}</p>
+          </span>} />
         <details>
           <summary>{ui("display")}</summary>
           <div className="launch-settings">

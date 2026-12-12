@@ -13,6 +13,16 @@ const colors = {
   light: { sky: "#5680a5", haze: "#c8dfea", land: "#6b876e", water: "#4084a0", accent: "#204563" },
 };
 
+export function recoveryOffset(size: Size, recovery: RecoveryDisplay, reduce: boolean): Point {
+  const { scenario, descent, transport } = recovery;
+  const distance = 1 - descent;
+  const motion = reduce ? (transport > 0 ? 1 : 0) : transport;
+  const x = scenario === "transport" ? size.width * motion * 0.27 : scenario === "runway" ? -size.width * distance * 0.28
+    : scenario === "tower-capture" ? -size.width * distance * 0.14 : 0;
+  const y = scenario === "reentry" ? -size.height * 0.17 : -size.height * distance * (scenario === "runway" ? 0.17 : 0.33);
+  return { x, y };
+}
+
 export function drawRecovery(ctx: CanvasRenderingContext2D, size: Size, camera: Camera, settings: RenderSettings,
   assembly: AssemblyDisplay, display: LaunchDisplay, recovery: RecoveryDisplay, anchor: Point,
   label: (value: string, x: number, y: number, maxWidth: number) => void, visible: (layer: Layer) => boolean, site?: SpaceportDrawing) {
@@ -38,11 +48,8 @@ export function drawRecovery(ctx: CanvasRenderingContext2D, size: Size, camera: 
     ctx.fillStyle = sea ? palette.water : palette.land;
     ctx.fillRect(0, ground, width, height - ground);
   }
-  const distance = 1 - recovery.descent;
   const scale = Math.min(width, height);
-  const motion = reduce ? (recovery.transport > 0 ? 1 : 0) : recovery.transport;
-  const across = transport ? width * motion * 0.27 : runway ? -width * distance * 0.28 : tower ? -width * distance * 0.14 : 0;
-  const down = scenario === "reentry" ? -height * 0.17 : -height * distance * (runway ? 0.17 : 0.33);
+  const { x: across, y: down } = recoveryOffset(size, recovery, reduce);
   const point = { x: anchor.x + across, y: anchor.y + down };
   const gear = reduce && recovery.gear > 0 ? 1 : recovery.gear;
 

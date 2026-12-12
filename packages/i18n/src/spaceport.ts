@@ -73,7 +73,7 @@ export const spaceportMessages = {
   archive: ["Previous scenes in this session","このセッションの以前のシーン","이전 장면 기록","本次会话的历史场景","目前工作階段的先前場景"],
   later: ["Planned for a later stage","後の段階で対応予定","후속 단계에서 지원 예정","计划在后续阶段支持","預計於後續階段支援"],
   saving: ["Project saving and video","プロジェクト保存と動画","프로젝트 저장 및 영상","项目保存和视频","專案儲存與影片"],
-  cameraSupport: ["Basic views; advanced tracking is planned.","基本ビューを利用できます。高度な追跡表示は今後対応予定です。","기본 보기를 사용할 수 있습니다. 고급 추적은 후속 단계에 포함됩니다.","可使用基本视角，高级跟踪将在后续阶段支持。","可使用基本視角，進階追蹤預計於後續階段支援。"],
+  cameraSupport: ["Open Cameras to track a display target or add views.","「カメラ」を開くと、表示対象を追跡したり画面を追加したりできます。","카메라 메뉴에서 관찰 대상을 추적하거나 화면을 추가할 수 있습니다.","打开「相机」可跟踪画面中的对象或添加视图。","開啟「攝影機」即可追蹤畫面中的物件或新增視圖。"],
   reset: ["Reset scene","シーンを初期状態に戻す","장면 초기화","重置场景","重設場景"],
   progress: ["Scene progress","シーンの進行状況","장면 진행률","场景进度","場景進度"],
   savedLayout: ["Facility layout for this scene","このシーンの施設配置","이 장면의 시설 배치","此场景的设施布局","這個場景的設施配置"],

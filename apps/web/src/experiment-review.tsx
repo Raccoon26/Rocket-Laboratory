@@ -1,10 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import type { Layer, Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Layer, Quality, RenderSettings } from "@rocket-laboratory/contracts/render";
+import type { CameraContext } from "@rocket-laboratory/contracts/camera";
 import type { Snapshot, Terminal } from "@rocket-laboratory/contracts/cpu";
 import { isExperimentProfile } from "@rocket-laboratory/contracts/inputs";
 import type { ScienceLink } from "@rocket-laboratory/contracts/science-link";
 import type { VehicleReference } from "@rocket-laboratory/contracts/vehicle";
-import type { CanvasFailure, CanvasRenderer } from "@rocket-laboratory/render-2d";
+import { SnapshotConsumer } from "@rocket-laboratory/render-2d/scene";
 import { educationFrame, experimentError, experiments, renderSnapshot, runExperiment } from "./render-experiment";
 import type { Experiment, ExperimentControls } from "./render-experiment";
 import { experimentHints, experimentText } from "@rocket-laboratory/i18n/experiments";
@@ -14,12 +15,10 @@ import { productName, uiText } from "@rocket-laboratory/i18n/ui";
 import type { UiText } from "@rocket-laboratory/i18n/ui";
 import { scienceLinkText } from "@rocket-laboratory/i18n/science-link";
 import { LanguageSelect } from "./site-language";
-import { operateView } from "./view-keyboard";
+import { CameraWorkspace } from "./camera-workspace";
 import "./render-check.css";
 
-const views = ["side", "front", "top"] as const;
 const qualities = ["low", "standard", "high"] as const;
-type RenderStatus = "loading" | "ready" | CanvasFailure | "load";
 const initialSettings: RenderSettings = { view: "top", quality: "standard", theme: "dark", hiddenLayers: [] };
 const verification = {
   VALIDATED: "validated", LIMITED: "limited", EXPERIMENTAL: "experimental", UNVERIFIED: "unverified",
@@ -88,14 +87,12 @@ function ResultData({ result, locale, direction = false }: { result: Snapshot | 
 export function ExperimentReview({ locale, choose, linked }: { locale: Locale; choose?: (locale: Locale) => void; linked?: LinkedObservation }) {
   const text = useMemo(() => uiText(locale), [locale]);
   const shared = scienceLinkText(locale);
-  const helpId = useId();
   const labels = useMemo(() => {
     const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 });
     return { body: (index: number, count: number) => bodyLabel(text, index, count),
       time: (seconds: number) => text("physicsTime") + " · " + number.format(seconds) + " s" };
   }, [locale, text]);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const renderer = useRef<CanvasRenderer | null>(null);
+  const [source] = useState(() => new SnapshotConsumer());
   const experiment = useRef<AbortController | null>(null);
   const scene = useRef<{ id: string | null; latest: Snapshot | null; done: boolean } | null>(null);
   const [standalone, select] = useState<Experiment>("constant-force");
@@ -104,35 +101,25 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
   const [localSettings, setSettings] = useState(initialSettings);
   const linkedTheme = linked?.theme;
   const settings = useMemo(() => linkedTheme ? { ...localSettings, theme: linkedTheme } : localSettings, [localSettings, linkedTheme]);
-  const [renderStatus, setRenderStatus] = useState<RenderStatus>("loading");
+  const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<{ key: "running" | "completed" | "ended" | "interrupted" | "paused" | "cancelled"; example?: Experiment } | null>(null);
   const [controls, setControls] = useState<ExperimentControls | null>(null);
   const [command, setCommand] = useState(false);
   const [error, setError] = useState<ReturnType<typeof experimentError> | null>(null);
   const [result, setResult] = useState<Snapshot | null>(null);
-  const [revision, renew] = useState(0);
-  const currentSettings = useRef(settings);
-  const currentLabels = useRef(labels);
+  const [firstSample, setFirstSample] = useState<Snapshot | null>(null);
+  const observed = result ?? firstSample;
+  const cameraContext = useMemo<CameraContext>(() => ({
+    frame: educationFrame.frameId,
+    orbitalRecord: observed?.education?.modelId === "education.kepler-orbit",
+    targets: observed ? renderSnapshot(observed).states.map(state =>
+      ({ kind: "body", id: state.bodyId ?? state.stateId, position: state.position })) : [],
+  }), [observed]);
+  const cameraInput = useMemo(() => ({ science: { source, labels } }), [source, labels]);
 
   useEffect(() => {
-    currentLabels.current = labels;
-    renderer.current?.setLabels(labels);
-  }, [labels]);
-
-  useEffect(() => {
-    currentSettings.current = settings;
-    renderer.current?.setSettings(settings);
-  }, [settings]);
-
-  useEffect(() => {
-    const element = canvas.current;
-    if (!element) return;
-    let alive = true;
     function release() {
-      alive = false;
-      renderer.current?.dispose();
-      renderer.current = null;
       experiment.current?.abort();
       experiment.current = null;
     }
@@ -147,38 +134,12 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
       setControls(null);
       setCommand(false);
     }
-    function show(event: PageTransitionEvent) {
-      if (event.persisted) {
-        setRenderStatus("loading");
-        renew(value => value + 1);
-      }
-    }
     window.addEventListener("pagehide", hide);
-    window.addEventListener("pageshow", show);
-    void import("@rocket-laboratory/render-2d").then(({ CanvasRenderer }) => {
-      if (!alive) return;
-      const instance = new CanvasRenderer(element, failure => {
-        renderer.current = null;
-        setRenderStatus(failure);
-      });
-      instance.setSettings(currentSettings.current);
-      instance.setLabels(currentLabels.current);
-      if (!instance.initialize()) return;
-      renderer.current = instance;
-      const active = scene.current;
-      if (active?.id) {
-        instance.begin(active.id, educationFrame);
-        if (active.latest) instance.receive(renderSnapshot(active.latest));
-        if (active.done) instance.finish();
-      }
-      setRenderStatus("ready");
-    }).catch(() => { if (alive) setRenderStatus("load"); });
     return () => {
       window.removeEventListener("pagehide", hide);
-      window.removeEventListener("pageshow", show);
       release();
     };
-  }, [revision]);
+  }, []);
 
   async function execute() {
     if (experiment.current || (linked && !linked.context)) return;
@@ -187,19 +148,21 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
     const active = { id: null as string | null, latest: null as Snapshot | null, done: false };
     experiment.current = lifecycle;
     scene.current = active;
-    renderer.current?.reset();
+    source.reset();
     setRunning(true);
     setResult(null);
+    setFirstSample(null);
     setError(null);
     setStatus({ key: "running", example: selected });
     try {
       const { terminal } = await runExperiment(selected, lifecycle.signal, id => {
         active.id = id;
-        renderer.current?.begin(id, educationFrame);
+        source.begin(id, educationFrame);
       }, value => {
         if (active.id !== value.science.runId || lifecycle.signal.aborted) return;
+        if (!active.latest) setFirstSample(value);
         active.latest = value;
-        renderer.current?.receive(renderSnapshot(value));
+        source.receive(renderSnapshot(value));
         if (captured) setResult(value);
       }, captured ? {
         input: captured.association.profile.approved.snapshot,
@@ -219,7 +182,7 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
       if (experiment.current === lifecycle) {
         experiment.current = null;
         active.done = true;
-        renderer.current?.finish();
+        source.finish();
         setRunning(false);
         setControls(null);
         setCommand(false);
@@ -251,7 +214,6 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
   }
 
 
-  const ready = renderStatus === "ready";
   const Root = linked ? "section" : "main";
   return <Root className={linked ? "linked-observation" : "review"} data-theme={settings.theme}>
     {!linked && <header className="page-header">
@@ -286,24 +248,8 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
     </section>
     <div className="workspace">
       <section className="viewport-panel" aria-label={text("observation")}>
-        <div className="view-toolbar">
-          <label>{text("direction")}<select value={settings.view} disabled={!ready}
-            onChange={event => setSettings({ ...settings, view: event.target.value as View })}>
-            {views.map(id => <option key={id} value={id}>{text(id)}</option>)}
-          </select></label>
-          <div className="zoom-controls" role="group" aria-label={text("viewTools")}>
-            <button disabled={!ready} onClick={() => renderer.current?.zoom(1.25)}>{text("zoomIn")}</button>
-            <button disabled={!ready} onClick={() => renderer.current?.zoom(0.8)}>{text("zoomOut")}</button>
-            <button disabled={!ready} onClick={() => renderer.current?.restoreView()}>{text("resetView")}</button>
-            <button disabled={!ready || !result} onClick={() => renderer.current?.center()}>{text("center")}</button>
-          </div>
-        </div>
-        <div className="viewport" role="region" aria-label={text("viewport")} aria-describedby={helpId}
-          tabIndex={ready ? 0 : undefined} onKeyDown={event => operateView(event, renderer.current)}>
-          <canvas ref={canvas} aria-hidden="true" hidden={!ready && renderStatus !== "loading"} />
-          {!ready && <p className="viewport-message" role="status">{text(renderStatus)}</p>}
-        </div>
-        <p id={helpId} className="help">{text("viewHelp")}</p>
+        <CameraWorkspace locale={locale} settings={settings} context={cameraContext} input={cameraInput}
+          onStatus={setReady} unavailable={text} help="" />
       </section>
       <aside className="inspector" aria-label={text("resultsSettings")}>
         <section aria-label={text("result")}>

@@ -1,0 +1,12 @@
+.camera-workspace { min-width: 0; }
+.camera-controls { margin-block: 6px; }
+.camera-inputs { display: grid; gap: 8px; padding: 6px 0; min-width: 0; }
+.camera-inputs :is(label, select, input) { max-width: 100%; min-width: 0; }
+.camera-selectors { display: flex; flex-wrap: wrap; gap: 6px; }
+.camera-grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.camera-grid[data-multiple=true] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.camera-grid[data-multiple=true] :is(.viewport, .launch-viewport) { height: clamp(166px, 35vh, 330px); }
+.camera-pane { min-width: 0; }
+.camera-grid[data-multiple=true] .camera-pane[data-active-camera=true] .viewport { outline: 2px solid var(--text); outline-offset: -2px; }
+.camera-pane .viewport-message { overflow-wrap: anywhere; }
+.camera-pane .viewport-message p { margin: 0 0 6px; }
