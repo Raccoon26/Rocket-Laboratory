@@ -65,7 +65,11 @@ for (const locale of locales) {
 
     await page.getByRole("navigation", { name: text("navigation") }).getByRole("link", { name: product("experiment"), exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.getByRole("combobox", { name: text("direction"), exact: true })).toBeEnabled();
+    const camera = page.getByRole("group", { name: text("viewTools") });
+    const front = camera.getByRole("button", { name: text("front"), exact: true });
+    await expect(front).toBeEnabled();
+    await front.click();
+    await expect(front).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("region", { name: text("viewport") })).toBeVisible();
     await page.getByRole("button", { name: text("run"), exact: true }).click();
     await expect(page.getByRole("status")).toHaveText(text("completed", { name: experimentText(locale, "constant-force") }));

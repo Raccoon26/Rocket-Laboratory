@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ProductInspector } from "./product-inspector";
-import { fragmentParams } from "./local-address";
+import { ProductViewTools } from "./product-view-tools";
+import { useWorkspaceHeader } from "./product-screen";
 import { useOfflineActivity } from "./offline-activity";
 import type { FormEvent, KeyboardEvent, PointerEvent } from "react";
 import { buildSpaceportScene, createSpaceport, daylights, facilityKinds, facilityRegistry, skies, spaceportLimits, terrains } from "@rocket-laboratory/contracts/spaceport";
@@ -20,6 +21,7 @@ import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { launchText } from "@rocket-laboratory/i18n/launch";
 import { uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
+import { productText } from "@rocket-laboratory/i18n/product";
 import { LanguageSelect } from "./site-language";
 import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { operateView } from "./view-keyboard";
@@ -113,6 +115,7 @@ export function SpaceportEditor({ history, update, available, active, locale, ch
   const common = assemblyText(locale);
   const vehicle = vehicleText(locale);
   const { current } = history;
+  const workspace = useWorkspaceHeader();
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [kind, setKind] = useState<FacilityKind>("pad");
   const [preset, setPreset] = useState<SpaceportEnvironment["terrain"]>("plain");
@@ -150,7 +153,7 @@ export function SpaceportEditor({ history, update, available, active, locale, ch
     frame.current = null;
     setPreview(null);
   }, []);
-  const { canvas, renderer, status } = useAssemblyCanvas(input, clearDrag, active);
+  const { canvas, renderer, status } = useAssemblyCanvas(input, clearDrag, active, { fitAssembly: workspace });
   const ready = status === "ready";
   useEffect(() => { if (active) headingRef.current?.focus(); }, [active]);
 
@@ -217,20 +220,31 @@ export function SpaceportEditor({ history, update, available, active, locale, ch
     }
   }
 
-  return <main className="review spaceport-review" data-theme={theme} hidden={!active}>
+  const addFacility = <button type="button" className="primary" disabled={dirty} draggable={!dirty} onDragStart={event => {
+    event.dataTransfer.setData(mime, kind); event.dataTransfer.effectAllowed = "copy";
+  }} onClick={() => edit({ type: "add", kind })}>{text("add")}</button>;
+  const chooseFacility = <div>
+    <label htmlFor={typesId}>{text("type")}</label>
+    <select id={typesId} value={kind} disabled={dirty} onChange={event => setKind(event.target.value as FacilityKind)}>
+      {facilityKinds.map(option => <option key={option} value={option}>{text(option)}</option>)}
+    </select>
+  </div>;
+  const move = <button disabled={!ready || dirty} aria-pressed={moving} onClick={() => { clearDrag(); setMoving(!moving); }}>{text("move")}</button>;
+  return <main className="review spaceport-review" data-product-spaceport={workspace || undefined} data-theme={theme} hidden={!active}>
     <header className="page-header">
       <div><h1 ref={headingRef} tabIndex={-1}>{text("designer")}</h1><p className="intro">{text("intro")}</p>
-        <button type="button" className="launch-back" onClick={control}>{text("controlRoom")}</button></div>
-      <div className="page-preferences">
+        {!workspace && <button type="button" className="launch-back" onClick={control}>{text("controlRoom")}</button>}</div>
+      {!workspace && <div className="page-preferences">
         <LanguageSelect locale={locale} choose={choose} />
         <label>{ui("theme")}<select value={theme} onChange={event => setTheme(event.target.value as RenderSettings["theme"])}>
           <option value="dark">{ui("dark")}</option><option value="light">{ui("light")}</option>
         </select></label>
-      </div>
+      </div>}
     </header>
     <div className="workspace">
       <section className="viewport-panel" aria-label={text("designer")}>
-        <div className="view-toolbar">
+        {workspace && <div className="product-panel-title"><strong>{current.name}</strong><span>{productText(locale)("relativeView")}</span></div>}
+        {!workspace && <div className="view-toolbar">
           <label>{ui("direction")}<select value={view} disabled={!ready} onChange={event => { clearDrag(); setView(event.target.value as View); }}>
             {views.map(option => <option key={option} value={option}>{ui(option)}</option>)}
           </select></label>
@@ -238,18 +252,10 @@ export function SpaceportEditor({ history, update, available, active, locale, ch
             <button disabled={!ready} onClick={() => renderer.current?.zoom(1.25)}>{ui("zoomIn")}</button>
             <button disabled={!ready} onClick={() => renderer.current?.zoom(0.8)}>{ui("zoomOut")}</button>
             <button disabled={!ready} onClick={() => renderer.current?.restoreView()}>{ui("resetView")}</button>
-            <button disabled={!ready || dirty} aria-pressed={moving} onClick={() => { clearDrag(); setMoving(!moving); }}>{text("move")}</button>
+            {move}
           </div>
-          <div>
-            <label htmlFor={typesId}>{text("type")}</label>
-            <select id={typesId} value={kind} disabled={dirty} onChange={event => setKind(event.target.value as FacilityKind)}>
-              {facilityKinds.map(option => <option key={option} value={option}>{text(option)}</option>)}
-            </select>
-          </div>
-          <button type="button" className="primary" disabled={dirty} draggable={!dirty} onDragStart={event => {
-            event.dataTransfer.setData(mime, kind); event.dataTransfer.effectAllowed = "copy";
-          }} onClick={() => edit({ type: "add", kind })}>{text("add")}</button>
-        </div>
+          {chooseFacility}{addFacility}
+        </div>}
         <div className="viewport spaceport-viewport" tabIndex={ready ? 0 : undefined} role="region" aria-label={ui("viewport")}
           aria-describedby={help} data-moving={moving} onKeyDown={key}
           onDragOver={event => {
@@ -271,13 +277,18 @@ export function SpaceportEditor({ history, update, available, active, locale, ch
             onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={clearDrag} onLostPointerCapture={clearDrag} />
           {!ready && <p className="viewport-message">{status === "loading" ? ui("loading") : launch("unavailable")}</p>}
         </div>
+        {workspace && <ProductViewTools locale={locale} view={view} enabled={ready} direction={value => { clearDrag(); setView(value); }}
+          zoom={value => renderer.current?.zoom(value)} reset={() => renderer.current?.restoreView()} />}
         <p id={help} className="help">{moving ? text("help") : ui("viewHelp")}</p>
         <div className="spaceport-actions spaceport-grid">
+          {workspace && move}
           <label className="check"><input type="checkbox" checked={grid} onChange={event => setGrid(event.target.checked)} />{common("grid")}</label>
           <label className="check"><input type="checkbox" checked={snap} onChange={event => setSnap(event.target.checked)} />{common("snap")}</label>
         </div>
       </section>
-      <ProductInspector locale={locale} name={text("facilities")} sheet={fragmentParams().has("screen")}>
+      <ProductInspector locale={locale} name={text("facilities")} sheet={workspace}
+        actions={workspace ? <button type="button" className="primary" disabled={dirty} onClick={control}>{text("controlRoom")}</button> : undefined}>
+        {workspace && <section className="spaceport-catalog"><h2>{text("facilities")}</h2>{chooseFacility}{addFacility}</section>}
         <section data-spaceport-id={current.id} data-spaceport-revision={current.revision}>
           <h2>{current.name}</h2>
           <div className="spaceport-actions">

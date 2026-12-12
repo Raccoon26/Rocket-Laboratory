@@ -93,7 +93,9 @@ function ReplayView({ source, at, camera, track, settings, locale, reduce, canva
   </figure>;
 }
 
-function Controls({ source, peer, locale, settings }: { source: ReplaySource; peer: ReplaySource | null; locale: Locale; settings: RenderSettings }) {
+function Controls({ source, peer, locale, settings, reports }: {
+  source: ReplaySource; peer: ReplaySource | null; locale: Locale; settings: RenderSettings; reports?: ReactNode;
+}) {
   const full = source.record.range!;
   const screen = useProductScreen();
   const text = replayText(locale), ui = uiText(locale), words = cameraText(locale), analysis = analysisText(locale);
@@ -196,6 +198,7 @@ function Controls({ source, peer, locale, settings }: { source: ReplaySource; pe
             if (overlay) paintOverlay(element, replayLabels(source, position, locale, shown));
           }, dispose: renderer.dispose };
         } }} />
+      {workspace === "export" && reports}
     </ProductInspector>
   </div>;
 
@@ -311,6 +314,7 @@ function Controls({ source, peer, locale, settings }: { source: ReplaySource; pe
       {compare && <p>{text("compareHelp")}</p>}
     </div>
     {workspace !== "export" && outputs}
+    {workspace !== "export" && reports && <div className="replay-record-exports">{reports}</div>}
   </section>;
 }
 
@@ -325,10 +329,10 @@ export default function ReplayPanel(props: ReplayInput) {
   const [source] = useState(() => "run" in props ? fromAnalysis(props.run) : fromMission(props.mission, props.journal, settings));
   const other = "run" in props ? props.other : undefined;
   const peer = useMemo(() => other ? fromAnalysis(other) : null, [other]);
+  const reports = "run" in props && source.kind === "science" && <ReportExports locale={locale}
+    title={experimentText(locale, source.run.input.profile)} run={source.run} peer={other} units={props.units} details={props.reportDetails} />;
   return <>
-    {source.record.range ? <Controls source={source} peer={peer} settings={settings} locale={locale} /> :
-      <p>{replayText(locale)("empty")}</p>}
-    {"run" in props && source.kind === "science" && <ReportExports locale={locale}
-      title={experimentText(locale, source.run.input.profile)} run={source.run} peer={other} units={props.units} details={props.reportDetails} />}
+    {source.record.range ? <Controls source={source} peer={peer} settings={settings} locale={locale} reports={reports} /> :
+      <><p>{replayText(locale)("empty")}</p>{reports}</>}
   </>;
 }

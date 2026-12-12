@@ -7,11 +7,13 @@ import { productText } from "@rocket-laboratory/i18n/product";
 import { projectText } from "@rocket-laboratory/i18n/project";
 import { productName } from "@rocket-laboratory/i18n/ui";
 import type { offlineMessages } from "@rocket-laboratory/i18n/offline";
-import { firstLocale } from "./site-locale";
+import { firstLocale, saveLocale } from "./site-locale";
+import { LanguageSelect } from "./site-language";
+import { useProductCompact } from "./product-inspector";
 import { migrateLegacyAddress } from "./local-address";
 import { currentOfflineController, offlineRequest, offlineSupported, setupOfflineClient } from "./offline-client";
 import type { OfflineCommand, OfflineIndex, OfflineIssue } from "./offline-client";
-import { useProductProject, useProductScreen } from "./product-screen";
+import { productHref, useProductProject, useProductScreen, useWorkspaceHeader } from "./product-screen";
 import { ProductIcon, ProductNavigation } from "./product-navigation";
 import { setProductTheme, useProductTheme } from "./product-theme";
 import "./site-shell.css";
@@ -30,6 +32,8 @@ function SiteShell() {
   const text = offlineText(locale);
   const product = productText(locale);
   const screen = useProductScreen();
+  const preferences = useWorkspaceHeader();
+  const compact = useProductCompact();
   const activeProject = useProductProject();
   const theme = useProductTheme();
   const [connected, setConnected] = useState(() => navigator.onLine);
@@ -160,6 +164,15 @@ function SiteShell() {
       }}>{text("offlineInstall")}</button> : <p>{text(installed ? "offlineInstalled" : "offlineInstallHelp")}</p>}
     </section>
   );
+  const offlineDetails = <details open={open} onToggle={event => {
+    const next = event.currentTarget.open;
+    if (next || !task) setOpen(next);
+    else event.currentTarget.open = true;
+  }}>
+    <summary>{text("settings")}</summary>
+    {!settingsTarget && offlinePanel}
+  </details>;
+  const compactWorkspace = preferences && compact;
   return <>
     {settingsTarget && createPortal(offlinePanel, settingsTarget)}
     <a href="#rl-content" className="site-skip" onClick={event => {
@@ -170,28 +183,23 @@ function SiteShell() {
       target.focus();
       target.scrollIntoView({ block: "start" });
     }}>{text("skip")}</a>
-    <aside className="site-tools">
-      {screen && <span className="product-brand"><ProductIcon name="vehicle" /><span>{productName}</span></span>}
+    <aside className="site-tools" data-compact-workspace={compactWorkspace || undefined}>
+      {screen && (preferences ? <a href={productHref("home")} className="product-brand"><ProductIcon name="vehicle" /><span>{productName}</span></a>
+        : <span className="product-brand"><ProductIcon name="vehicle" /><span>{productName}</span></span>)}
       {!location.pathname.endsWith("/science-library.html") && <a href={base + "science-library.html"}>{text("library")}</a>}
-      <details open={open} onToggle={event => {
-        const next = event.currentTarget.open;
-        if (next || !task) setOpen(next);
-        else event.currentTarget.open = true;
-      }}>
-        <summary>{text("settings")}</summary>
-        {!settingsTarget && offlinePanel}
-      </details>
+      {!compactWorkspace && offlineDetails}
       {screen && <>
-        {activeProject && <span className="product-project" aria-live="polite"><strong>{activeProject.name}</strong>
+        {activeProject && <span className="product-project" aria-live="polite" title={activeProject.name}><strong>{activeProject.name}</strong>
           <small>{projectText(locale)(activeProject.status)}</small></span>}
         <span className="product-connection" data-connected={connected}>{product(connected ? "online" : "offline")}</span>
         <button type="button" className="product-theme-toggle" aria-pressed={theme === "light"}
           onClick={() => setProductTheme(theme === "dark" ? "light" : "dark")} aria-label={product("themeToggle")}>
           <span aria-hidden="true">{theme === "dark" ? "☾" : "☀"}</span><span className="product-theme-caption">{product("themeToggle")}</span>
         </button>
+        {preferences && !compact && <LanguageSelect locale={locale} choose={saveLocale} className="product-header-language" />}
       </>}
     </aside>
-    {screen && <ProductNavigation screen={screen} locale={locale} />}
+    {screen && <ProductNavigation screen={screen} locale={locale} preferences={preferences} tools={compactWorkspace && !settingsTarget && offlineDetails} />}
   </>;
 }
 

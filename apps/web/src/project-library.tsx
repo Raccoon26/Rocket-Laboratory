@@ -8,7 +8,10 @@ import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { loadAnalysisRecord, useAnalysisRecords } from "./analysis-session";
 import { useProject } from "./project-context";
 import { readLocalImage, verifyLocalImages } from "./project-images";
-import { requestPersistence, storageInfo } from "./project-store";
+import { openProject, requestPersistence, storageInfo } from "./project-store";
+import type { ProjectEntry } from "./project-store";
+import { ProjectBoard } from "./project-board";
+import { productHref } from "./product-screen";
 import "./project-library.css";
 
 type Notice = "fileError" | "imported" | "imageError" | "imageReady" | "experimentExists" | "persisted" | "denied";
@@ -41,7 +44,7 @@ function Confirmation({ value, close, locale }: { value: Prompt; close: () => vo
 
 import { holdOfflineActivity } from "./offline-activity";
 
-export function ProjectLibrary({ locale, onLogo }: { locale: Locale; onLogo?: (asset: ProjectImage) => boolean }) {
+export function ProjectLibrary({ locale, onLogo, board = false }: { locale: Locale; onLogo?: (asset: ProjectImage) => boolean; board?: boolean }) {
   const project = useProject();
   const text = projectText(locale), ui = uiText(locale);
   const records = useAnalysisRecords();
@@ -95,11 +98,11 @@ export function ProjectLibrary({ locale, onLogo }: { locale: Locale; onLogo?: (a
     catch { showNotice(error); }
     finally { endActivity(); setProcessing(false); }
   };
-  const download = (content: string, extension: string) => {
+  const download = (content: string, extension: string, fileTitle = title) => {
     const url = URL.createObjectURL(new Blob([content], { type: "application/octet-stream" }));
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = (title.replace(/[^\p{L}\p{N} _-]/gu, "_") || "rocket-laboratory") + extension;
+    anchor.download = (fileTitle.replace(/[^\p{L}\p{N} _-]/gu, "_") || "rocket-laboratory") + extension;
     anchor.click();
     const timer = window.setTimeout(() => { URL.revokeObjectURL(url); urls.current.delete(url); }, 1500);
     urls.current.set(url, timer);
@@ -118,6 +121,57 @@ export function ProjectLibrary({ locale, onLogo }: { locale: Locale; onLogo?: (a
       showNotice("imageReady");
     }
   }, kind === "image" ? "imageError" : "fileError");
+
+  if (board) {
+    const backupProject = async (row: ProjectEntry) => project.selected?.entry?.id === row.id && project.selected
+      ? { ...project.selected.project, data: project.read() } : (await openProject(row.id)).project;
+    const requestRemoval = (row: ProjectEntry) => confirm({ message: "confirmDelete", name: row.meta.name, run: () => project.erase(row) });
+    return <>
+      <ProjectBoard locale={locale} rows={project.rows} activeId={entry?.id} busy={busy} draftBlocked={project.draftBlocked} state={status} stats={stats}
+        actions={{
+          create: name => safe(() => project.create(name, "blank")),
+          importBackup: file => safe(() => changed(file, "project")),
+          open: row => safe(() => project.choose(row.id)),
+          duplicate: row => safe(() => row.id === entry?.id ? project.duplicate(row.meta.name)
+            : fileTask(async () => project.restore(await backupProject(row)))),
+          download: row => void fileTask(async () => download(await exportProject(await backupProject(row)), ".rlproject", row.meta.name)),
+          remove: requestRemoval,
+        }}
+        status={<>
+          <p role="status" data-project-message>{text(status ?? "none")}{project.selected && <> · {project.selected.project.meta.name}</>}</p>
+          {status === "conflict" && <p>{text("readOnly")}</p>}
+          {project.draftBlocked && <p>{text("draft")}</p>}
+          {notice && <p role={notice.endsWith("Error") ? "alert" : "status"}>{text(notice)}</p>}
+        </>}
+        tools={<div className="project-controls">
+          <label>{text("name")}<input maxLength={80} value={currentName} onChange={event => setName(event.currentTarget.value)} /></label>
+          {entry ? <>
+            <button type="button" disabled={busy || status === "conflict"} onClick={() => void project.save()}>
+              {text(status === "quota" || status === "failed" ? "retry" : "save")}</button>
+            <button type="button" disabled={!title || busy || status === "conflict"} onClick={() => void project.save(title)}>{text("rename")}</button>
+          </> : <button type="button" disabled={!title || busy || project.draftBlocked} onClick={() => void project.create(title, "workspace")}>
+            {text("saveWorkspace")}</button>}
+          {status === "saving" && <button type="button" onClick={project.cancelSave}>{text("cancelSave")}</button>}
+          {chosen && <>
+            <label>{text("exportFlight")}<select value={chosen.id} onChange={event => setRecordId(event.currentTarget.value)}>
+              {ended.map(run => <option key={run.id} value={run.id}>{run.input.modelId} · {run.id.slice(-8)}</option>)}
+            </select></label>
+            <button disabled={busy} type="button" onClick={() => void fileTask(async () => download(await exportFlight(chosen), ".rlflight"))}>
+              {text("exportFlight")}</button>
+          </>}
+          <label>{text("importFlight")}<input type="file" accept=".rlflight" disabled={busy} onChange={event => {
+            const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void changed(file, "flight");
+          }} /></label>
+          <button type="button" onClick={() => void requestPersistence().then(ok => showNotice(ok ? "persisted" : "denied"))}>{text("persistence")}</button>
+          <nav className="project-controls" aria-label={text("library")}>
+            <a href={productHref("vehicle", entry?.id)}>{ui("vehicleTitle")}</a>
+            <a href={productHref("control", entry?.id)}>{launchText(locale)("open")}</a>
+            <a href={productHref("experiment", entry?.id)}>{ui("renderTitle")}</a>
+          </nav>
+        </div>} />
+      {prompt && <Confirmation value={prompt} close={() => confirm(null)} locale={locale} />}
+    </>;
+  }
 
   const active = open;
   return <details className="project-library" open={active} onToggle={event => project.setLibraryOpen(event.currentTarget.open)}>

@@ -13,6 +13,10 @@ export const productScreens = {
 
 export type ProductScreen = keyof typeof productScreens;
 
+export function usesWorkspaceHeader(screen: ProductScreen | null | undefined) {
+  return !!screen && fragmentParams().has("screen");
+}
+
 const defaults: Readonly<Record<string, ProductScreen>> = {
   "index.html": "home", "vehicle-check.html": "vehicle", "input-check.html": "physics",
   "launch-check.html": "control", "render-check.html": "experiment", "science-library.html": "library",
@@ -34,6 +38,10 @@ function subscribe(update: () => void) {
 
 export function useProductScreen() {
   return useSyncExternalStore(subscribe, () => currentProductScreen());
+}
+
+export function useWorkspaceHeader() {
+  return useSyncExternalStore(subscribe, () => usesWorkspaceHeader(currentProductScreen()));
 }
 
 export function productHref(screen: ProductScreen, project = projectFromAddress()) {

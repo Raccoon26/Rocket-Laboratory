@@ -1,18 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { isLocale, localeNames, locales } from "@rocket-laboratory/i18n/locale";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { uiText } from "@rocket-laboratory/i18n/ui";
 import type { UiKey } from "@rocket-laboratory/i18n/ui";
-import { describePage, firstLocale, saveLocale } from "./site-locale";
+import { currentLocale, describePage, saveLocale, subscribeLocale } from "./site-locale";
 
 export function useSiteLocale(title?: UiKey) {
-  const [locale, setLocale] = useState(firstLocale);
+  const locale = useSyncExternalStore(subscribeLocale, currentLocale);
   useEffect(() => { describePage(locale, title); }, [locale, title]);
-  function choose(next: Locale) {
-    setLocale(next);
-    saveLocale(next);
-  }
-  return { locale, choose };
+  return { locale, choose: saveLocale };
 }
 
 export function LanguageSelect({ locale, choose, disabled = false, className }: {

@@ -18,7 +18,9 @@ import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { AnalysisPlot } from "./analysis-plot";
 import { useAnalysisRecords } from "./analysis-session";
 import { ReplayDetails } from "./replay-details";
-import { useProductScreen } from "./product-screen";
+import { useProductScreen, useWorkspaceHeader } from "./product-screen";
+import { productText } from "@rocket-laboratory/i18n/product";
+import { ProductInspector } from "./product-inspector";
 import "./analysis.css";
 
 export type AnalysisTheme = "dark" | "light";
@@ -150,6 +152,7 @@ function SampleTable({ run, rows, secondary, metric, body, component, unit, loca
 
 function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; other?: AnalysisRun | undefined; locale: Locale; theme: AnalysisTheme }) {
   const screen = useProductScreen();
+  const workspace = useWorkspaceHeader();
   const text = analysisText(locale), ui = uiText(locale);
   const [metric, setMetric] = useState<Metric>("speed");
   const [body, setBody] = useState<Body>("primary");
@@ -176,6 +179,7 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
     setBounds([start, start + span]);
   };
   const prioritizeReplay = screen === "replay" || screen === "export";
+  const propertiesSheet = workspace && (screen === "analysis" || screen === "compare");
   const replay = <ReplayDetails key="record-replay" run={run} other={other} locale={locale} theme={theme} units={{ [metric]: unit }}
     reportDetails={(saved, comparison, language) => <RecordDetails run={saved} peer={comparison} locale={language} report />} />;
   return <>
@@ -184,6 +188,7 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
     {run.last && run.samples.length <= 1 && run.terminal && runSamples(run).length <= 1 && <p>{text("lastOnly")}</p>}
     {limits && <p role="status">{text(limits)}</p>}
     <div className="analysis-observation">
+    <ProductInspector locale={locale} name={productText(locale)("inspector")} sheet={propertiesSheet}>
     <div className="analysis-properties">
         <div className="analysis-controls">
           <label>{ui("object")}<select value={body} onChange={event => setBody(event.currentTarget.value as Body)}>
@@ -208,6 +213,7 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
           {other && <RecordDetails run={other} locale={locale} />}
         </div>
     </div>
+    </ProductInspector>
     <div className="analysis-visuals">
         <p>{text(alignment)} (s) · {text(metric)} ({unit}){available && <> · {text("source")} {text(available.source)}</>}</p>
         {!available && <p>{text("missing")}</p>}
@@ -247,6 +253,7 @@ export default function AnalysisPanel({ locale, theme, journal, records = noHist
   selectedRun?: string; selectMission?: (id: string) => void;
 }) {
   const screen = useProductScreen();
+  const workspace = useWorkspaceHeader();
   const text = analysisText(locale), ui = uiText(locale), launch = launchText(locale), port = spaceportText(locale);
   const data = useAnalysisRecords();
   const id = useId();
@@ -292,13 +299,13 @@ export default function AnalysisPanel({ locale, theme, journal, records = noHist
   const other = secondary ? options.find(item => item.id === secondary && item !== run) : undefined;
   const name = (item: AnalysisRun) => experimentText(locale, item.input.profile) + " · " + item.id.slice(-8);
   return <section className="analysis-content" aria-label={text("title")}>
-    <details className="analysis-filters" open={screen !== "replay" && screen !== "export"}>
+    <details className="analysis-filters" open={!workspace}>
       <summary>{text("search")}</summary>
       <p>{text("intro")}</p>
       <label className="analysis-search">{text("search")}<input aria-describedby={id} type="search" value={query}
         onChange={event => search(event.currentTarget.value)} /></label>
       <p id={id}>{text("searchHint")}</p>
-      <div className="analysis-controls">
+      <div className="analysis-controls analysis-record-selectors" data-compare={workspace && screen === "compare" || undefined}>
         <label>{ui("model")}<select value={model} onChange={event => setModel(event.currentTarget.value)}>
           <option value="">{text("none")}</option>
           {[...new Set(runs.map(run => run.input.modelId))].map(value => <option key={value}>{value}</option>)}

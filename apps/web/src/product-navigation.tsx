@@ -1,12 +1,16 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { MouseEvent } from "react";
+import type { ReactNode } from "react";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { productText } from "@rocket-laboratory/i18n/product";
 import { productScreens, productHref } from "./product-screen";
 import type { ProductScreen } from "./product-screen";
+import { LanguageSelect } from "./site-language";
+import { saveLocale } from "./site-locale";
 
 const primary = ["home", "projects", "vehicle", "physics", "environment", "spaceport", "control", "analysis", "library", "settings"] as const;
 const quick = ["home", "vehicle", "control", "analysis"] as const;
+const quickLabel = { home: "home", vehicle: "assemblyQuick", control: "controlQuick", analysis: "analysisQuick" } as const;
 const shortcuts = {
   parts: "vehicle", section: "vehicle", history: "vehicle", cameras: "control", space: "control",
   recovery: "control", experiment: "physics", compare: "analysis", replay: "analysis", export: "analysis",
@@ -30,19 +34,34 @@ export function ProductIcon({ name }: { name: keyof typeof symbols }) {
     strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={symbols[name] ?? "M5 12h14m-5-5 5 5-5 5"} /></svg>;
 }
 
-export function ProductNavigation({ screen, locale }: { screen: ProductScreen; locale: Locale }) {
+export function ProductNavigation({ screen, locale, preferences = false, tools }: {
+  screen: ProductScreen; locale: Locale; preferences?: boolean; tools?: ReactNode;
+}) {
   const text = productText(locale);
   const dialog = useRef<HTMLDialogElement>(null);
+  const bottom = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const navigation = bottom.current;
+    if (!navigation) return;
+    const measure = () => {
+      const height = navigation.getBoundingClientRect().height;
+      if (height > 0) document.documentElement.style.setProperty("--rl-nav-height", height + "px");
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(navigation);
+    measure();
+    return () => { observer.disconnect(); document.documentElement.style.removeProperty("--rl-nav-height"); };
+  }, []);
   const group = Object.hasOwn(shortcuts, screen) ? shortcuts[screen as keyof typeof shortcuts] : screen;
   function syncAddress(event: MouseEvent<HTMLAnchorElement>, destination: ProductScreen) {
     event.currentTarget.href = productHref(destination);
     dialog.current?.close();
   }
-  function links(items: readonly ProductScreen[], icons: boolean) {
+  function links(items: readonly ProductScreen[], icons: boolean, condensed = false) {
     return items.map(item => <a key={item} href={productHref(item)}
       onClick={event => syncAddress(event, item)} aria-current={screen === item ? "page" : undefined}
       data-group-active={item === group}>
-      {icons && <ProductIcon name={item} />}{text(item)}
+      {icons && <ProductIcon name={item} />}{text(condensed ? quickLabel[item as keyof typeof quickLabel] : item)}
     </a>);
   }
   return <>
@@ -51,12 +70,14 @@ export function ProductNavigation({ screen, locale }: { screen: ProductScreen; l
       {group in productScreens && Object.hasOwn(symbols, group) &&
         <div className="product-subnav">{links((Object.keys(shortcuts) as (keyof typeof shortcuts)[]).filter(key => shortcuts[key] === group), false)}</div>}
     </nav>
-    <nav className="product-bottom" aria-label={text("mobileNav")}>
-      {links(quick, true)}
-      <button type="button" onClick={() => dialog.current?.showModal()}><ProductIcon name="more" />{text("more")}</button>
+    <nav ref={bottom} className="product-bottom" aria-label={text("mobileNav")}>
+      {links(quick, true, preferences)}
+      <button type="button" aria-label={text("more")} onClick={() => dialog.current?.showModal()}><ProductIcon name="more" />{text("moreQuick")}</button>
     </nav>
     <dialog ref={dialog} className="product-sheet" aria-label={text("more")}>
       <header><h2>{text("more")}</h2><button type="button" onClick={() => dialog.current?.close()}>{text("close")}</button></header>
+      {preferences && <LanguageSelect locale={locale} choose={saveLocale} className="product-menu-language" />}
+      {tools}
       <nav aria-label={text("more")}>{links(Object.keys(productScreens) as ProductScreen[], true)}</nav>
     </dialog>
   </>;

@@ -15,6 +15,12 @@ export function drawFlightSky(ctx: CanvasRenderingContext2D, { width, height }: 
     for (let i = 0; i < budget; i++) {
       ctx.fillRect((0.31 + i * 0.618) % 1 * width, (0.23 + i * 0.437) % 1 * height, 2, 2);
     }
+    ctx.beginPath();
+    ctx.ellipse(width * 0.5, height * 1.59, Math.max(1, width * 0.79), Math.max(1, height * 0.83), 0, 0, 2 * Math.PI);
+    ctx.fillStyle = "#275980";
+    ctx.fill();
+    ctx.strokeStyle = "#84b6d6";
+    ctx.stroke();
   }
 }
 
@@ -74,14 +80,22 @@ export function stageFlight(ctx: CanvasRenderingContext2D, size: Size, settings:
     }
   }
   if (flight.payload && !has(isPayload)) {
-    mark(payloadOffset.x - glyph / 2, payloadOffset.y - glyph / 2, glyph, glyph, "#d8dbab");
+    ctx.beginPath();
+    ctx.roundRect(anchor.x + payloadOffset.x - glyph / 2, anchor.y + payloadOffset.y - glyph / 2, glyph, glyph, glyph * 0.14);
+    ctx.fillStyle = "#bbcddd";
+    ctx.fill();
+    ctx.strokeStyle = "#648498";
+    ctx.stroke();
   }
   if (flight.panels !== null && !has(kind => kind === "solar-panel")) {
     const span = glyph * 1.75 * panels;
     const left = payloadOffset.x - glyph / 2;
     const right = payloadOffset.x + glyph / 2;
-    mark(left - span, payloadOffset.y - glyph / 3, span, glyph * 0.65, "#81a9e3");
-    mark(right, payloadOffset.y - glyph / 3, span, glyph * 0.65, "#81a9e3");
+    const top = payloadOffset.y - glyph / 3;
+    for (const x of [left - span, right]) {
+      mark(x, top, span, glyph * 0.65, "#497da6");
+      for (let cell = 1; cell < 5; cell++) mark(x + span * cell / 5, top, Math.min(1, span / 12), glyph * 0.65, "#9fbdd8");
+    }
   }
 
   return ({ kind }: AssemblyDisplay["projected"]["shapes"][number]["item"]["source"]) => offsetFor(kind, flight, layout);

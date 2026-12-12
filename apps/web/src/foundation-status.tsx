@@ -9,10 +9,11 @@ import { defaultVehicleView } from "@rocket-laboratory/contracts/vehicle-view";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 import { useProject, useProjectLogos } from "./project-context";
 import { ProjectLibrary } from "./project-library";
-import { productHref, useProductScreen } from "./product-screen";
+import { productHref, useProductScreen, useWorkspaceHeader } from "./product-screen";
 import { ProductIcon } from "./product-navigation";
-import { useProductTheme } from "./product-theme";
+import { setProductTheme, useProductTheme } from "./product-theme";
 import { useAssemblyCanvas } from "./use-assembly-canvas";
+import { ProjectPreview } from "./project-preview";
 
 type Status = "idle" | "checking" | "ready" | "failed";
 const example = vehicleFixture("single");
@@ -30,6 +31,7 @@ export function FoundationStatus() {
   const logos = useProjectLogos();
   const showLibrary = project?.setLibraryOpen;
   const screen = useProductScreen() ?? "home";
+  const workspaceHeader = useWorkspaceHeader();
   const theme = useProductTheme();
   const design = project?.initial?.rockets.find(rocket => rocket.design.designId === project.initial?.activeVehicle)?.design ?? example;
   const scene = useMemo(() => buildAssemblyScene(design), [design]);
@@ -53,8 +55,8 @@ export function FoundationStatus() {
 
   return <main className="product-dashboard">
     <header className="page-header">
-      <div><h1>{screen === "home" ? foundationText.title : label(screen)}</h1></div>
-      <LanguageSelect locale={locale} choose={choose} className="site-language" />
+      <div><h1>{screen === "home" && !workspaceHeader ? foundationText.title : label(screen)}</h1></div>
+      {!workspaceHeader && <LanguageSelect locale={locale} choose={choose} className="site-language" />}
     </header>
     {screen === "home" && <div className="product-home">
       <section className="product-hero">
@@ -75,13 +77,23 @@ export function FoundationStatus() {
         )}</nav>
       </section>
       <section><h2>{label("projects")}</h2>
-        {project?.rows.length ? <div className="product-cards">{project.rows.slice(0, 4).map(row =>
-          <a className="product-card" key={row.id} href={productHref("vehicle", row.id)}>{row.meta.name}</a>
+        {project?.rows.length ? <div className="project-preview-grid">{project.rows.slice(0, 3).map(row =>
+          <article className="project-preview-card" key={row.id}><ProjectPreview entry={row} locale={locale} />
+            <a className="product-recent-project" href={productHref("vehicle", row.id)}>{row.meta.name}</a></article>
         )}</div> : <p>{projectLabel("noRows")}</p>}
       </section>
     </div>}
-    {screen === "projects" && <div className="project-home"><ProjectLibrary locale={locale} /></div>}
-    {screen === "settings" && <section id="product-settings-offline" className="product-card" />}
+    {screen === "projects" && <div className="project-home"><ProjectLibrary locale={locale} board /></div>}
+    {screen === "settings" && <div className="product-settings-workspace">
+      <section className="product-card product-appearance">
+        <h2>{label("appearance")}</h2>
+        <LanguageSelect locale={locale} choose={choose} className="site-language" />
+        <label>{text("theme")}<select value={theme} onChange={event => setProductTheme(event.currentTarget.value === "light" ? "light" : "dark")}>
+          <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
+        </select></label>
+      </section>
+      <section id="product-settings-offline" className="product-card" />
+    </div>}
     {screen !== "projects" && <section className="product-diagnostics">
       <h2>{label("diagnostics")}</h2>
       <div className="product-actions">

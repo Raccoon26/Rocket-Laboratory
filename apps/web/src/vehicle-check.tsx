@@ -1,7 +1,8 @@
 import { productText } from "@rocket-laboratory/i18n/product";
-import { useProductScreen } from "./product-screen";
+import { useProductScreen, useWorkspaceHeader } from "./product-screen";
 import { setProductTheme, useDisplayTheme } from "./product-theme";
 import { ProductInspector } from "./product-inspector";
+import { ProductViewTools } from "./product-view-tools";
 import { fragmentParams } from "./local-address";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
@@ -137,6 +138,11 @@ function VehicleReview() {
   const [storedSettings, setSettings] = useState(() => initialProject?.views.assembly ?? initialSettings);
   const settings = useDisplayTheme(storedSettings);
   const screen = useProductScreen();
+  const productAssembly = useWorkspaceHeader() && (screen === "vehicle" || screen === "parts" || screen === "section" || screen === "history");
+  const product = productText(locale);
+  const properties = useRef<HTMLDialogElement>(null);
+  const [confirmed, setConfirmed] = useState<VehicleDesign | null>(null);
+  const [shapeSection, setShapeSection] = useState<"shape" | "surface" | "logo" | "connections">("shape");
   const [view, setView] = useState(defaultVehicleView);
   const [advanced, setAdvanced] = useState(false);
   const [launchOpened, setLaunchOpened] = useState(false);
@@ -539,41 +545,58 @@ function VehicleReview() {
   const count = new Intl.NumberFormat(locale);
   const noVisibleSelection = presentation && (view.mode === "component" || visualMode && view.scope === "selected" && view.mode !== "exterior")
     && !presentation.parts.some(item => item.affected && item.source.appearance);
-  return <><main className="review vehicle-review" data-workspace={screen ?? "vehicle"} data-product-assembly={fragmentParams().has("screen") || undefined}
-    hidden={launchActive} data-theme={settings.theme} data-editor-mode={advanced ? "advanced" : "basic"} onKeyDown={keyboard}
-    onDragOver={event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); event.dataTransfer.dropEffect = "none"; } }}
-    onDrop={event => { if (event.dataTransfer.files.length) event.preventDefault(); }}>
-    <header className="page-header">
-      <div><a href="./">{productName}</a><h1>{screen === "parts" || screen === "history" || screen === "section" ? productText(locale)(screen) : text("vehicleTitle")}</h1><p className="intro">{assembly("intro")}</p></div>
-      <div className="page-preferences">
-        <LanguageSelect locale={locale} choose={choose} />
-        <label>{text("theme")}<select value={settings.theme}
-          onChange={event => setProductTheme(event.target.value as RenderSettings["theme"])}>
-          <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
-        </select></label>
-        <div className="editor-mode-switch">
-          <span id="editor-mode-label">{viewText("detailsMode")}</span>
-          <div role="group" aria-labelledby="editor-mode-label">
-            <button type="button" aria-pressed={!advanced} onClick={() => setAdvanced(false)}>{viewText("basic")}</button>
-            <button type="button" aria-pressed={advanced} onClick={() => setAdvanced(true)}>{viewText("advanced")}</button>
-          </div>
-        </div>
-      </div>
-    </header>
-    {reportedIssue && <p role="alert" className="assembly-error">{reportedIssue}</p>}
+  function openProperties() {
+    const dialog = properties.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    else dialog?.querySelector<HTMLElement>(".assembly-properties button:not(:disabled)")?.focus();
+  }
+  function changeDirection(view: View) {
+    gestures.cancel();
+    setSettings({ ...settings, view });
+  }
+  const displayMode = <div className="editor-mode-switch">
+    <span id="editor-mode-label">{viewText("detailsMode")}</span>
+    <div role="group" aria-labelledby="editor-mode-label">
+      <button type="button" aria-pressed={!advanced} onClick={() => setAdvanced(false)}>{viewText("basic")}</button>
+      <button type="button" aria-pressed={advanced} onClick={() => setAdvanced(true)}>{viewText("advanced")}</button>
+    </div>
+  </div>;
+  const addStage = <button type="button" onClick={() => edit({ type: "add", kind: "group", parent: root.id })}>{assembly("addStage")}</button>;
+  const historyTools = <>
+    <button type="button" onClick={() => travel("undo")} disabled={!history.past.length} aria-keyshortcuts="Control+Z Meta+Z">{assembly("undo")}</button>
+    <button type="button" onClick={() => travel("redo")} disabled={!history.future.length} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y">{assembly("redo")}</button>
+  </>;
+  const examplePicker = <label>{vehicle("example")}<select value={example ?? ""} onChange={event => changeExample(event.target.value as VehicleExample)}>
+    <option value="" disabled>{assembly("chooseExample")}</option>
+    {vehicleExamples.map(id => <option key={id} value={id}>{id === "catalog" ? component(id) : vehicle(id)}</option>)}
+  </select></label>;
+  const inspectionModes = <div className="product-view-tools assembly-modes" role="group" aria-label={viewText("mode")}>
+    {(["exterior", ...(screen === "section" ? ["transparent"] as const : []), "cutaway", "exploded", "wireframe"] as const).map(mode =>
+      <button key={mode} type="button" aria-pressed={view.mode === mode} onClick={() => changeView(mode)}>{viewText(mode)}</button>)}
+  </div>;
+  const confirmExterior = <button type="button" className="primary" disabled={project?.status === "saving"} onClick={() => {
+    if (screen === "section") { changeView("exterior"); return; }
+    if (screen === "parts") {
+      const form = document.getElementById("product-shape-form");
+      if (dirty && form instanceof HTMLFormElement) form.requestSubmit();
+      else { setEditor("shape"); openProperties(); }
+      return;
+    }
+    if (dirty) { openProperties(); return; }
+    if (project?.selected) void project.save();
+    else setConfirmed(design);
+  }}>{screen === "parts" ? component("apply") : screen === "section" ? viewText("restore") : product("confirmExterior")}</button>;
+  const rocketActions =
     <section className="experiment-panel rocket-actions" aria-label={assembly("workspace")}>
       <div className="editor-actions">
         <button type="button" className="primary" onClick={() => createRocket(false)}>{assembly("newRocket")}</button>
-        <button type="button" onClick={() => edit({ type: "add", kind: "group", parent: root.id })}>{assembly("addStage")}</button>
+        {!productAssembly && addStage}
         <button type="button" ref={scienceOpener} aria-expanded={scienceRequest !== null}
-          onClick={goToExperiments}>{scienceText("open")}</button>
-        <button type="button" ref={launchButton} onClick={() => openLaunch(false)}>{launch("open")}</button>
-        <button type="button" ref={portButton} onClick={() => openLaunch(true)}>{portText("designer")}</button>
+          onClick={() => { if (properties.current?.matches(":modal")) properties.current.close(); goToExperiments(); }}>{scienceText("open")}</button>
+        <button type="button" ref={launchButton} onClick={() => { if (properties.current?.matches(":modal")) properties.current.close(); openLaunch(false); }}>{launch("open")}</button>
+        <button type="button" ref={portButton} onClick={() => { if (properties.current?.matches(":modal")) properties.current.close(); openLaunch(true); }}>{portText("designer")}</button>
         <button type="button" onClick={() => guard(() => setEditor("metadata"))}>{assembly("documentDetails")}</button>
-        <button type="button" onClick={() => travel("undo")} disabled={!history.past.length}
-          aria-keyshortcuts="Control+Z Meta+Z">{assembly("undo")}</button>
-        <button type="button" onClick={() => travel("redo")} disabled={!history.future.length}
-          aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y">{assembly("redo")}</button>
+        {!productAssembly && historyTools}
       </div>
       <details>
         <summary>{assembly("openRocket")}</summary>
@@ -593,17 +616,56 @@ function VehicleReview() {
           if (ok) closeEditor();
           return ok;
         }} cancel={closeEditor} onDirty={setDirty} />}
-    </section>
+    </section>;
+  return <><main className="review vehicle-review" data-workspace={screen ?? "vehicle"} data-product-assembly={productAssembly || undefined}
+    hidden={launchActive} data-theme={settings.theme} data-editor-mode={advanced ? "advanced" : "basic"} onKeyDown={keyboard}
+    onDragOver={event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); event.dataTransfer.dropEffect = "none"; } }}
+    onDrop={event => { if (event.dataTransfer.files.length) event.preventDefault(); }}>
+    <header className="page-header">
+      <div>{!productAssembly && <a href="./">{productName}</a>}<h1>{screen === "parts" || screen === "history" || screen === "section" ? product(screen) : text("vehicleTitle")}</h1><p className="intro">{assembly("intro")}</p></div>
+      {!productAssembly && <div className="page-preferences">
+        <LanguageSelect locale={locale} choose={choose} />
+        <label>{text("theme")}<select value={settings.theme}
+          onChange={event => setProductTheme(event.target.value as RenderSettings["theme"])}>
+          <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
+        </select></label>
+        {displayMode}
+      </div>}
+      {productAssembly && <div className="assembly-header-action">{confirmExterior}</div>}
+    </header>
+    {reportedIssue && <p role="alert" className="assembly-error">{reportedIssue}</p>}
+    {!productAssembly && rocketActions}
+    {productAssembly && screen === "vehicle" && <div className="product-view-tools assembly-quick">
+      <button type="button" aria-pressed={!placementMode && editor !== "placement"} onClick={() => {
+        gestures.cancel();
+        setPlacementMode(false);
+        if (editor === "placement") guard(() => {});
+      }}>{product("selectTool")}</button>
+      <button type="button" disabled={!sourcePart?.parentId} aria-pressed={editor === "placement"} onClick={() => guard(() => {
+        setEditor("placement");
+        openProperties();
+      })}>{product("rotateTool")}</button>
+      {historyTools}{addStage}
+    </div>}
+    {productAssembly && screen === "section" && inspectionModes}
+    {productAssembly && screen === "parts" && <div className="product-view-tools assembly-modes" role="group" aria-label={component("heading")}>
+      {([["shape", component("preset")], ["surface", component("surface")], ["logo", component("logo")], ["connections", assembly("connections")]] as const)
+        .map(([key, label]) => <button key={key} type="button" aria-pressed={shapeSection === key} onClick={() => {
+          setShapeSection(key);
+          if (editor !== "shape") guard(() => setEditor("shape"));
+        }}>{label}</button>)}
+    </div>}
+    {productAssembly && confirmed === design && <p className="product-confirmed" role="status">{product("exteriorConfirmed")}</p>}
     <div className="workspace">
       <section className="viewport-panel" aria-label={text("observation")}>
-        <div className="view-toolbar">
-          <label>{vehicle("example")}<select value={example ?? ""} onChange={event => changeExample(event.target.value as VehicleExample)}>
-            <option value="" disabled>{assembly("chooseExample")}</option>
-            {vehicleExamples.map(id => <option key={id} value={id}>{id === "catalog" ? component(id) : vehicle(id)}</option>)}
-          </select></label>
+        {productAssembly && <div className="product-panel-title">
+          <strong>{product(screen === "parts" ? "shapePreview" : "rocketView")}</strong><span>{product("relativeView")}</span>
+        </div>}
+        {!productAssembly && <div className="view-toolbar">
+          {examplePicker}
           <VehicleViewChooser locale={locale} mode={view.mode} select={changeView} />
           <label>{text("direction")}<select value={settings.view} disabled={!ready || !visualMode}
-            onChange={event => { gestures.cancel(); setSettings({ ...settings, view: event.target.value as View }); }}>
+            onChange={event => changeDirection(event.target.value as View)}>
             {views.map(view => <option key={view} value={view}>{text(view)}</option>)}
           </select></label>
           <div className="zoom-controls" role="group" aria-label={text("viewTools")}>
@@ -615,7 +677,7 @@ function VehicleReview() {
               gestures.cancel(); setPlacementMode(value => !value);
             }}>{assembly("moveParts")}</button>
           </div>
-        </div>
+        </div>}
         <div className="viewport" role="region" aria-label={text("viewport")} tabIndex={ready && visualMode ? 0 : undefined}
           data-view={view.mode} data-placement={movingOnCanvas || undefined} data-drop={gestures.marker === "canvas" || undefined}
           aria-describedby={ready && visualMode ? "vehicle-keys" : undefined} onKeyDown={visualMode ? viewKeyboard : undefined}
@@ -630,7 +692,10 @@ function VehicleReview() {
           {!visualMode && <VehicleQuantityView mode={view.mode as QuantityView} locale={locale}
             link={history.science.current} openExperiment={goToExperiments} />}
         </div>
-        <VehicleViewControls locale={locale} view={view} setView={setView} exterior={() => changeView("exterior")} />
+        {productAssembly ? <ProductViewTools locale={locale} view={settings.view} enabled={ready && visualMode} direction={changeDirection}
+          zoom={factor => renderer.current?.zoom(factor)} reset={() => renderer.current?.restoreView()} />
+          : <VehicleViewControls locale={locale} view={view} setView={setView} exterior={() => changeView("exterior")} />}
+        {productAssembly && screen === "vehicle" && inspectionModes}
         <p className="help vehicle-view-status" aria-live="polite">{view.mode === "cutaway" ? viewText("cutHelp")
           : view.mode === "exploded" ? viewText("explodedHelp") : view.mode === "exterior" ? "" : viewText(view.mode)}</p>
         {ready && visualMode && <p id="vehicle-keys" className="help">{movingOnCanvas ? assembly("directHelp") : text("viewHelp")}
@@ -638,12 +703,23 @@ function VehicleReview() {
         {parts.length === 1 && !ready && <p className="help">{assembly("empty")}</p>}
         {preview && <p className="help" role="status">{component("preview")}</p>}
       </section>
-      <ProductInspector locale={locale} name={productText(locale)("partsSheet")} sheet={fragmentParams().has("screen")}>
+      <ProductInspector locale={locale} name={screen === "section" ? viewText("look") : product("partsSheet")}
+        sheet={productAssembly} dialogRef={properties} actions={productAssembly ? confirmExterior : undefined}>
         <div className="assembly-library">
         <PartLibrary locale={locale} initiallyOpen={fragmentParams().has("screen")} groups={groups} destination={destination.id} onDestination={setDestination}
           name={labels.part} edit={edit} dragStart={gestures.dragStart} dragEnd={gestures.stopDrag} />
+        {productAssembly && <details>
+          <summary>{assembly("workspace")}</summary>{examplePicker}{displayMode}{rocketActions}
+          <VehicleViewChooser locale={locale} mode={view.mode} select={changeView} />
+          <button type="button" disabled={!ready || !canvasPlacement} aria-pressed={movingOnCanvas} onClick={() => {
+            gestures.cancel(); setPlacementMode(value => !value);
+            if (properties.current?.matches(":modal")) properties.current.close();
+          }}>{assembly("moveParts")}</button>
+          <button type="button" disabled={!ready || !visualMode || !sourcePart} onClick={() => renderer.current?.center()}>{text("center")}</button>
+        </details>}
         </div>
         <div className="assembly-properties">
+        {productAssembly && <VehicleViewControls locale={locale} view={view} setView={setView} exterior={() => changeView("exterior")} />}
         <AssemblyTree key={active} parts={scene.parts} locale={locale} name={labels.part} selected={picked} choose={select} advanced={advanced}
           multi={multi} setMulti={setMulti} clear={() => guard(() => chooseParts([]))} dragStart={gestures.dragStart}
           dragEnd={gestures.stopDrag} dragOver={gestures.treeDragOver} dropOn={gestures.treeDrop} dropMarker={gestures.marker} />
@@ -663,6 +739,7 @@ function VehicleReview() {
           </details>}
           {editor === "shape"
             ? <PartEditor key={sourcePart.id} design={design} part={sourcePart} locale={locale}
+              {...(productAssembly && screen === "parts" && { section: shapeSection, formId: "product-shape-form" })}
               onPreview={setPreview} onApply={saveAppearance} onCancel={closeEditor} onDirty={setDirty} />
             : editor === "placement"
               ? <PlacementForm key={sourcePart.id} part={sourcePart} locale={locale} onDirty={setDirty} onPreview={previewPosition}
@@ -704,7 +781,7 @@ function VehicleReview() {
               <button type="button" onClick={() => edit({ type: "visibility", ids: selected, visible: false })}>{assembly("hide")}</button>
             </>}
           </div>
-          <ConnectionEditor key={sourcePart.id + "/" + sourcePart.parentId + "/" + sourcePart.slotId}
+          <ConnectionEditor key={sourcePart.id + "/" + sourcePart.parentId + "/" + sourcePart.slotId} expanded={shapeSection === "connections"}
             design={design} part={sourcePart} name={labels.part} locale={locale} edit={edit} />
         </section>}
         {advanced && <details className="advanced-assembly">

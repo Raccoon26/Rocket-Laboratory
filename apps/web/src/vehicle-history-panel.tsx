@@ -13,6 +13,7 @@ import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { AnalysisDetails } from "./analysis-details";
 import { ReplayDetails } from "./replay-details";
 import type { AnalysisTheme } from "./analysis-panel";
+import { useProductScreen, useWorkspaceHeader } from "./product-screen";
 import "./vehicle-history.css";
 
 export function historyIssue(locale: Locale, issue: VehicleIssue) {
@@ -146,11 +147,18 @@ export function VehicleHistoryPanel({ locale, design, name, journal, records = [
   const runs = useMemo(() => matchingRuns(records, design), [records, design]);
   const [openMission, setOpenMission] = useState<string | null>(null);
   const [restoration, setRestoration] = useState<{ id: string; issue: VehicleIssue | null } | null>(null);
+  const screen = useProductScreen();
+  const workspace = useWorkspaceHeader() && screen === "history";
   function result(item: MissionRecord) {
     return item.outcome === "event-limit" ? spaceportText(locale)("eventLimit")
       : launch(item.outcome === "display-error" ? "displayError" : item.outcome);
   }
   return <section className="vehicle-history" aria-label={text("history")}>
+    {workspace && <div className="mission-cards history-summary">
+      <div><span>{text("current")}</span><strong>{active ? name : selected.name}</strong></div>
+      <div><span>{text("missions")}</span><strong>{number.format(counts.missions)}</strong></div>
+      <div><span>{text("recoveries")}</span><strong>{number.format(counts.recoveries)}</strong></div>
+    </div>}
     <p className="help">{text("session")}</p>
     {journal.vehicles.some(item => item.designId !== design.designId) && <label>{text("chooseVehicle")}
       <select value={active ? "" : id} onChange={event => { setSelection(event.currentTarget.value || null); setOpenMission(null); }}>

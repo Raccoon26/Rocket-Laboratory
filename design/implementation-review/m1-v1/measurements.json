@@ -19,19 +19,47 @@
       },
       "viewport": {
         "x": 1156.546875,
-        "y": 169,
+        "y": 125,
         "width": 732.453125,
         "height": 242.140625,
-        "top": 169,
+        "top": 125,
         "right": 1889,
-        "bottom": 411.140625,
+        "bottom": 367.140625,
         "left": 1156.546875
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 1650,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 1158,
+          "y": 126,
+          "width": 730,
+          "height": 240,
+          "bottom": 366,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 100173,
-    "rgbDelta": 4.74
+    "bytes": 94664,
+    "rgbDelta": 4.49
   },
   {
     "ref": "desktop/dark/02-projects.png",
@@ -51,11 +79,55 @@
         "bottom": 1080,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 1650,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 241,
+          "width": 425,
+          "height": 128,
+          "bottom": 369,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 124,
+          "width": 330,
+          "height": 856,
+          "bottom": 980,
+          "fitsBeforeWorkBar": true
+        },
+        "table": {
+          "x": 253,
+          "y": 512,
+          "width": 1278,
+          "height": 151,
+          "bottom": 663,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 127475,
-    "rgbDelta": 3.27
+    "bytes": 156705,
+    "rgbDelta": 3.39
   },
   {
     "ref": "desktop/dark/03-vehicle.png",
@@ -69,27 +141,71 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1480.59375,
+        "height": 1463.59375,
         "top": 64,
         "right": 1920,
-        "bottom": 1544.59375,
+        "bottom": 1527.59375,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 387,
+        "y": 274,
         "width": 1062,
-        "height": 652.75,
-        "top": 387,
+        "height": 712.75,
+        "top": 274,
         "right": 1564,
-        "bottom": 1039.75,
+        "bottom": 986.75,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 315,
+          "width": 1060,
+          "height": 510,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 503,
+          "y": 316,
+          "width": 1060,
+          "height": 508,
+          "bottom": 824,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 240,
+          "y": 208,
+          "width": 1650,
+          "height": 58,
+          "bottom": 266,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 180106,
-    "rgbDelta": 5.41
+    "bytes": 162775,
+    "rgbDelta": 3.92
   },
   {
     "ref": "components/dark/components.png",
@@ -105,27 +221,71 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1480.59375,
+        "height": 1463.59375,
         "top": 64,
         "right": 1920,
-        "bottom": 1544.59375,
+        "bottom": 1527.59375,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 387,
+        "y": 274,
         "width": 1062,
-        "height": 652.75,
-        "top": 387,
+        "height": 712.75,
+        "top": 274,
         "right": 1564,
-        "bottom": 1039.75,
+        "bottom": 986.75,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 315,
+          "width": 1060,
+          "height": 510,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 503,
+          "y": 316,
+          "width": 1060,
+          "height": 508,
+          "bottom": 824,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 240,
+          "y": 208,
+          "width": 1650,
+          "height": 58,
+          "bottom": 266,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 180437,
-    "rgbDelta": 5.72
+    "bytes": 163099,
+    "rgbDelta": 5.44
   },
   {
     "ref": "desktop/dark/04-parts.png",
@@ -139,27 +299,71 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 2304.890625,
+        "height": 2041.890625,
         "top": 64,
         "right": 1920,
-        "bottom": 2368.890625,
+        "bottom": 2105.890625,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 387,
+        "y": 274,
         "width": 1062,
-        "height": 652.75,
-        "top": 387,
+        "height": 654.75,
+        "top": 274,
         "right": 1564,
-        "bottom": 1039.75,
+        "bottom": 928.75,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 315,
+          "width": 1060,
+          "height": 510,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 503,
+          "y": 316,
+          "width": 1060,
+          "height": 508,
+          "bottom": 824,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 240,
+          "y": 208,
+          "width": 1650,
+          "height": 58,
+          "bottom": 266,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 180864,
-    "rgbDelta": 5.21
+    "bytes": 158488,
+    "rgbDelta": 3.63
   },
   {
     "ref": "desktop/dark/05-section.png",
@@ -173,27 +377,71 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1480.59375,
+        "height": 1731.59375,
         "top": 64,
         "right": 1920,
-        "bottom": 1544.59375,
+        "bottom": 1795.59375,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 387,
+        "y": 274,
         "width": 1062,
-        "height": 781.75,
-        "top": 387,
+        "height": 699.75,
+        "top": 274,
         "right": 1564,
-        "bottom": 1168.75,
+        "bottom": 973.75,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 315,
+          "width": 1060,
+          "height": 510,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 503,
+          "y": 316,
+          "width": 1060,
+          "height": 508,
+          "bottom": 824,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 240,
+          "y": 208,
+          "width": 1650,
+          "height": 58,
+          "bottom": 266,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 188452,
-    "rgbDelta": 5.42
+    "bytes": 168973,
+    "rgbDelta": 4.82
   },
   {
     "ref": "desktop/dark/06-physics.png",
@@ -213,11 +461,31 @@
         "bottom": 1090.59375,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 75,
+          "bottom": 75,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 123,
+          "width": 194,
+          "height": 36,
+          "bottom": 159,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 117837,
-    "rgbDelta": 3.63
+    "bytes": 112980,
+    "rgbDelta": 3.75
   },
   {
     "ref": "desktop/dark/07-environment.png",
@@ -231,17 +499,37 @@
         "x": 210,
         "y": 74.59375,
         "width": 1710,
-        "height": 1016,
+        "height": 1123.828125,
         "top": 74.59375,
         "right": 1920,
-        "bottom": 1090.59375,
+        "bottom": 1198.421875,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 75,
+          "bottom": 75,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 123,
+          "width": 126,
+          "height": 36,
+          "bottom": 159,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 104584,
-    "rgbDelta": 4.04
+    "bytes": 131061,
+    "rgbDelta": 3.19
   },
   {
     "ref": "desktop/dark/08-spaceport.png",
@@ -255,27 +543,79 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1492.1875,
+        "height": 1645.484375,
         "top": 64,
         "right": 1920,
-        "bottom": 1556.1875,
+        "bottom": 1709.484375,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 236,
+        "y": 184,
         "width": 1304,
-        "height": 865.796875,
-        "top": 236,
+        "height": 867.796875,
+        "top": 184,
         "right": 1544,
-        "bottom": 1101.796875,
+        "bottom": 1051.796875,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 459,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 225,
+          "width": 1302,
+          "height": 659,
+          "bottom": 884,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 226,
+          "width": 1302,
+          "height": 657,
+          "bottom": 883,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 884,
+          "width": 1302,
+          "height": 58,
+          "bottom": 942,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 184,
+          "width": 330,
+          "height": 1477,
+          "bottom": 1661,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "idle",
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 147025,
-    "rgbDelta": 16.3
+    "bytes": 148355,
+    "rgbDelta": 17.14
   },
   {
     "ref": "desktop/dark/09-control.png",
@@ -289,27 +629,103 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1334.796875,
+        "height": 1120,
         "top": 64,
         "right": 1920,
-        "bottom": 1398.796875,
+        "bottom": 1184,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 260,
+        "y": 264.5,
         "width": 1304,
-        "height": 1020.796875,
-        "top": 260,
+        "height": 575.1875,
+        "top": 264.5,
         "right": 1544,
-        "bottom": 1280.796875,
+        "bottom": 839.6875,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 346,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 306,
+          "width": 1302,
+          "height": 475,
+          "bottom": 781,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 307,
+          "width": 1302,
+          "height": 473,
+          "bottom": 780,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 781,
+          "width": 1302,
+          "height": 58,
+          "bottom": 839,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 176,
+          "width": 1304,
+          "height": 73,
+          "bottom": 249,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 240,
+          "y": 856,
+          "width": 1304,
+          "height": 94,
+          "bottom": 950,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 255,
+          "y": 921,
+          "width": 1274,
+          "height": 16,
+          "bottom": 937,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 176,
+          "width": 330,
+          "height": 890,
+          "bottom": 1066,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.3초",
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 143555,
-    "rgbDelta": 13.28
+    "bytes": 149956,
+    "rgbDelta": 10.81
   },
   {
     "ref": "desktop/dark/10-cameras.png",
@@ -323,27 +739,103 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1639,
+        "height": 1120,
         "top": 64,
         "right": 1920,
-        "bottom": 1703,
+        "bottom": 1184,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 260,
+        "y": 264.5,
         "width": 1304,
-        "height": 1325,
-        "top": 260,
+        "height": 619.59375,
+        "top": 264.5,
         "right": 1544,
-        "bottom": 1585,
+        "bottom": 884.09375,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 346,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 364,
+          "width": 647,
+          "height": 227,
+          "bottom": 590,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 365,
+          "width": 647,
+          "height": 225,
+          "bottom": 589,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 266,
+          "width": 1302,
+          "height": 58,
+          "bottom": 324,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 176,
+          "width": 1304,
+          "height": 73,
+          "bottom": 249,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 240,
+          "y": 900,
+          "width": 1304,
+          "height": 94,
+          "bottom": 994,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 255,
+          "y": 965,
+          "width": 1274,
+          "height": 16,
+          "bottom": 981,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 176,
+          "width": 330,
+          "height": 890,
+          "bottom": 1066,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.3초",
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 159141,
-    "rgbDelta": 13.88
+    "bytes": 163771,
+    "rgbDelta": 10.65
   },
   {
     "ref": "desktop/dark/11-space.png",
@@ -357,27 +849,103 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1409.59375,
+        "height": 1120,
         "top": 64,
         "right": 1920,
-        "bottom": 1473.59375,
+        "bottom": 1184,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 260,
+        "y": 264.5,
         "width": 1304,
-        "height": 1020.796875,
-        "top": 260,
+        "height": 561.59375,
+        "top": 264.5,
         "right": 1544,
-        "bottom": 1280.796875,
+        "bottom": 826.09375,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 346,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 306,
+          "width": 647,
+          "height": 227,
+          "bottom": 532,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 307,
+          "width": 647,
+          "height": 225,
+          "bottom": 531,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 767,
+          "width": 1302,
+          "height": 58,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 176,
+          "width": 1304,
+          "height": 73,
+          "bottom": 249,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 240,
+          "y": 842,
+          "width": 1304,
+          "height": 94,
+          "bottom": 936,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 255,
+          "y": 907,
+          "width": 1274,
+          "height": 16,
+          "bottom": 923,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 176,
+          "width": 330,
+          "height": 890,
+          "bottom": 1066,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": "panels-deployed",
+      "missionTime": "13.5초",
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 149698,
-    "rgbDelta": 14.9
+    "bytes": 161364,
+    "rgbDelta": 5.95
   },
   {
     "ref": "desktop/dark/12-recovery.png",
@@ -391,27 +959,103 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1334.796875,
+        "height": 1120,
         "top": 64,
         "right": 1920,
-        "bottom": 1398.796875,
+        "bottom": 1184,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 260,
+        "y": 264.5,
         "width": 1304,
-        "height": 1020.796875,
-        "top": 260,
+        "height": 561.59375,
+        "top": 264.5,
         "right": 1544,
-        "bottom": 1280.796875,
+        "bottom": 826.09375,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 346,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 306,
+          "width": 647,
+          "height": 227,
+          "bottom": 532,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 307,
+          "width": 647,
+          "height": 225,
+          "bottom": 531,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 767,
+          "width": 1302,
+          "height": 58,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 176,
+          "width": 1304,
+          "height": 73,
+          "bottom": 249,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 240,
+          "y": 842,
+          "width": 1304,
+          "height": 94,
+          "bottom": 936,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 255,
+          "y": 907,
+          "width": 1274,
+          "height": 16,
+          "bottom": 923,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 176,
+          "width": 330,
+          "height": 890,
+          "bottom": 1066,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": "recovery-secured",
+      "missionTime": "7.7초",
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 149015,
-    "rgbDelta": 9.91
+    "bytes": 163015,
+    "rgbDelta": 8.07
   },
   {
     "ref": "desktop/dark/13-history.png",
@@ -425,27 +1069,79 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 2300.78125,
+        "height": 2322.28125,
         "top": 64,
         "right": 1920,
-        "bottom": 2364.78125,
+        "bottom": 2386.28125,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 1293.1875,
+        "y": 1218.6875,
         "width": 1062,
-        "height": 652.75,
-        "top": 1293.1875,
+        "height": 654.75,
+        "top": 1218.6875,
         "right": 1564,
-        "bottom": 1945.9375,
+        "bottom": 1873.4375,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 1260,
+          "width": 1060,
+          "height": 510,
+          "bottom": 1769,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 503,
+          "y": 1261,
+          "width": 1060,
+          "height": 508,
+          "bottom": 1768,
+          "fitsBeforeWorkBar": false
+        },
+        "tools": {
+          "x": 503,
+          "y": 1769,
+          "width": 1060,
+          "height": 58,
+          "bottom": 1827,
+          "fitsBeforeWorkBar": false
+        },
+        "cards": {
+          "x": 253,
+          "y": 277,
+          "width": 1624,
+          "height": 73,
+          "bottom": 350,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 125023,
-    "rgbDelta": 3.36
+    "bytes": 123759,
+    "rgbDelta": 3.29
   },
   {
     "ref": "desktop/dark/14-experiment.png",
@@ -459,27 +1155,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1510.796875,
+        "height": 1378.296875,
         "top": 64,
         "right": 1920,
-        "bottom": 1574.796875,
+        "bottom": 1442.296875,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 387,
+        "y": 447.5,
         "width": 1304,
-        "height": 951.796875,
-        "top": 387,
+        "height": 758.796875,
+        "top": 447.5,
         "right": 1544,
-        "bottom": 1338.796875,
+        "bottom": 1206.296875,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 489,
+          "width": 1302,
+          "height": 659,
+          "bottom": 1147,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 490,
+          "width": 1302,
+          "height": 657,
+          "bottom": 1146,
+          "fitsBeforeWorkBar": false
+        },
+        "tools": {
+          "x": 241,
+          "y": 1147,
+          "width": 1302,
+          "height": 58,
+          "bottom": 1205,
+          "fitsBeforeWorkBar": false
+        },
+        "cards": {
+          "x": 240,
+          "y": 363,
+          "width": 1650,
+          "height": 73,
+          "bottom": 436,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 448,
+          "width": 330,
+          "height": 662,
+          "bottom": 1110,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 114576,
-    "rgbDelta": 2.87
+    "bytes": 126545,
+    "rgbDelta": 2.99
   },
   {
     "ref": "desktop/dark/15-analysis.png",
@@ -493,27 +1249,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 3427.328125,
+        "height": 3163.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 3491.328125,
+        "bottom": 3227.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 2421.53125,
+        "y": 2157.53125,
         "width": 1304,
         "height": 951.796875,
-        "top": 2421.53125,
+        "top": 2157.53125,
         "right": 1544,
-        "bottom": 3373.328125,
+        "bottom": 3109.328125,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 2255,
+          "width": 1302,
+          "height": 659,
+          "bottom": 2913,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 2256,
+          "width": 1302,
+          "height": 657,
+          "bottom": 2912,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 253,
+          "y": 3021,
+          "width": 1278,
+          "height": 295,
+          "bottom": 3316,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 279,
+          "y": 552,
+          "width": 1226,
+          "height": 240,
+          "bottom": 792,
+          "fitsBeforeWorkBar": true
+        },
+        "table": {
+          "x": 288,
+          "y": 901,
+          "width": 1208,
+          "height": 216,
+          "bottom": 1117,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 141074,
-    "rgbDelta": 3.53
+    "bytes": 157167,
+    "rgbDelta": 3.39
   },
   {
     "ref": "desktop/dark/16-compare.png",
@@ -527,27 +1343,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 4479.859375,
+        "height": 3163.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 4543.859375,
+        "bottom": 3227.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 3474.0625,
+        "y": 2157.53125,
         "width": 1304,
         "height": 951.796875,
-        "top": 3474.0625,
+        "top": 2157.53125,
         "right": 1544,
-        "bottom": 4425.859375,
+        "bottom": 3109.328125,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 2255,
+          "width": 1302,
+          "height": 659,
+          "bottom": 2913,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 2256,
+          "width": 1302,
+          "height": 657,
+          "bottom": 2912,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 253,
+          "y": 3021,
+          "width": 1278,
+          "height": 295,
+          "bottom": 3316,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 279,
+          "y": 552,
+          "width": 1226,
+          "height": 240,
+          "bottom": 792,
+          "fitsBeforeWorkBar": true
+        },
+        "table": {
+          "x": 288,
+          "y": 901,
+          "width": 1208,
+          "height": 216,
+          "bottom": 1117,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 145317,
-    "rgbDelta": 3.58
+    "bytes": 158004,
+    "rgbDelta": 3.54
   },
   {
     "ref": "desktop/dark/17-replay.png",
@@ -561,27 +1437,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 4766.328125,
+        "height": 4770.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 4830.328125,
+        "bottom": 4834.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 3742.53125,
+        "y": 3746.53125,
         "width": 1304,
         "height": 969.796875,
-        "top": 3742.53125,
+        "top": 3746.53125,
         "right": 1544,
-        "bottom": 4712.328125,
+        "bottom": 4716.328125,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 3844,
+          "width": 1302,
+          "height": 659,
+          "bottom": 4502,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 3845,
+          "width": 1302,
+          "height": 657,
+          "bottom": 4501,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 253,
+          "y": 4610,
+          "width": 1278,
+          "height": 295,
+          "bottom": 4905,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 241,
+          "y": 2929,
+          "width": 1648,
+          "height": 240,
+          "bottom": 3169,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 250,
+          "y": 3278,
+          "width": 1630,
+          "height": 216,
+          "bottom": 3494,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 136448,
-    "rgbDelta": 7.12
+    "bytes": 133273,
+    "rgbDelta": 7
   },
   {
     "ref": "desktop/dark/18-export.png",
@@ -595,27 +1531,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 4447.328125,
+        "height": 4532.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 4511.328125,
+        "bottom": 4596.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 3423.53125,
+        "y": 3508.53125,
         "width": 1304,
         "height": 969.796875,
-        "top": 3423.53125,
+        "top": 3508.53125,
         "right": 1544,
-        "bottom": 4393.328125,
+        "bottom": 4478.328125,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 3606,
+          "width": 1302,
+          "height": 659,
+          "bottom": 4264,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 3607,
+          "width": 1302,
+          "height": 657,
+          "bottom": 4263,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 253,
+          "y": 4372,
+          "width": 1278,
+          "height": 295,
+          "bottom": 4667,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 241,
+          "y": 2691,
+          "width": 1648,
+          "height": 240,
+          "bottom": 2931,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 250,
+          "y": 3040,
+          "width": 1630,
+          "height": 216,
+          "bottom": 3256,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 155200,
-    "rgbDelta": 5.08
+    "bytes": 151441,
+    "rgbDelta": 4.75
   },
   {
     "ref": "desktop/dark/19-library.png",
@@ -629,17 +1625,53 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 2118.015625,
+        "height": 1590.59375,
         "top": 64,
         "right": 1920,
-        "bottom": 2182.015625,
+        "bottom": 1654.59375,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 1650,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 180,
+          "width": 1650,
+          "height": 73,
+          "bottom": 253,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 392,
+          "width": 330,
+          "height": 1014,
+          "bottom": 1406,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 241121,
-    "rgbDelta": 4.75
+    "bytes": 218206,
+    "rgbDelta": 3.89
   },
   {
     "ref": "desktop/dark/20-settings.png",
@@ -659,10 +1691,30 @@
         "bottom": 1080,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 1650,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 93182,
+    "bytes": 104029,
     "rgbDelta": 3.88
   },
   {
@@ -677,27 +1729,63 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1167.234375,
+        "height": 1123.234375,
         "top": 57,
         "right": 390,
-        "bottom": 1224.234375,
+        "bottom": 1180.234375,
         "left": 0
       },
       "viewport": {
         "x": 13,
-        "y": 384.234375,
+        "y": 340.234375,
         "width": 364,
         "height": 210,
-        "top": 384.234375,
+        "top": 340.234375,
         "right": 377,
-        "bottom": 594.234375,
+        "bottom": 550.234375,
         "left": 13
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 14,
+          "y": 341,
+          "width": 362,
+          "height": 208,
+          "bottom": 549,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 43013,
-    "rgbDelta": 8.13
+    "bytes": 42651,
+    "rgbDelta": 8
   },
   {
     "ref": "mobile/dark/02-projects.png",
@@ -709,19 +1797,71 @@
       "scrollWidth": 390,
       "main": {
         "x": 0,
-        "y": 104,
+        "y": 57,
         "width": 390,
-        "height": 1297.9375,
-        "top": 104,
+        "height": 1125.421875,
+        "top": 57,
         "right": 390,
-        "bottom": 1401.9375,
+        "bottom": 1182.421875,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 331,
+          "width": 175,
+          "height": 128,
+          "bottom": 459,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 25,
+          "y": 602,
+          "width": 340,
+          "height": 257,
+          "bottom": 858,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 55391,
-    "rgbDelta": 9.01
+    "bytes": 50474,
+    "rgbDelta": 7.57
   },
   {
     "ref": "mobile/dark/03-vehicle.png",
@@ -735,27 +1875,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1124.875,
+        "height": 983.546875,
         "top": 57,
         "right": 390,
-        "bottom": 1181.875,
+        "bottom": 1040.546875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 467.796875,
+        "y": 221.796875,
         "width": 366,
-        "height": 420.078125,
-        "top": 467.796875,
+        "height": 517.75,
+        "top": 221.796875,
         "right": 378,
-        "bottom": 887.875,
+        "bottom": 739.546875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 263,
+          "width": 364,
+          "height": 245,
+          "bottom": 508,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 264,
+          "width": 364,
+          "height": 243,
+          "bottom": 507,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 12,
+          "y": 156,
+          "width": 366,
+          "height": 58,
+          "bottom": 214,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 52138,
-    "rgbDelta": 10.4
+    "bytes": 53794,
+    "rgbDelta": 6.05
   },
   {
     "ref": "mobile-details/dark/03-vehicle.png",
@@ -769,22 +1969,82 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1124.875,
+        "height": 983.546875,
         "top": 57,
         "right": 390,
-        "bottom": 1181.875,
+        "bottom": 1040.546875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 467.796875,
+        "y": 221.796875,
         "width": 366,
-        "height": 420.078125,
-        "top": 467.796875,
+        "height": 517.75,
+        "top": 221.796875,
         "right": 378,
-        "bottom": 887.875,
+        "bottom": 739.546875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 263,
+          "width": 364,
+          "height": 245,
+          "bottom": 508,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 264,
+          "width": 364,
+          "height": 243,
+          "bottom": 507,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 12,
+          "y": 156,
+          "width": 366,
+          "height": 58,
+          "bottom": 214,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": {
         "x": 12,
@@ -797,8 +2057,8 @@
         "left": 12
       }
     },
-    "bytes": 41258,
-    "rgbDelta": 7.95
+    "bytes": 38933,
+    "rgbDelta": 7.69
   },
   {
     "ref": "mobile/dark/04-parts.png",
@@ -812,27 +2072,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1124.875,
+        "height": 876.546875,
         "top": 57,
         "right": 390,
-        "bottom": 1181.875,
+        "bottom": 933.546875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 467.796875,
+        "y": 221.796875,
         "width": 366,
-        "height": 420.078125,
-        "top": 467.796875,
+        "height": 410.75,
+        "top": 221.796875,
         "right": 378,
-        "bottom": 887.875,
+        "bottom": 632.546875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 263,
+          "width": 364,
+          "height": 245,
+          "bottom": 508,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 264,
+          "width": 364,
+          "height": 243,
+          "bottom": 507,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 12,
+          "y": 156,
+          "width": 366,
+          "height": 58,
+          "bottom": 214,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 52517,
-    "rgbDelta": 10.49
+    "bytes": 51579,
+    "rgbDelta": 5.73
   },
   {
     "ref": "mobile/dark/05-section.png",
@@ -846,27 +2166,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1458.875,
+        "height": 991.546875,
         "top": 57,
         "right": 390,
-        "bottom": 1515.875,
+        "bottom": 1048.546875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 467.796875,
+        "y": 270.796875,
         "width": 366,
-        "height": 754.078125,
-        "top": 467.796875,
+        "height": 476.75,
+        "top": 270.796875,
         "right": 378,
-        "bottom": 1221.875,
+        "bottom": 747.546875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 312,
+          "width": 364,
+          "height": 245,
+          "bottom": 557,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 313,
+          "width": 364,
+          "height": 243,
+          "bottom": 556,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 12,
+          "y": 156,
+          "width": 366,
+          "height": 107,
+          "bottom": 263,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 53535,
-    "rgbDelta": 9.84
+    "bytes": 55886,
+    "rgbDelta": 7.69
   },
   {
     "ref": "mobile/dark/06-physics.png",
@@ -878,19 +2258,47 @@
       "scrollWidth": 390,
       "main": {
         "x": 0,
-        "y": 74.59375,
+        "y": 57,
         "width": 390,
-        "height": 1193.734375,
-        "top": 74.59375,
+        "height": 1148.9375,
+        "top": 57,
         "right": 390,
-        "bottom": 1268.328125,
+        "bottom": 1205.9375,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 105,
+          "width": 155,
+          "height": 29,
+          "bottom": 134,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 50347,
-    "rgbDelta": 7.67
+    "bytes": 49170,
+    "rgbDelta": 7.05
   },
   {
     "ref": "mobile/dark/07-environment.png",
@@ -902,19 +2310,47 @@
       "scrollWidth": 390,
       "main": {
         "x": 0,
-        "y": 74.59375,
+        "y": 57,
         "width": 390,
-        "height": 1056.546875,
-        "top": 74.59375,
+        "height": 1384.265625,
+        "top": 57,
         "right": 390,
-        "bottom": 1131.140625,
+        "bottom": 1441.265625,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 105,
+          "width": 101,
+          "height": 29,
+          "bottom": 134,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 46238,
-    "rgbDelta": 8.1
+    "bytes": 39199,
+    "rgbDelta": 6.48
   },
   {
     "ref": "mobile/dark/08-spaceport.png",
@@ -928,27 +2364,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1257.671875,
+        "height": 878.0625,
         "top": 57,
         "right": 390,
-        "bottom": 1314.671875,
+        "bottom": 935.0625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 193.796875,
         "width": 366,
-        "height": 846.875,
-        "top": 329.796875,
+        "height": 596.265625,
+        "top": 193.796875,
         "right": 378,
-        "bottom": 1176.671875,
+        "bottom": 790.0625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 235,
+          "width": 364,
+          "height": 312,
+          "bottom": 547,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 236,
+          "width": 364,
+          "height": 310,
+          "bottom": 546,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 547,
+          "width": 364,
+          "height": 58,
+          "bottom": 605,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "idle",
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 45910,
-    "rgbDelta": 17.57
+    "bytes": 51069,
+    "rgbDelta": 15.16
   },
   {
     "ref": "mobile-details/dark/08-spaceport.png",
@@ -962,22 +2458,82 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1257.671875,
+        "height": 878.0625,
         "top": 57,
         "right": 390,
-        "bottom": 1314.671875,
+        "bottom": 935.0625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 193.796875,
         "width": 366,
-        "height": 846.875,
-        "top": 329.796875,
+        "height": 596.265625,
+        "top": 193.796875,
         "right": 378,
-        "bottom": 1176.671875,
+        "bottom": 790.0625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 235,
+          "width": 364,
+          "height": 312,
+          "bottom": 547,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 236,
+          "width": 364,
+          "height": 310,
+          "bottom": 546,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 547,
+          "width": 364,
+          "height": 58,
+          "bottom": 605,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "idle",
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": {
         "x": 12,
@@ -990,8 +2546,8 @@
         "left": 12
       }
     },
-    "bytes": 38343,
-    "rgbDelta": 6.77
+    "bytes": 38801,
+    "rgbDelta": 6.94
   },
   {
     "ref": "mobile/dark/09-control.png",
@@ -1005,27 +2561,111 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1371.34375,
+        "height": 806.734375,
         "top": 57,
         "right": 390,
-        "bottom": 1428.34375,
+        "bottom": 863.734375,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 890.546875,
-        "top": 329.796875,
+        "height": 319.4375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1220.34375,
+        "bottom": 552.734375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 274,
+          "width": 364,
+          "height": 219,
+          "bottom": 494,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 275,
+          "width": 364,
+          "height": 217,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 494,
+          "width": 364,
+          "height": 58,
+          "bottom": 552,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 563,
+          "width": 366,
+          "height": 86,
+          "bottom": 649,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 624,
+          "width": 348,
+          "height": 16,
+          "bottom": 640,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.2초",
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 42312,
-    "rgbDelta": 21.35
+    "bytes": 50084,
+    "rgbDelta": 9
   },
   {
     "ref": "mobile/dark/10-cameras.png",
@@ -1039,27 +2679,111 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1481.34375,
+        "height": 805.65625,
         "top": 57,
         "right": 390,
-        "bottom": 1538.34375,
+        "bottom": 862.65625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 1000.546875,
-        "top": 329.796875,
+        "height": 318.359375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1330.34375,
+        "bottom": 551.65625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 332,
+          "width": 364,
+          "height": 160,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 333,
+          "width": 364,
+          "height": 158,
+          "bottom": 492,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 234,
+          "width": 364,
+          "height": 58,
+          "bottom": 292,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 562,
+          "width": 366,
+          "height": 86,
+          "bottom": 648,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 623,
+          "width": 348,
+          "height": 16,
+          "bottom": 639,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.4초",
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 43922,
-    "rgbDelta": 21.94
+    "bytes": 52991,
+    "rgbDelta": 11.46
   },
   {
     "ref": "mobile-details/dark/10-cameras.png",
@@ -1073,36 +2797,128 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1481.34375,
+        "height": 805.65625,
         "top": 57,
         "right": 390,
-        "bottom": 1538.34375,
+        "bottom": 862.65625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 1000.546875,
-        "top": 329.796875,
+        "height": 318.359375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1330.34375,
+        "bottom": 551.65625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 332,
+          "width": 364,
+          "height": 160,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 333,
+          "width": 364,
+          "height": 158,
+          "bottom": 492,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 234,
+          "width": 364,
+          "height": 58,
+          "bottom": 292,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 562,
+          "width": 366,
+          "height": 86,
+          "bottom": 648,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 623,
+          "width": 348,
+          "height": 16,
+          "bottom": 639,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 53,
+          "y": 492,
+          "width": 284,
+          "height": 407,
+          "bottom": 899,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.5초",
       "theme": "rgb(17, 24, 39)",
       "dialog": {
         "x": 12,
-        "y": 411,
+        "y": 156.8125,
         "width": 366,
-        "height": 421,
-        "top": 411,
+        "height": 675.1875,
+        "top": 156.8125,
         "right": 378,
         "bottom": 832,
         "left": 12
       }
     },
-    "bytes": 33422,
-    "rgbDelta": 5.97
+    "bytes": 47646,
+    "rgbDelta": 5.24
   },
   {
     "ref": "mobile/dark/11-space.png",
@@ -1116,27 +2932,111 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1371.34375,
+        "height": 806.734375,
         "top": 57,
         "right": 390,
-        "bottom": 1428.34375,
+        "bottom": 863.734375,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 890.546875,
-        "top": 329.796875,
+        "height": 319.4375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1220.34375,
+        "bottom": 552.734375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 274,
+          "width": 364,
+          "height": 219,
+          "bottom": 494,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 275,
+          "width": 364,
+          "height": 217,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 494,
+          "width": 364,
+          "height": 58,
+          "bottom": 552,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 563,
+          "width": 366,
+          "height": 86,
+          "bottom": 649,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 624,
+          "width": 348,
+          "height": 16,
+          "bottom": 640,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "panels-deployed",
+      "missionTime": "13.5초",
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 42066,
-    "rgbDelta": 13.77
+    "bytes": 50361,
+    "rgbDelta": 7.83
   },
   {
     "ref": "mobile/dark/12-recovery.png",
@@ -1150,27 +3050,111 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1371.34375,
+        "height": 815.921875,
         "top": 57,
         "right": 390,
-        "bottom": 1428.34375,
+        "bottom": 872.921875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 890.546875,
-        "top": 329.796875,
+        "height": 319.4375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1220.34375,
+        "bottom": 552.734375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 274,
+          "width": 364,
+          "height": 219,
+          "bottom": 494,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 275,
+          "width": 364,
+          "height": 217,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 494,
+          "width": 364,
+          "height": 58,
+          "bottom": 552,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 563,
+          "width": 366,
+          "height": 95,
+          "bottom": 658,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 633,
+          "width": 348,
+          "height": 16,
+          "bottom": 649,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "recovery-secured",
+      "missionTime": "7.7초",
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 43121,
-    "rgbDelta": 16.28
+    "bytes": 50472,
+    "rgbDelta": 8.26
   },
   {
     "ref": "mobile/dark/13-history.png",
@@ -1184,27 +3168,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1966.0625,
+        "height": 1770.234375,
         "top": 57,
         "right": 390,
-        "bottom": 2023.0625,
+        "bottom": 1827.234375,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 1394.984375,
+        "y": 1201.484375,
         "width": 366,
-        "height": 420.078125,
-        "top": 1394.984375,
+        "height": 410.75,
+        "top": 1201.484375,
         "right": 378,
-        "bottom": 1815.0625,
+        "bottom": 1612.234375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 1242,
+          "width": 364,
+          "height": 245,
+          "bottom": 1487,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 1243,
+          "width": 364,
+          "height": 243,
+          "bottom": 1486,
+          "fitsBeforeWorkBar": false
+        },
+        "tools": {
+          "x": 13,
+          "y": 1487,
+          "width": 364,
+          "height": 58,
+          "bottom": 1545,
+          "fitsBeforeWorkBar": false
+        },
+        "cards": {
+          "x": 25,
+          "y": 225,
+          "width": 340,
+          "height": 87,
+          "bottom": 311,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 52093,
-    "rgbDelta": 6.88
+    "bytes": 52416,
+    "rgbDelta": 5.23
   },
   {
     "ref": "mobile/dark/14-experiment.png",
@@ -1218,27 +3270,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1627.671875,
+        "height": 1028.609375,
         "top": 57,
         "right": 390,
-        "bottom": 1684.671875,
+        "bottom": 1085.609375,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 501.796875,
+        "y": 423.296875,
         "width": 366,
-        "height": 856.875,
-        "top": 501.796875,
+        "height": 336.3125,
+        "top": 423.296875,
         "right": 378,
-        "bottom": 1358.671875,
+        "bottom": 759.609375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 366,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 464,
+          "width": 364,
+          "height": 236,
+          "bottom": 701,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 465,
+          "width": 364,
+          "height": 234,
+          "bottom": 700,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 701,
+          "width": 364,
+          "height": 58,
+          "bottom": 759,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 325,
+          "width": 366,
+          "height": 87,
+          "bottom": 411,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 52515,
-    "rgbDelta": 9.17
+    "bytes": 49255,
+    "rgbDelta": 8.39
   },
   {
     "ref": "mobile/dark/15-analysis.png",
@@ -1252,27 +3364,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 4622.203125,
+        "height": 2895.671875,
         "top": 57,
         "right": 390,
-        "bottom": 4679.203125,
+        "bottom": 2952.671875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 3614.328125,
+        "y": 1887.796875,
         "width": 366,
         "height": 856.875,
-        "top": 3614.328125,
+        "top": 1887.796875,
         "right": 378,
-        "bottom": 4471.203125,
+        "bottom": 2744.671875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 2089,
+          "width": 364,
+          "height": 439,
+          "bottom": 2528,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 2090,
+          "width": 364,
+          "height": 437,
+          "bottom": 2527,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 2657,
+          "width": 340,
+          "height": 295,
+          "bottom": 2952,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 38,
+          "y": 715,
+          "width": 314,
+          "height": 240,
+          "bottom": 955,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 47,
+          "y": 1220,
+          "width": 296,
+          "height": 348,
+          "bottom": 1568,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 54722,
-    "rgbDelta": 7.43
+    "bytes": 45959,
+    "rgbDelta": 7.07
   },
   {
     "ref": "mobile/dark/16-compare.png",
@@ -1286,27 +3466,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6207.265625,
+        "height": 2895.671875,
         "top": 57,
         "right": 390,
-        "bottom": 6264.265625,
+        "bottom": 2952.671875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5199.390625,
+        "y": 1887.796875,
         "width": 366,
         "height": 856.875,
-        "top": 5199.390625,
+        "top": 1887.796875,
         "right": 378,
-        "bottom": 6056.265625,
+        "bottom": 2744.671875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 2089,
+          "width": 364,
+          "height": 439,
+          "bottom": 2528,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 2090,
+          "width": 364,
+          "height": 437,
+          "bottom": 2527,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 2657,
+          "width": 340,
+          "height": 295,
+          "bottom": 2952,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 38,
+          "y": 715,
+          "width": 314,
+          "height": 240,
+          "bottom": 955,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 47,
+          "y": 1220,
+          "width": 296,
+          "height": 348,
+          "bottom": 1568,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 53855,
-    "rgbDelta": 6.92
+    "bytes": 45149,
+    "rgbDelta": 6.79
   },
   {
     "ref": "mobile/dark/17-replay.png",
@@ -1320,27 +3568,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 5986.140625,
+        "height": 5890.140625,
         "top": 57,
         "right": 390,
-        "bottom": 6043.140625,
+        "bottom": 5947.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 4960.265625,
+        "y": 4864.265625,
         "width": 366,
         "height": 874.875,
-        "top": 4960.265625,
+        "top": 4864.265625,
         "right": 378,
-        "bottom": 5835.140625,
+        "bottom": 5739.140625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 5065,
+          "width": 364,
+          "height": 439,
+          "bottom": 5504,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 5066,
+          "width": 364,
+          "height": 437,
+          "bottom": 5503,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 5633,
+          "width": 340,
+          "height": 295,
+          "bottom": 5928,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 13,
+          "y": 3857,
+          "width": 364,
+          "height": 240,
+          "bottom": 4097,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 22,
+          "y": 4338,
+          "width": 346,
+          "height": 252,
+          "bottom": 4590,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 47642,
-    "rgbDelta": 13.85
+    "bytes": 42984,
+    "rgbDelta": 13.81
   },
   {
     "ref": "mobile/dark/18-export.png",
@@ -1354,27 +3670,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 5065.140625,
+        "height": 4789.140625,
         "top": 57,
         "right": 390,
-        "bottom": 5122.140625,
+        "bottom": 4846.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 4039.265625,
+        "y": 3763.265625,
         "width": 366,
         "height": 874.875,
-        "top": 4039.265625,
+        "top": 3763.265625,
         "right": 378,
-        "bottom": 4914.140625,
+        "bottom": 4638.140625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 3964,
+          "width": 364,
+          "height": 439,
+          "bottom": 4403,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 3965,
+          "width": 364,
+          "height": 437,
+          "bottom": 4402,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 4532,
+          "width": 340,
+          "height": 295,
+          "bottom": 4827,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 13,
+          "y": 2756,
+          "width": 364,
+          "height": 240,
+          "bottom": 2996,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 22,
+          "y": 3237,
+          "width": 346,
+          "height": 252,
+          "bottom": 3489,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 49731,
-    "rgbDelta": 8.77
+    "bytes": 45023,
+    "rgbDelta": 8.61
   },
   {
     "ref": "mobile-details/dark/18-export.png",
@@ -1388,22 +3772,90 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 5065.140625,
+        "height": 4789.140625,
         "top": 57,
         "right": 390,
-        "bottom": 5122.140625,
+        "bottom": 4846.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 4039.265625,
+        "y": 3763.265625,
         "width": 366,
         "height": 874.875,
-        "top": 4039.265625,
+        "top": 3763.265625,
         "right": 378,
-        "bottom": 4914.140625,
+        "bottom": 4638.140625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 3964,
+          "width": 364,
+          "height": 439,
+          "bottom": 4403,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 3965,
+          "width": 364,
+          "height": 437,
+          "bottom": 4402,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 4532,
+          "width": 340,
+          "height": 295,
+          "bottom": 4827,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 13,
+          "y": 2756,
+          "width": 364,
+          "height": 240,
+          "bottom": 2996,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 22,
+          "y": 3237,
+          "width": 346,
+          "height": 252,
+          "bottom": 3489,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": {
         "x": 12,
@@ -1416,8 +3868,8 @@
         "left": 12
       }
     },
-    "bytes": 52149,
-    "rgbDelta": 6.54
+    "bytes": 50454,
+    "rgbDelta": 6.61
   },
   {
     "ref": "mobile/dark/19-library.png",
@@ -1431,17 +3883,53 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6862.4375,
+        "height": 2701.328125,
         "top": 57,
         "right": 390,
-        "bottom": 6919.4375,
+        "bottom": 2758.328125,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "cards": {
+          "x": 12,
+          "y": 190,
+          "width": 366,
+          "height": 102,
+          "bottom": 291,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 52448,
-    "rgbDelta": 8.04
+    "bytes": 48590,
+    "rgbDelta": 7.84
   },
   {
     "ref": "mobile/dark/20-settings.png",
@@ -1455,17 +3943,45 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 788,
+        "height": 829.65625,
         "top": 57,
         "right": 390,
-        "bottom": 845,
+        "bottom": 886.65625,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 56334,
-    "rgbDelta": 9.6
+    "bytes": 58434,
+    "rgbDelta": 9.5
   },
   {
     "ref": "desktop/light/01-home.png",
@@ -1487,19 +4003,47 @@
       },
       "viewport": {
         "x": 1156.546875,
-        "y": 169,
+        "y": 125,
         "width": 732.453125,
         "height": 242.140625,
-        "top": 169,
+        "top": 125,
         "right": 1889,
-        "bottom": 411.140625,
+        "bottom": 367.140625,
         "left": 1156.546875
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 1650,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 1158,
+          "y": 126,
+          "width": 730,
+          "height": 240,
+          "bottom": 366,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 101035,
-    "rgbDelta": 13.53
+    "bytes": 96131,
+    "rgbDelta": 13.62
   },
   {
     "ref": "desktop/light/02-projects.png",
@@ -1519,11 +4063,55 @@
         "bottom": 1080,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 1650,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 241,
+          "width": 425,
+          "height": 128,
+          "bottom": 369,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 124,
+          "width": 330,
+          "height": 856,
+          "bottom": 980,
+          "fitsBeforeWorkBar": true
+        },
+        "table": {
+          "x": 253,
+          "y": 512,
+          "width": 1278,
+          "height": 151,
+          "bottom": 663,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 128358,
-    "rgbDelta": 3.69
+    "bytes": 157493,
+    "rgbDelta": 3.46
   },
   {
     "ref": "desktop/light/03-vehicle.png",
@@ -1537,27 +4125,71 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1480.59375,
+        "height": 1463.59375,
         "top": 64,
         "right": 1920,
-        "bottom": 1544.59375,
+        "bottom": 1527.59375,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 387,
+        "y": 274,
         "width": 1062,
-        "height": 652.75,
-        "top": 387,
+        "height": 712.75,
+        "top": 274,
         "right": 1564,
-        "bottom": 1039.75,
+        "bottom": 986.75,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 315,
+          "width": 1060,
+          "height": 510,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 503,
+          "y": 316,
+          "width": 1060,
+          "height": 508,
+          "bottom": 824,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 240,
+          "y": 208,
+          "width": 1650,
+          "height": 58,
+          "bottom": 266,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 181929,
-    "rgbDelta": 4.68
+    "bytes": 165670,
+    "rgbDelta": 3.42
   },
   {
     "ref": "components/light/components.png",
@@ -1573,27 +4205,71 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1480.59375,
+        "height": 1463.59375,
         "top": 64,
         "right": 1920,
-        "bottom": 1544.59375,
+        "bottom": 1527.59375,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 387,
+        "y": 274,
         "width": 1062,
-        "height": 652.75,
-        "top": 387,
+        "height": 712.75,
+        "top": 274,
         "right": 1564,
-        "bottom": 1039.75,
+        "bottom": 986.75,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 315,
+          "width": 1060,
+          "height": 510,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 503,
+          "y": 316,
+          "width": 1060,
+          "height": 508,
+          "bottom": 824,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 240,
+          "y": 208,
+          "width": 1650,
+          "height": 58,
+          "bottom": 266,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 182382,
-    "rgbDelta": 5.52
+    "bytes": 165966,
+    "rgbDelta": 4.45
   },
   {
     "ref": "desktop/light/04-parts.png",
@@ -1607,27 +4283,71 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 2304.890625,
+        "height": 2041.890625,
         "top": 64,
         "right": 1920,
-        "bottom": 2368.890625,
+        "bottom": 2105.890625,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 387,
+        "y": 274,
         "width": 1062,
-        "height": 652.75,
-        "top": 387,
+        "height": 654.75,
+        "top": 274,
         "right": 1564,
-        "bottom": 1039.75,
+        "bottom": 928.75,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 315,
+          "width": 1060,
+          "height": 510,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 503,
+          "y": 316,
+          "width": 1060,
+          "height": 508,
+          "bottom": 824,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 240,
+          "y": 208,
+          "width": 1650,
+          "height": 58,
+          "bottom": 266,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 183003,
-    "rgbDelta": 4.75
+    "bytes": 161138,
+    "rgbDelta": 3.29
   },
   {
     "ref": "desktop/light/05-section.png",
@@ -1641,27 +4361,71 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1480.59375,
+        "height": 1731.59375,
         "top": 64,
         "right": 1920,
-        "bottom": 1544.59375,
+        "bottom": 1795.59375,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 387,
+        "y": 274,
         "width": 1062,
-        "height": 781.75,
-        "top": 387,
+        "height": 699.75,
+        "top": 274,
         "right": 1564,
-        "bottom": 1168.75,
+        "bottom": 973.75,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 315,
+          "width": 1060,
+          "height": 510,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 503,
+          "y": 316,
+          "width": 1060,
+          "height": 508,
+          "bottom": 824,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 240,
+          "y": 208,
+          "width": 1650,
+          "height": 58,
+          "bottom": 266,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 190236,
-    "rgbDelta": 4.59
+    "bytes": 171491,
+    "rgbDelta": 3.66
   },
   {
     "ref": "desktop/light/06-physics.png",
@@ -1681,11 +4445,31 @@
         "bottom": 1090.59375,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 75,
+          "bottom": 75,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 123,
+          "width": 194,
+          "height": 36,
+          "bottom": 159,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 118531,
-    "rgbDelta": 3.14
+    "bytes": 114099,
+    "rgbDelta": 3.26
   },
   {
     "ref": "desktop/light/07-environment.png",
@@ -1699,17 +4483,37 @@
         "x": 210,
         "y": 74.59375,
         "width": 1710,
-        "height": 1016,
+        "height": 1123.828125,
         "top": 74.59375,
         "right": 1920,
-        "bottom": 1090.59375,
+        "bottom": 1198.421875,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 75,
+          "bottom": 75,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 123,
+          "width": 126,
+          "height": 36,
+          "bottom": 159,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 105349,
-    "rgbDelta": 4.46
+    "bytes": 128203,
+    "rgbDelta": 3.47
   },
   {
     "ref": "desktop/light/08-spaceport.png",
@@ -1723,27 +4527,79 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1492.1875,
+        "height": 1645.484375,
         "top": 64,
         "right": 1920,
-        "bottom": 1556.1875,
+        "bottom": 1709.484375,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 236,
+        "y": 184,
         "width": 1304,
-        "height": 865.796875,
-        "top": 236,
+        "height": 867.796875,
+        "top": 184,
         "right": 1544,
-        "bottom": 1101.796875,
+        "bottom": 1051.796875,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 459,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 225,
+          "width": 1302,
+          "height": 659,
+          "bottom": 884,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 226,
+          "width": 1302,
+          "height": 657,
+          "bottom": 883,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 884,
+          "width": 1302,
+          "height": 58,
+          "bottom": 942,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 184,
+          "width": 330,
+          "height": 1477,
+          "bottom": 1661,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "idle",
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 147751,
-    "rgbDelta": 17.39
+    "bytes": 150798,
+    "rgbDelta": 15.57
   },
   {
     "ref": "desktop/light/09-control.png",
@@ -1757,27 +4613,103 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1334.796875,
+        "height": 1120,
         "top": 64,
         "right": 1920,
-        "bottom": 1398.796875,
+        "bottom": 1184,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 260,
+        "y": 264.5,
         "width": 1304,
-        "height": 1020.796875,
-        "top": 260,
+        "height": 575.1875,
+        "top": 264.5,
         "right": 1544,
-        "bottom": 1280.796875,
+        "bottom": 839.6875,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 346,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 306,
+          "width": 1302,
+          "height": 475,
+          "bottom": 781,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 307,
+          "width": 1302,
+          "height": 473,
+          "bottom": 780,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 781,
+          "width": 1302,
+          "height": 58,
+          "bottom": 839,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 176,
+          "width": 1304,
+          "height": 73,
+          "bottom": 249,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 240,
+          "y": 856,
+          "width": 1304,
+          "height": 94,
+          "bottom": 950,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 255,
+          "y": 921,
+          "width": 1274,
+          "height": 16,
+          "bottom": 937,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 176,
+          "width": 330,
+          "height": 890,
+          "bottom": 1066,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.3초",
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 145595,
-    "rgbDelta": 15.4
+    "bytes": 150864,
+    "rgbDelta": 10.79
   },
   {
     "ref": "desktop/light/10-cameras.png",
@@ -1791,27 +4723,103 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1639,
+        "height": 1120,
         "top": 64,
         "right": 1920,
-        "bottom": 1703,
+        "bottom": 1184,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 260,
+        "y": 264.5,
         "width": 1304,
-        "height": 1325,
-        "top": 260,
+        "height": 619.59375,
+        "top": 264.5,
         "right": 1544,
-        "bottom": 1585,
+        "bottom": 884.09375,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 346,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 364,
+          "width": 647,
+          "height": 227,
+          "bottom": 590,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 365,
+          "width": 647,
+          "height": 225,
+          "bottom": 589,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 266,
+          "width": 1302,
+          "height": 58,
+          "bottom": 324,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 176,
+          "width": 1304,
+          "height": 73,
+          "bottom": 249,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 240,
+          "y": 900,
+          "width": 1304,
+          "height": 94,
+          "bottom": 994,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 255,
+          "y": 965,
+          "width": 1274,
+          "height": 16,
+          "bottom": 981,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 176,
+          "width": 330,
+          "height": 890,
+          "bottom": 1066,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.4초",
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 161225,
-    "rgbDelta": 15.51
+    "bytes": 165403,
+    "rgbDelta": 12.77
   },
   {
     "ref": "desktop/light/11-space.png",
@@ -1825,27 +4833,103 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1409.59375,
+        "height": 1120,
         "top": 64,
         "right": 1920,
-        "bottom": 1473.59375,
+        "bottom": 1184,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 260,
+        "y": 264.5,
         "width": 1304,
-        "height": 1020.796875,
-        "top": 260,
+        "height": 561.59375,
+        "top": 264.5,
         "right": 1544,
-        "bottom": 1280.796875,
+        "bottom": 826.09375,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 346,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 306,
+          "width": 647,
+          "height": 227,
+          "bottom": 532,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 307,
+          "width": 647,
+          "height": 225,
+          "bottom": 531,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 767,
+          "width": 1302,
+          "height": 58,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 176,
+          "width": 1304,
+          "height": 73,
+          "bottom": 249,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 240,
+          "y": 842,
+          "width": 1304,
+          "height": 94,
+          "bottom": 936,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 255,
+          "y": 907,
+          "width": 1274,
+          "height": 16,
+          "bottom": 923,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 176,
+          "width": 330,
+          "height": 890,
+          "bottom": 1066,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": "panels-deployed",
+      "missionTime": "13.4초",
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 151360,
-    "rgbDelta": 17.52
+    "bytes": 165629,
+    "rgbDelta": 16.11
   },
   {
     "ref": "desktop/light/12-recovery.png",
@@ -1859,27 +4943,103 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1334.796875,
+        "height": 1120,
         "top": 64,
         "right": 1920,
-        "bottom": 1398.796875,
+        "bottom": 1184,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 260,
+        "y": 264.5,
         "width": 1304,
-        "height": 1020.796875,
-        "top": 260,
+        "height": 561.59375,
+        "top": 264.5,
         "right": 1544,
-        "bottom": 1280.796875,
+        "bottom": 826.09375,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 346,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 306,
+          "width": 647,
+          "height": 227,
+          "bottom": 532,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 241,
+          "y": 307,
+          "width": 647,
+          "height": 225,
+          "bottom": 531,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 241,
+          "y": 767,
+          "width": 1302,
+          "height": 58,
+          "bottom": 825,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 176,
+          "width": 1304,
+          "height": 73,
+          "bottom": 249,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 240,
+          "y": 842,
+          "width": 1304,
+          "height": 94,
+          "bottom": 936,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 255,
+          "y": 907,
+          "width": 1274,
+          "height": 16,
+          "bottom": 923,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 176,
+          "width": 330,
+          "height": 890,
+          "bottom": 1066,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": "recovery-secured",
+      "missionTime": "7.7초",
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 153577,
-    "rgbDelta": 15.96
+    "bytes": 168571,
+    "rgbDelta": 11.66
   },
   {
     "ref": "desktop/light/13-history.png",
@@ -1893,27 +5053,79 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 2300.78125,
+        "height": 2322.28125,
         "top": 64,
         "right": 1920,
-        "bottom": 2364.78125,
+        "bottom": 2386.28125,
         "left": 210
       },
       "viewport": {
         "x": 502,
-        "y": 1293.1875,
+        "y": 1218.6875,
         "width": 1062,
-        "height": 652.75,
-        "top": 1293.1875,
+        "height": 654.75,
+        "top": 1218.6875,
         "right": 1564,
-        "bottom": 1945.9375,
+        "bottom": 1873.4375,
         "left": 502
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 511,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 503,
+          "y": 1260,
+          "width": 1060,
+          "height": 510,
+          "bottom": 1769,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 503,
+          "y": 1261,
+          "width": 1060,
+          "height": 508,
+          "bottom": 1768,
+          "fitsBeforeWorkBar": false
+        },
+        "tools": {
+          "x": 503,
+          "y": 1769,
+          "width": 1060,
+          "height": 58,
+          "bottom": 1827,
+          "fitsBeforeWorkBar": false
+        },
+        "cards": {
+          "x": 253,
+          "y": 277,
+          "width": 1624,
+          "height": 73,
+          "bottom": 350,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 126949,
-    "rgbDelta": 3.59
+    "bytes": 125895,
+    "rgbDelta": 3.47
   },
   {
     "ref": "desktop/light/14-experiment.png",
@@ -1927,27 +5139,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 1510.796875,
+        "height": 1378.296875,
         "top": 64,
         "right": 1920,
-        "bottom": 1574.796875,
+        "bottom": 1442.296875,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 387,
+        "y": 447.5,
         "width": 1304,
-        "height": 951.796875,
-        "top": 387,
+        "height": 758.796875,
+        "top": 447.5,
         "right": 1544,
-        "bottom": 1338.796875,
+        "bottom": 1206.296875,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 489,
+          "width": 1302,
+          "height": 659,
+          "bottom": 1147,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 490,
+          "width": 1302,
+          "height": 657,
+          "bottom": 1146,
+          "fitsBeforeWorkBar": false
+        },
+        "tools": {
+          "x": 241,
+          "y": 1147,
+          "width": 1302,
+          "height": 58,
+          "bottom": 1205,
+          "fitsBeforeWorkBar": false
+        },
+        "cards": {
+          "x": 240,
+          "y": 363,
+          "width": 1650,
+          "height": 73,
+          "bottom": 436,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 448,
+          "width": 330,
+          "height": 662,
+          "bottom": 1110,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 114747,
-    "rgbDelta": 2.7
+    "bytes": 127408,
+    "rgbDelta": 2.83
   },
   {
     "ref": "desktop/light/15-analysis.png",
@@ -1961,27 +5233,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 3427.328125,
+        "height": 3163.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 3491.328125,
+        "bottom": 3227.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 2421.53125,
+        "y": 2157.53125,
         "width": 1304,
         "height": 951.796875,
-        "top": 2421.53125,
+        "top": 2157.53125,
         "right": 1544,
-        "bottom": 3373.328125,
+        "bottom": 3109.328125,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 2255,
+          "width": 1302,
+          "height": 659,
+          "bottom": 2913,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 2256,
+          "width": 1302,
+          "height": 657,
+          "bottom": 2912,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 253,
+          "y": 3021,
+          "width": 1278,
+          "height": 295,
+          "bottom": 3316,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 279,
+          "y": 552,
+          "width": 1226,
+          "height": 240,
+          "bottom": 792,
+          "fitsBeforeWorkBar": true
+        },
+        "table": {
+          "x": 288,
+          "y": 901,
+          "width": 1208,
+          "height": 216,
+          "bottom": 1117,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 142148,
-    "rgbDelta": 3.22
+    "bytes": 158633,
+    "rgbDelta": 3.18
   },
   {
     "ref": "desktop/light/16-compare.png",
@@ -1995,27 +5327,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 4479.859375,
+        "height": 3163.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 4543.859375,
+        "bottom": 3227.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 3474.0625,
+        "y": 2157.53125,
         "width": 1304,
         "height": 951.796875,
-        "top": 3474.0625,
+        "top": 2157.53125,
         "right": 1544,
-        "bottom": 4425.859375,
+        "bottom": 3109.328125,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 2255,
+          "width": 1302,
+          "height": 659,
+          "bottom": 2913,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 2256,
+          "width": 1302,
+          "height": 657,
+          "bottom": 2912,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 253,
+          "y": 3021,
+          "width": 1278,
+          "height": 295,
+          "bottom": 3316,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 279,
+          "y": 552,
+          "width": 1226,
+          "height": 240,
+          "bottom": 792,
+          "fitsBeforeWorkBar": true
+        },
+        "table": {
+          "x": 288,
+          "y": 901,
+          "width": 1208,
+          "height": 216,
+          "bottom": 1117,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 146253,
-    "rgbDelta": 3.37
+    "bytes": 159158,
+    "rgbDelta": 3.3
   },
   {
     "ref": "desktop/light/17-replay.png",
@@ -2029,27 +5421,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 4766.328125,
+        "height": 4770.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 4830.328125,
+        "bottom": 4834.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 3742.53125,
+        "y": 3746.53125,
         "width": 1304,
         "height": 969.796875,
-        "top": 3742.53125,
+        "top": 3746.53125,
         "right": 1544,
-        "bottom": 4712.328125,
+        "bottom": 4716.328125,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 3844,
+          "width": 1302,
+          "height": 659,
+          "bottom": 4502,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 3845,
+          "width": 1302,
+          "height": 657,
+          "bottom": 4501,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 253,
+          "y": 4610,
+          "width": 1278,
+          "height": 295,
+          "bottom": 4905,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 241,
+          "y": 2929,
+          "width": 1648,
+          "height": 240,
+          "bottom": 3169,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 250,
+          "y": 3278,
+          "width": 1630,
+          "height": 216,
+          "bottom": 3494,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 138949,
-    "rgbDelta": 9.07
+    "bytes": 135246,
+    "rgbDelta": 8.96
   },
   {
     "ref": "desktop/light/18-export.png",
@@ -2063,27 +5515,87 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 4447.328125,
+        "height": 4532.328125,
         "top": 64,
         "right": 1920,
-        "bottom": 4511.328125,
+        "bottom": 4596.328125,
         "left": 210
       },
       "viewport": {
         "x": 240,
-        "y": 3423.53125,
+        "y": 3508.53125,
         "width": 1304,
         "height": 969.796875,
-        "top": 3423.53125,
+        "top": 3508.53125,
         "right": 1544,
-        "bottom": 4393.328125,
+        "bottom": 4478.328125,
         "left": 240
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 478,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "viewport": {
+          "x": 241,
+          "y": 3606,
+          "width": 1302,
+          "height": 659,
+          "bottom": 4264,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 241,
+          "y": 3607,
+          "width": 1302,
+          "height": 657,
+          "bottom": 4263,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 253,
+          "y": 4372,
+          "width": 1278,
+          "height": 295,
+          "bottom": 4667,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 241,
+          "y": 2691,
+          "width": 1648,
+          "height": 240,
+          "bottom": 2931,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 250,
+          "y": 3040,
+          "width": 1630,
+          "height": 216,
+          "bottom": 3256,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 158459,
-    "rgbDelta": 10.31
+    "bytes": 153833,
+    "rgbDelta": 10.08
   },
   {
     "ref": "desktop/light/19-library.png",
@@ -2097,17 +5609,53 @@
         "x": 210,
         "y": 64,
         "width": 1710,
-        "height": 2118.015625,
+        "height": 1590.59375,
         "top": 64,
         "right": 1920,
-        "bottom": 2182.015625,
+        "bottom": 1654.59375,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 1650,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 240,
+          "y": 180,
+          "width": 1650,
+          "height": 73,
+          "bottom": 253,
+          "fitsBeforeWorkBar": true
+        },
+        "detail": {
+          "x": 1560,
+          "y": 392,
+          "width": 330,
+          "height": 1014,
+          "bottom": 1406,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 236374,
-    "rgbDelta": 4.12
+    "bytes": 217100,
+    "rgbDelta": 3.41
   },
   {
     "ref": "desktop/light/20-settings.png",
@@ -2127,11 +5675,31 @@
         "bottom": 1080,
         "left": 210
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 64,
+          "bottom": 64,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 240,
+          "y": 88,
+          "width": 1650,
+          "height": 36,
+          "bottom": 124,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 93131,
-    "rgbDelta": 3.3
+    "bytes": 103594,
+    "rgbDelta": 3.5
   },
   {
     "ref": "mobile/light/01-home.png",
@@ -2145,27 +5713,63 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1167.234375,
+        "height": 1123.234375,
         "top": 57,
         "right": 390,
-        "bottom": 1224.234375,
+        "bottom": 1180.234375,
         "left": 0
       },
       "viewport": {
         "x": 13,
-        "y": 384.234375,
+        "y": 340.234375,
         "width": 364,
         "height": 210,
-        "top": 384.234375,
+        "top": 340.234375,
         "right": 377,
-        "bottom": 594.234375,
+        "bottom": 550.234375,
         "left": 13
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 14,
+          "y": 341,
+          "width": 362,
+          "height": 208,
+          "bottom": 549,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 43326,
-    "rgbDelta": 18.58
+    "bytes": 43553,
+    "rgbDelta": 18.45
   },
   {
     "ref": "mobile/light/02-projects.png",
@@ -2177,19 +5781,71 @@
       "scrollWidth": 390,
       "main": {
         "x": 0,
-        "y": 104,
+        "y": 57,
         "width": 390,
-        "height": 1297.9375,
-        "top": 104,
+        "height": 1125.421875,
+        "top": 57,
         "right": 390,
-        "bottom": 1401.9375,
+        "bottom": 1182.421875,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 331,
+          "width": 175,
+          "height": 128,
+          "bottom": 459,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 25,
+          "y": 602,
+          "width": 340,
+          "height": 257,
+          "bottom": 858,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 54780,
-    "rgbDelta": 10.18
+    "bytes": 50652,
+    "rgbDelta": 8.37
   },
   {
     "ref": "mobile/light/03-vehicle.png",
@@ -2203,27 +5859,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1124.875,
+        "height": 983.546875,
         "top": 57,
         "right": 390,
-        "bottom": 1181.875,
+        "bottom": 1040.546875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 467.796875,
+        "y": 221.796875,
         "width": 366,
-        "height": 420.078125,
-        "top": 467.796875,
+        "height": 517.75,
+        "top": 221.796875,
         "right": 378,
-        "bottom": 887.875,
+        "bottom": 739.546875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 263,
+          "width": 364,
+          "height": 245,
+          "bottom": 508,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 264,
+          "width": 364,
+          "height": 243,
+          "bottom": 507,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 12,
+          "y": 156,
+          "width": 366,
+          "height": 58,
+          "bottom": 214,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 52687,
-    "rgbDelta": 9.59
+    "bytes": 54384,
+    "rgbDelta": 5.68
   },
   {
     "ref": "mobile-details/light/03-vehicle.png",
@@ -2237,22 +5953,82 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1124.875,
+        "height": 983.546875,
         "top": 57,
         "right": 390,
-        "bottom": 1181.875,
+        "bottom": 1040.546875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 467.796875,
+        "y": 221.796875,
         "width": 366,
-        "height": 420.078125,
-        "top": 467.796875,
+        "height": 517.75,
+        "top": 221.796875,
         "right": 378,
-        "bottom": 887.875,
+        "bottom": 739.546875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 263,
+          "width": 364,
+          "height": 245,
+          "bottom": 508,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 264,
+          "width": 364,
+          "height": 243,
+          "bottom": 507,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 12,
+          "y": 156,
+          "width": 366,
+          "height": 58,
+          "bottom": 214,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": {
         "x": 12,
@@ -2265,8 +6041,8 @@
         "left": 12
       }
     },
-    "bytes": 42434,
-    "rgbDelta": 13.65
+    "bytes": 40176,
+    "rgbDelta": 13.25
   },
   {
     "ref": "mobile/light/04-parts.png",
@@ -2280,27 +6056,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1124.875,
+        "height": 876.546875,
         "top": 57,
         "right": 390,
-        "bottom": 1181.875,
+        "bottom": 933.546875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 467.796875,
+        "y": 221.796875,
         "width": 366,
-        "height": 420.078125,
-        "top": 467.796875,
+        "height": 410.75,
+        "top": 221.796875,
         "right": 378,
-        "bottom": 887.875,
+        "bottom": 632.546875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 263,
+          "width": 364,
+          "height": 245,
+          "bottom": 508,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 264,
+          "width": 364,
+          "height": 243,
+          "bottom": 507,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 12,
+          "y": 156,
+          "width": 366,
+          "height": 58,
+          "bottom": 214,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 52936,
-    "rgbDelta": 9.6
+    "bytes": 51959,
+    "rgbDelta": 5.17
   },
   {
     "ref": "mobile/light/05-section.png",
@@ -2314,27 +6150,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1458.875,
+        "height": 991.546875,
         "top": 57,
         "right": 390,
-        "bottom": 1515.875,
+        "bottom": 1048.546875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 467.796875,
+        "y": 270.796875,
         "width": 366,
-        "height": 754.078125,
-        "top": 467.796875,
+        "height": 476.75,
+        "top": 270.796875,
         "right": 378,
-        "bottom": 1221.875,
+        "bottom": 747.546875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 312,
+          "width": 364,
+          "height": 245,
+          "bottom": 557,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 313,
+          "width": 364,
+          "height": 243,
+          "bottom": 556,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 12,
+          "y": 156,
+          "width": 366,
+          "height": 107,
+          "bottom": 263,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 53945,
-    "rgbDelta": 9.17
+    "bytes": 56505,
+    "rgbDelta": 6.21
   },
   {
     "ref": "mobile/light/06-physics.png",
@@ -2346,19 +6242,47 @@
       "scrollWidth": 390,
       "main": {
         "x": 0,
-        "y": 74.59375,
+        "y": 57,
         "width": 390,
-        "height": 1193.734375,
-        "top": 74.59375,
+        "height": 1148.9375,
+        "top": 57,
         "right": 390,
-        "bottom": 1268.328125,
+        "bottom": 1205.9375,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 105,
+          "width": 155,
+          "height": 29,
+          "bottom": 134,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 50841,
-    "rgbDelta": 7.57
+    "bytes": 49762,
+    "rgbDelta": 7.27
   },
   {
     "ref": "mobile/light/07-environment.png",
@@ -2370,19 +6294,47 @@
       "scrollWidth": 390,
       "main": {
         "x": 0,
-        "y": 74.59375,
+        "y": 57,
         "width": 390,
-        "height": 1056.546875,
-        "top": 74.59375,
+        "height": 1384.265625,
+        "top": 57,
         "right": 390,
-        "bottom": 1131.140625,
+        "bottom": 1441.265625,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 105,
+          "width": 101,
+          "height": 29,
+          "bottom": 134,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 46801,
-    "rgbDelta": 10.74
+    "bytes": 38521,
+    "rgbDelta": 7.54
   },
   {
     "ref": "mobile/light/08-spaceport.png",
@@ -2396,27 +6348,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1257.671875,
+        "height": 878.0625,
         "top": 57,
         "right": 390,
-        "bottom": 1314.671875,
+        "bottom": 935.0625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 193.796875,
         "width": 366,
-        "height": 846.875,
-        "top": 329.796875,
+        "height": 596.265625,
+        "top": 193.796875,
         "right": 378,
-        "bottom": 1176.671875,
+        "bottom": 790.0625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 235,
+          "width": 364,
+          "height": 312,
+          "bottom": 547,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 236,
+          "width": 364,
+          "height": 310,
+          "bottom": 546,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 547,
+          "width": 364,
+          "height": 58,
+          "bottom": 605,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "idle",
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 45844,
-    "rgbDelta": 23.36
+    "bytes": 51811,
+    "rgbDelta": 14.59
   },
   {
     "ref": "mobile-details/light/08-spaceport.png",
@@ -2430,22 +6442,82 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1257.671875,
+        "height": 878.0625,
         "top": 57,
         "right": 390,
-        "bottom": 1314.671875,
+        "bottom": 935.0625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 193.796875,
         "width": 366,
-        "height": 846.875,
-        "top": 329.796875,
+        "height": 596.265625,
+        "top": 193.796875,
         "right": 378,
-        "bottom": 1176.671875,
+        "bottom": 790.0625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 235,
+          "width": 364,
+          "height": 312,
+          "bottom": 547,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 236,
+          "width": 364,
+          "height": 310,
+          "bottom": 546,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 547,
+          "width": 364,
+          "height": 58,
+          "bottom": 605,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "idle",
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": {
         "x": 12,
@@ -2458,8 +6530,8 @@
         "left": 12
       }
     },
-    "bytes": 38852,
-    "rgbDelta": 12.66
+    "bytes": 39649,
+    "rgbDelta": 12.59
   },
   {
     "ref": "mobile/light/09-control.png",
@@ -2473,27 +6545,111 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1371.34375,
+        "height": 806.734375,
         "top": 57,
         "right": 390,
-        "bottom": 1428.34375,
+        "bottom": 863.734375,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 890.546875,
-        "top": 329.796875,
+        "height": 319.4375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1220.34375,
+        "bottom": 552.734375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 274,
+          "width": 364,
+          "height": 219,
+          "bottom": 494,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 275,
+          "width": 364,
+          "height": 217,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 494,
+          "width": 364,
+          "height": 58,
+          "bottom": 552,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 563,
+          "width": 366,
+          "height": 86,
+          "bottom": 649,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 624,
+          "width": 348,
+          "height": 16,
+          "bottom": 640,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.2초",
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 41996,
-    "rgbDelta": 25.74
+    "bytes": 50436,
+    "rgbDelta": 9.58
   },
   {
     "ref": "mobile/light/10-cameras.png",
@@ -2507,27 +6663,111 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1481.34375,
+        "height": 805.65625,
         "top": 57,
         "right": 390,
-        "bottom": 1538.34375,
+        "bottom": 862.65625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 1000.546875,
-        "top": 329.796875,
+        "height": 318.359375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1330.34375,
+        "bottom": 551.65625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 332,
+          "width": 364,
+          "height": 160,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 333,
+          "width": 364,
+          "height": 158,
+          "bottom": 492,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 234,
+          "width": 364,
+          "height": 58,
+          "bottom": 292,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 562,
+          "width": 366,
+          "height": 86,
+          "bottom": 648,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 623,
+          "width": 348,
+          "height": 16,
+          "bottom": 639,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.3초",
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 43506,
-    "rgbDelta": 25.21
+    "bytes": 53440,
+    "rgbDelta": 14.02
   },
   {
     "ref": "mobile-details/light/10-cameras.png",
@@ -2541,36 +6781,128 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1481.34375,
+        "height": 805.65625,
         "top": 57,
         "right": 390,
-        "bottom": 1538.34375,
+        "bottom": 862.65625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 1000.546875,
-        "top": 329.796875,
+        "height": 318.359375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1330.34375,
+        "bottom": 551.65625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 332,
+          "width": 364,
+          "height": 160,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 333,
+          "width": 364,
+          "height": 158,
+          "bottom": 492,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 234,
+          "width": 364,
+          "height": 58,
+          "bottom": 292,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 562,
+          "width": 366,
+          "height": 86,
+          "bottom": 648,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 623,
+          "width": 348,
+          "height": 16,
+          "bottom": 639,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 53,
+          "y": 492,
+          "width": 284,
+          "height": 407,
+          "bottom": 899,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "departure",
+      "missionTime": "4.5초",
       "theme": "rgb(242, 244, 247)",
       "dialog": {
         "x": 12,
-        "y": 411,
+        "y": 156.8125,
         "width": 366,
-        "height": 421,
-        "top": 411,
+        "height": 675.1875,
+        "top": 156.8125,
         "right": 378,
         "bottom": 832,
         "left": 12
       }
     },
-    "bytes": 34156,
-    "rgbDelta": 24.7
+    "bytes": 48355,
+    "rgbDelta": 11.04
   },
   {
     "ref": "mobile/light/11-space.png",
@@ -2584,27 +6916,111 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1371.34375,
+        "height": 806.734375,
         "top": 57,
         "right": 390,
-        "bottom": 1428.34375,
+        "bottom": 863.734375,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 890.546875,
-        "top": 329.796875,
+        "height": 319.4375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1220.34375,
+        "bottom": 552.734375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 274,
+          "width": 364,
+          "height": 219,
+          "bottom": 494,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 275,
+          "width": 364,
+          "height": 217,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 494,
+          "width": 364,
+          "height": 58,
+          "bottom": 552,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 563,
+          "width": 366,
+          "height": 86,
+          "bottom": 649,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 624,
+          "width": 348,
+          "height": 16,
+          "bottom": 640,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "panels-deployed",
+      "missionTime": "13.4초",
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 41826,
-    "rgbDelta": 35.41
+    "bytes": 51167,
+    "rgbDelta": 9.21
   },
   {
     "ref": "mobile/light/12-recovery.png",
@@ -2618,27 +7034,111 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1371.34375,
+        "height": 815.921875,
         "top": 57,
         "right": 390,
-        "bottom": 1428.34375,
+        "bottom": 872.921875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 329.796875,
+        "y": 233.296875,
         "width": 366,
-        "height": 890.546875,
-        "top": 329.796875,
+        "height": 319.4375,
+        "top": 233.296875,
         "right": 378,
-        "bottom": 1220.34375,
+        "bottom": 552.734375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 303,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 274,
+          "width": 364,
+          "height": 219,
+          "bottom": 494,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 275,
+          "width": 364,
+          "height": 217,
+          "bottom": 493,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 494,
+          "width": 364,
+          "height": 58,
+          "bottom": 552,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 137,
+          "width": 366,
+          "height": 87,
+          "bottom": 223,
+          "fitsBeforeWorkBar": true
+        },
+        "transport": {
+          "x": 12,
+          "y": 563,
+          "width": 366,
+          "height": 95,
+          "bottom": 658,
+          "fitsBeforeWorkBar": true
+        },
+        "progress": {
+          "x": 21,
+          "y": 633,
+          "width": 348,
+          "height": 16,
+          "bottom": 649,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": "recovery-secured",
+      "missionTime": "7.7초",
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 42584,
-    "rgbDelta": 25.81
+    "bytes": 51630,
+    "rgbDelta": 12.73
   },
   {
     "ref": "mobile/light/13-history.png",
@@ -2652,27 +7152,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1966.0625,
+        "height": 1770.234375,
         "top": 57,
         "right": 390,
-        "bottom": 2023.0625,
+        "bottom": 1827.234375,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 1394.984375,
+        "y": 1201.484375,
         "width": 366,
-        "height": 420.078125,
-        "top": 1394.984375,
+        "height": 410.75,
+        "top": 1201.484375,
         "right": 378,
-        "bottom": 1815.0625,
+        "bottom": 1612.234375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 69,
+          "width": 366,
+          "height": 29,
+          "bottom": 98,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 1242,
+          "width": 364,
+          "height": 245,
+          "bottom": 1487,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 1243,
+          "width": 364,
+          "height": 243,
+          "bottom": 1486,
+          "fitsBeforeWorkBar": false
+        },
+        "tools": {
+          "x": 13,
+          "y": 1487,
+          "width": 364,
+          "height": 58,
+          "bottom": 1545,
+          "fitsBeforeWorkBar": false
+        },
+        "cards": {
+          "x": 25,
+          "y": 225,
+          "width": 340,
+          "height": 87,
+          "bottom": 311,
+          "fitsBeforeWorkBar": true
+        },
+        "workBar": {
+          "x": 0,
+          "y": 723,
+          "width": 390,
+          "height": 59,
+          "bottom": 782,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 51626,
-    "rgbDelta": 6.91
+    "bytes": 52316,
+    "rgbDelta": 5.37
   },
   {
     "ref": "mobile/light/14-experiment.png",
@@ -2686,27 +7254,87 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1627.671875,
+        "height": 1028.609375,
         "top": 57,
         "right": 390,
-        "bottom": 1684.671875,
+        "bottom": 1085.609375,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 501.796875,
+        "y": 423.296875,
         "width": 366,
-        "height": 856.875,
-        "top": 501.796875,
+        "height": 336.3125,
+        "top": 423.296875,
         "right": 378,
-        "bottom": 1358.671875,
+        "bottom": 759.609375,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 71,
+          "width": 366,
+          "height": 29,
+          "bottom": 100,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 464,
+          "width": 364,
+          "height": 236,
+          "bottom": 701,
+          "fitsBeforeWorkBar": true
+        },
+        "canvas": {
+          "x": 13,
+          "y": 465,
+          "width": 364,
+          "height": 234,
+          "bottom": 700,
+          "fitsBeforeWorkBar": true
+        },
+        "tools": {
+          "x": 13,
+          "y": 701,
+          "width": 364,
+          "height": 58,
+          "bottom": 759,
+          "fitsBeforeWorkBar": true
+        },
+        "cards": {
+          "x": 12,
+          "y": 325,
+          "width": 366,
+          "height": 87,
+          "bottom": 411,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 52107,
-    "rgbDelta": 8.58
+    "bytes": 48871,
+    "rgbDelta": 7.95
   },
   {
     "ref": "mobile/light/15-analysis.png",
@@ -2720,27 +7348,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 4622.203125,
+        "height": 2895.671875,
         "top": 57,
         "right": 390,
-        "bottom": 4679.203125,
+        "bottom": 2952.671875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 3614.328125,
+        "y": 1887.796875,
         "width": 366,
         "height": 856.875,
-        "top": 3614.328125,
+        "top": 1887.796875,
         "right": 378,
-        "bottom": 4471.203125,
+        "bottom": 2744.671875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 2089,
+          "width": 364,
+          "height": 439,
+          "bottom": 2528,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 2090,
+          "width": 364,
+          "height": 437,
+          "bottom": 2527,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 2657,
+          "width": 340,
+          "height": 295,
+          "bottom": 2952,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 38,
+          "y": 715,
+          "width": 314,
+          "height": 240,
+          "bottom": 955,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 47,
+          "y": 1220,
+          "width": 296,
+          "height": 348,
+          "bottom": 1568,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 53949,
-    "rgbDelta": 7.25
+    "bytes": 45634,
+    "rgbDelta": 6.85
   },
   {
     "ref": "mobile/light/16-compare.png",
@@ -2754,27 +7450,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6207.265625,
+        "height": 2895.671875,
         "top": 57,
         "right": 390,
-        "bottom": 6264.265625,
+        "bottom": 2952.671875,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 5199.390625,
+        "y": 1887.796875,
         "width": 366,
         "height": 856.875,
-        "top": 5199.390625,
+        "top": 1887.796875,
         "right": 378,
-        "bottom": 6056.265625,
+        "bottom": 2744.671875,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 2089,
+          "width": 364,
+          "height": 439,
+          "bottom": 2528,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 2090,
+          "width": 364,
+          "height": 437,
+          "bottom": 2527,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 2657,
+          "width": 340,
+          "height": 295,
+          "bottom": 2952,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 38,
+          "y": 715,
+          "width": 314,
+          "height": 240,
+          "bottom": 955,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 47,
+          "y": 1220,
+          "width": 296,
+          "height": 348,
+          "bottom": 1568,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 53105,
-    "rgbDelta": 6.92
+    "bytes": 44818,
+    "rgbDelta": 6.89
   },
   {
     "ref": "mobile/light/17-replay.png",
@@ -2788,27 +7552,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 5986.140625,
+        "height": 5890.140625,
         "top": 57,
         "right": 390,
-        "bottom": 6043.140625,
+        "bottom": 5947.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 4960.265625,
+        "y": 4864.265625,
         "width": 366,
         "height": 874.875,
-        "top": 4960.265625,
+        "top": 4864.265625,
         "right": 378,
-        "bottom": 5835.140625,
+        "bottom": 5739.140625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 5065,
+          "width": 364,
+          "height": 439,
+          "bottom": 5504,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 5066,
+          "width": 364,
+          "height": 437,
+          "bottom": 5503,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 5633,
+          "width": 340,
+          "height": 295,
+          "bottom": 5928,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 13,
+          "y": 3857,
+          "width": 364,
+          "height": 240,
+          "bottom": 4097,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 22,
+          "y": 4338,
+          "width": 346,
+          "height": 252,
+          "bottom": 4590,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 47050,
-    "rgbDelta": 19.28
+    "bytes": 42444,
+    "rgbDelta": 19.57
   },
   {
     "ref": "mobile/light/18-export.png",
@@ -2822,27 +7654,95 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 5065.140625,
+        "height": 4789.140625,
         "top": 57,
         "right": 390,
-        "bottom": 5122.140625,
+        "bottom": 4846.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 4039.265625,
+        "y": 3763.265625,
         "width": 366,
         "height": 874.875,
-        "top": 4039.265625,
+        "top": 3763.265625,
         "right": 378,
-        "bottom": 4914.140625,
+        "bottom": 4638.140625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 3964,
+          "width": 364,
+          "height": 439,
+          "bottom": 4403,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 3965,
+          "width": 364,
+          "height": 437,
+          "bottom": 4402,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 4532,
+          "width": 340,
+          "height": 295,
+          "bottom": 4827,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 13,
+          "y": 2756,
+          "width": 364,
+          "height": 240,
+          "bottom": 2996,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 22,
+          "y": 3237,
+          "width": 346,
+          "height": 252,
+          "bottom": 3489,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 48993,
-    "rgbDelta": 18.72
+    "bytes": 44429,
+    "rgbDelta": 18.4
   },
   {
     "ref": "mobile-details/light/18-export.png",
@@ -2856,22 +7756,90 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 5065.140625,
+        "height": 4789.140625,
         "top": 57,
         "right": 390,
-        "bottom": 5122.140625,
+        "bottom": 4846.140625,
         "left": 0
       },
       "viewport": {
         "x": 12,
-        "y": 4039.265625,
+        "y": 3763.265625,
         "width": 366,
         "height": 874.875,
-        "top": 4039.265625,
+        "top": 3763.265625,
         "right": 378,
-        "bottom": 4914.140625,
+        "bottom": 4638.140625,
         "left": 12
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "viewport": {
+          "x": 13,
+          "y": 3964,
+          "width": 364,
+          "height": 439,
+          "bottom": 4403,
+          "fitsBeforeWorkBar": false
+        },
+        "canvas": {
+          "x": 13,
+          "y": 3965,
+          "width": 364,
+          "height": 437,
+          "bottom": 4402,
+          "fitsBeforeWorkBar": false
+        },
+        "detail": {
+          "x": 25,
+          "y": 4532,
+          "width": 340,
+          "height": 295,
+          "bottom": 4827,
+          "fitsBeforeWorkBar": false
+        },
+        "plot": {
+          "x": 13,
+          "y": 2756,
+          "width": 364,
+          "height": 240,
+          "bottom": 2996,
+          "fitsBeforeWorkBar": false
+        },
+        "table": {
+          "x": 22,
+          "y": 3237,
+          "width": 346,
+          "height": 252,
+          "bottom": 3489,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": {
         "x": 12,
@@ -2884,8 +7852,8 @@
         "left": 12
       }
     },
-    "bytes": 52345,
-    "rgbDelta": 11.8
+    "bytes": 50755,
+    "rgbDelta": 11.86
   },
   {
     "ref": "mobile/light/19-library.png",
@@ -2899,17 +7867,53 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 6862.4375,
+        "height": 2701.328125,
         "top": 57,
         "right": 390,
-        "bottom": 6919.4375,
+        "bottom": 2758.328125,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        },
+        "cards": {
+          "x": 12,
+          "y": 190,
+          "width": 366,
+          "height": 102,
+          "bottom": 291,
+          "fitsBeforeWorkBar": true
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 50740,
-    "rgbDelta": 7.7
+    "bytes": 47772,
+    "rgbDelta": 7.79
   },
   {
     "ref": "mobile/light/20-settings.png",
@@ -2923,16 +7927,44 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 788,
+        "height": 829.65625,
         "top": 57,
         "right": 390,
-        "bottom": 845,
+        "bottom": 886.65625,
         "left": 0
       },
+      "layout": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 57,
+          "bottom": 57,
+          "fitsBeforeWorkBar": true
+        },
+        "title": {
+          "x": 12,
+          "y": 81,
+          "width": 366,
+          "height": 29,
+          "bottom": 110,
+          "fitsBeforeWorkBar": true
+        },
+        "navigation": {
+          "x": 0,
+          "y": 782,
+          "width": 390,
+          "height": 62,
+          "bottom": 844,
+          "fitsBeforeWorkBar": false
+        }
+      },
+      "state": null,
+      "missionTime": null,
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 55478,
-    "rgbDelta": 8.99
+    "bytes": 57385,
+    "rgbDelta": 9.3
   }
 ]

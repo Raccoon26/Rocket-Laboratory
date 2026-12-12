@@ -184,8 +184,9 @@ export function PlacementForm({ part, locale, onPreview, onApply, onCancel, onDi
   </form>;
 }
 
-export function ConnectionEditor({ design, part, locale, name, edit }: {
+export function ConnectionEditor({ design, part, locale, name, edit, expanded }: {
   design: VehicleDesign; part: VehiclePart; locale: Locale; name: NameOfPart; edit: EditAssembly;
+  expanded?: boolean;
 }) {
   const text = assemblyText(locale);
   const component = componentText(locale);
@@ -202,7 +203,7 @@ export function ConnectionEditor({ design, part, locale, name, edit }: {
   const occupied = new Map(parts.map(item => [item.slotId, item]));
   const owned = slots.filter(slot => slot.ownerId === part.id);
   const number = new Intl.NumberFormat(locale);
-  return <details className="connection-editor">
+  return <details className="connection-editor" open={expanded}>
     <summary>{text("connections")}</summary>
     <p className="help">{text("connectionHelp")}</p>
     {part.parentId !== null && <div className="assembly-fields">

@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 import { productText } from "@rocket-laboratory/i18n/product";
 import { replayText } from "@rocket-laboratory/i18n/replay";
 import { uiText } from "@rocket-laboratory/i18n/ui";
+import { launchText } from "@rocket-laboratory/i18n/launch";
+import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
+import { projectText } from "@rocket-laboratory/i18n/project";
 
 const text = productText("en");
 test.use({ locale: "en-US" });
@@ -68,4 +71,76 @@ test("makes the real record available at the top of replay and export", async ({
   await expect(page.getByRole("dialog", { name: replay("capture") })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(capture).toBeFocused();
+});
+
+test("keeps mission controls above the mobile work bar and preserves the running scene in its sheet", async ({ page }) => {
+  const launch = launchText("en"), port = spaceportText("en");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  for (const screen of ["control", "cameras", "space", "recovery"] as const) {
+    await page.goto(`/launch-check.html?review=${screen}#screen=${screen}`);
+    const mission = page.locator("[data-product-mission]");
+    const panel = mission.locator(".viewport-panel");
+    await expect(panel).toBeVisible();
+    expect((await panel.boundingBox())?.y).toBeLessThan(295);
+    const canvas = panel.locator("canvas").first();
+    await expect(canvas).toBeInViewport();
+    const hold = mission.getByRole("button", { name: port("hold"), exact: true });
+    const stop = mission.getByRole("button", { name: launch("stop"), exact: true });
+    await expect(hold).toBeDisabled();
+    const workBar = mission.locator(".product-workbar");
+    const transport = await mission.locator(".mission-transport").boundingBox();
+    expect(transport!.y + transport!.height).toBeLessThanOrEqual((await workBar.boundingBox())!.y);
+    await workBar.getByRole("button", { name: launch("prepare") }).click();
+    await mission.getByRole("button", { name: launch(screen === "recovery" ? "recoveryStart" : "start"), exact: true }).click();
+    await hold.click();
+    const recordedTime = await mission.locator("[data-mission-time]").textContent();
+    const details = workBar.locator(".product-inspector-trigger");
+    await details.click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator("[data-launch-event]").first()).toBeVisible();
+    await page.clock.runFor(200);
+    await expect(mission.locator("[data-mission-time]")).toHaveText(recordedTime!);
+    await page.keyboard.press("Escape");
+    await expect(details).toBeFocused();
+    await stop.click();
+    await expect(mission.locator("[data-launch-phase]")).toHaveAttribute("data-launch-phase", "stopped");
+  }
+});
+
+test("shows the assembly drawing and edits rotation without covering the view tools", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/vehicle-check.html#screen=vehicle");
+  const panel = page.locator(".vehicle-review .viewport-panel");
+  await expect(panel.locator("canvas")).toBeInViewport();
+  expect((await panel.boundingBox())?.y).toBeLessThan(285);
+  const viewTools = panel.getByRole("group", { name: uiText("en")("viewTools") });
+  await viewTools.getByRole("button", { name: uiText("en")("front"), exact: true }).click();
+  await expect(viewTools.getByRole("button", { name: uiText("en")("front"), exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: text("rotateTool"), exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: text("partsSheet") });
+  await expect(sheet.locator("form.shape-editor")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: text("rotateTool"), exact: true })).toBeFocused();
+});
+
+test("lists actual saved projects with a selectable card and working backup", async ({ page }) => {
+  const words = projectText("en");
+  await page.goto("/index.html#screen=projects");
+  const board = page.locator(".project-board");
+  await expect(board.locator(".project-preview-card")).toHaveCount(0);
+  await board.getByRole("button", { name: words("new"), exact: true }).click();
+  const create = board.getByRole("dialog", { name: words("new") });
+  await create.getByRole("textbox", { name: words("name") }).fill("M1 workspace check");
+  await create.getByRole("button", { name: words("new"), exact: true }).click();
+  await expect(board.locator("[data-project-entry]")).toHaveCount(1);
+  const card = board.locator(".project-preview-card");
+  await expect(card.getByRole("button", { name: /M1 workspace check/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(card.locator("[data-preview]")).toHaveAttribute("data-preview", "unavailable");
+  const downloaded = page.waitForEvent("download");
+  await board.getByRole("button", { name: words("backup"), exact: true }).click();
+  expect((await downloaded).suggestedFilename()).toBe("M1 workspace check.rlproject");
+  await board.getByRole("searchbox", { name: words("search") }).fill("missing item");
+  await expect(board.getByText(words("noRows"))).toBeVisible();
 });
