@@ -368,8 +368,13 @@ test("measures bounded project save, backup and reopen on IndexedDB and OPFS", a
   const initialMs = performance.now() - startSave;
   const measurements = [];
   let uploaded = 0;
-  const stats = (values: readonly number[]) => ({ mean: values.reduce((total, value) => total + value, 0) / values.length,
-    p95: values.toSorted((a, b) => a - b)[Math.ceil(values.length * 0.95) - 1], n: values.length });
+  const stats = (values: readonly number[]) => {
+    const sorted = values.toSorted((a, b) => a - b);
+    const n = sorted.length;
+    return { n, mean: values.reduce((total, value) => total + value, 0) / n,
+      median: (sorted[Math.floor((n - 1) / 2)]! + sorted[Math.floor(n / 2)]!) / 2,
+      p95: sorted[Math.ceil(n * 0.95) - 1], max: sorted.at(-1) };
+  };
   for (const count of [0, 2, 8]) {
     while (uploaded < count) {
       const image = Buffer.from(await localRaster(page, (++uploaded) * 8017), "base64");

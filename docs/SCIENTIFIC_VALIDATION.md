@@ -71,3 +71,7 @@ CPU 경로는 같은 입력의 f64 제곱합을 정확히 확인하며 GPU 경�
 ## 연결 경로 비교
 
 DEV-09D 브라우저 시험은 일반 질점 실험과 조립 화면에서 연결한 동일 SI 실험의 종료 상태, 승인 스텝, 평가 횟수, 마지막 CPU f64 상태를 비교한다. 비교에서 실행마다 생성되는 ID와 처리 시간만 제외한다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)
+
+## DEV-17 M1 종합 감사
+
+CPU 교육용 V1–V6 근거를 독립 수치 기준, WASM 대조, UI·재생·저장·오프라인 회귀와 연결했다. 분야 후보 26개 UNVERIFIED, 교육 하위 모델 7개 LIMITED, GPU 제품 승인 0건이다. 2D→3D, 제품 GPU 및 공개 승인 게이트는 [M1 검증 범위](M1_VALIDATION_REPORT.md)와 [공개 체크리스트](M1_RELEASE_CHECKLIST.md)에 명시한다.

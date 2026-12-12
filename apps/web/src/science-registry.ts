@@ -60,7 +60,9 @@ export function loadRegistry(markdown: string) {
     const status = fourth as Status, evidence = core[model];
     if (!evidence || !Object.hasOwn(verificationLabels, status) || version !== 1) throw new Error("Science registry evidence mismatch");
     const executable = Object.values(experimentCatalog).filter(item => item.modelId === model);
-    if (executable.some(item => item.verification !== status || item.modelVersion !== version || !evidence.profiles.includes(item.profile)))
+    const linkedExperiments = evidence.profiles.filter(profile => Object.hasOwn(experimentCatalog, profile));
+    if (linkedExperiments.length !== executable.length ||
+      executable.some(item => !item.executable || item.verification !== status || item.modelVersion !== version || !linkedExperiments.includes(item.profile)))
       throw new Error("Science registry execution mismatch");
     result.push({ id: model, field, name: evidence.name, stage: education ? "DEV-05" : "DEV-06", version, status, evidence });
   }

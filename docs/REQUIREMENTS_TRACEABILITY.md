@@ -2,7 +2,7 @@
 
 표의 검증은 각 DEV에 배정된 시험·감사 계획이다. DEV-00의 실제 문서 검증은 [완료 보고서](DEV-00_COMPLETION.md)에 기록한다. 교차 규칙은 이후 모든 관련 DEV에 적용하며 표의 DEV는 최초 적용 또는 주요 재검증 단계를 가리킨다.
 
-[요구사항 목록](REQUIREMENTS.md) · [단계별 완료 기준](ROADMAP.md)
+[요구사항 목록](REQUIREMENTS.md) · [단계별 완료 기준](ROADMAP.md) · [DEV-17 M1 119개 요구사항 실제 감사](M1_REQUIREMENT_AUDIT.md)
 
 ## 1. 작업 디렉터리
 
