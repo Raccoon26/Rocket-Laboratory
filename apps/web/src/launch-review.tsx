@@ -128,6 +128,13 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   useEffect(() => { if (active) setEditing(startInDesigner); }, [active, startInDesigner]);
   useEffect(() => setHistory(value => trimSpaceportHistory(value, historyAvailable)), [historyAvailable]);
 
+  function focusNextAction(target: typeof prepareButton) {
+    const previousFocus = document.activeElement;
+    requestAnimationFrame(() => {
+      if (document.activeElement === previousFocus || document.activeElement === document.body) target.current?.focus();
+    });
+  }
+
   function prepare(restart = false) {
     if (!candidate) return;
     if (!candidate.ok) { setProblem(candidate.issue.path === "launch.visible" ? "empty" : "invalid"); return; }
@@ -140,12 +147,12 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
       ...(recovery?.ok && { recovery: recovery.value }) });
     const ready = updateLaunch(next, { type: "prepared", sessionId: next.id });
     replace(restart ? updateLaunch(ready, { type: "start", sessionId: ready.id }) : ready);
-    requestAnimationFrame(() => (restart ? stopButton : startButton).current?.focus());
+    focusNextAction(restart ? stopButton : startButton);
   }
 
   function playAction(action: "start" | "stop" | "cancel") {
     command(action);
-    requestAnimationFrame(() => (action === "start" ? stopButton : prepareButton).current?.focus());
+    focusNextAction(action === "start" ? stopButton : prepareButton);
   }
 
   function leave() {

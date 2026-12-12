@@ -196,19 +196,21 @@ export function updateLaunch(session: LaunchSession, command: LaunchCommand): La
   }
 }
 
-export function launchMoment(session: LaunchSession | null): LaunchMoment {
+export function launchMoment(session: LaunchSession | null, recordedOnly = false): LaunchMoment {
   if (!session) return { lift: 0, plume: 0, sceneMs: 0 };
   const sceneMs = session.elapsedMs;
   if (isRecoveryScenario(session.scenario)) return { lift: 0, plume: 0, sceneMs,
     recovery: recoveryDisplay(session.scenario, sceneMs,
       cue => session.events.some(event => event.kind === cue), session.setup?.recovery) };
-  const afterDeparture = Math.min(1, Math.max(0, (sceneMs - departureMs) / (launchBounds.visualMs - departureMs)));
+  const hasCue = (kind: LaunchPhase) => session.events.some(event => event.kind === kind);
+  const afterDeparture = recordedOnly && !hasCue("departure") ? 0
+    : Math.min(1, Math.max(0, (sceneMs - departureMs) / (launchBounds.visualMs - departureMs)));
   // A fixed easing curve places the drawing between two screen marks.
   const lift = afterDeparture * afterDeparture * (3 - 2 * afterDeparture);
   const plume = session.phase === "ignition" || session.phase === "departure" || session.phase === "ascending"
     ? Math.min(1, (sceneMs - countdownMs + 240) / 480) : 0;
   const reached = (kind: FlightCue) => sceneMs >= flightTime[kind] &&
-    (session.phase !== "event-limit" || session.events.some(event => event.kind === kind));
+    ((!recordedOnly && session.phase !== "event-limit") || hasCue(kind));
   const progress = (kind: FlightCue) => reached(kind) ? Math.min(1, (sceneMs - flightTime[kind]) / 850) : null;
   const flight = includesFlight(session.scenario) && reached("atmosphere") ? {
     region: reached("space") ? "space" as const : "atmosphere" as const,

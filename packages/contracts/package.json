@@ -9,6 +9,8 @@
     "./render": "./src/render.ts",
     "./camera": "./src/camera.ts",
     "./telemetry": "./src/telemetry.ts",
+    "./replay": "./src/replay.ts",
+    "./analysis-export": "./src/analysis-export.ts",
     "./project": "./src/project.ts",
     "./vehicle": "./src/vehicle.ts",
     "./component-shapes": "./src/component-shapes.ts",

@@ -98,3 +98,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-14 로컬 프로젝트
 
 로켓 만들기·가상 관제·독립 실험 화면 하단에서 **내 프로젝트**를 펼칩니다. 현재 작업을 저장하거나 이전 프로젝트를 열고 프로젝트 백업과 실험 기록 파일을 가져오거나 내려받을 수 있습니다. [저장 및 복구](docs/PROJECT_STORAGE.md)
+
+## DEV-15 기록 재생과 내보내기
+
+`npm run dev` 후 [독립 실험](http://127.0.0.1:5173/render-check.html)의 **실험 분석**이나 [가상 관제](http://127.0.0.1:5173/launch-check.html)의 **기체 이력**에서 기록 재생을 엽니다. 현재 화면의 녹화, 기록 구간 영상 생성, PNG 및 독립 과학 기록의 CSV·JSON과 인쇄용 PDF를 사용할 수 있습니다. [사용 방법과 지원 영상 설정](docs/RECORDING_EXPORT.md)

@@ -1,0 +1,49 @@
+.replay-section, .replay-live, .replay-reports, .replay-player, .replay-media {
+  min-width: 0;
+  margin-block: .75rem;
+}
+.replay-section summary, .replay-live summary { cursor: pointer; }
+.replay-buttons, .replay-fields {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  align-items: end;
+  margin-block: .5rem;
+}
+.replay-buttons > *, .replay-fields > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.replay-fields label { display: grid; gap: .25rem; }
+.replay-fields input, .replay-fields select { min-width: 0; max-width: min(100%, 22rem); }
+.replay-player, .replay-media, .replay-reports { overflow-wrap: anywhere; line-break: auto; }
+.replay-media fieldset { min-width: 0; padding: .5rem; border: 1px solid currentColor; }
+.replay-timeline { display: grid; gap: .25rem; }
+.replay-timeline input { width: 100%; }
+.replay-views { display: grid; gap: .5rem; }
+.replay-views[data-compare="true"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.replay-view { min-width: 0; margin: .25rem 0; }
+.replay-view canvas { display: block; width: 100%; height: clamp(12rem, 36vw, 23rem); }
+.replay-view canvas[hidden] { display: none; }
+.replay-view figcaption { padding: .35rem .5rem; border-inline-start: .2rem solid currentColor; }
+.replay-view figcaption p { margin: .15rem 0; }
+.replay-print { display: none; }
+@media (max-width: 640px) {
+  .replay-views[data-compare="true"] { grid-template-columns: minmax(0, 1fr); }
+  .replay-fields label { width: 100%; }
+}
+@media print {
+  @page { margin: 14mm; }
+  body:has(> .replay-print) { display: block; color: #111; background: #fff; }
+  body:has(> .replay-print) > :not(.replay-print) { display: none !important; }
+  body > .replay-print {
+    display: block; padding: 0; color: #111; background: #fff; font: 10pt/1.45 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .replay-print h1, .replay-print h2, .replay-print h4 { break-after: avoid; }
+  .replay-print details, .replay-print dl { border: 0; }
+  .replay-print figure { break-inside: avoid; margin-inline: 0; }
+  .replay-print figure img { width: 100%; height: auto; }
+  .replay-print table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+  .replay-print caption { text-align: start; }
+  .replay-print th, .replay-print td { text-align: start; border: 1px solid #777; padding: .15rem; }
+  .replay-print thead { display: table-header-group; }
+  .replay-print tr { break-inside: avoid; }
+}

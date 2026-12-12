@@ -12,9 +12,11 @@ import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import { translate } from "@rocket-laboratory/i18n/locale";
+import { replayText } from "@rocket-laboratory/i18n/replay";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { AnalysisPlot } from "./analysis-plot";
 import { useAnalysisRecords } from "./analysis-session";
+import { ReplayDetails } from "./replay-details";
 import "./analysis.css";
 
 export type AnalysisTheme = "dark" | "light";
@@ -31,7 +33,7 @@ const sampleSize = (metric: Metric) => metric === "orientation" ? 4 :
   ["position", "velocity", "angularVelocity", "acceleration", "momentum", "angularMomentum"].includes(metric) ? 3 : 1;
 const numberOf = (locale: Locale) => new Intl.NumberFormat(locale, { maximumSignificantDigits: 10 });
 
-function RecordDetails({ run, peer, locale }: { run: AnalysisRun; peer?: AnalysisRun | undefined; locale: Locale }) {
+function RecordDetails({ run, peer, locale, report = false }: { run: AnalysisRun; peer?: AnalysisRun | undefined; locale: Locale; report?: boolean }) {
   const text = analysisText(locale), ui = uiText(locale), input = inputText(locale), history = vehicleHistoryText(locale);
   const last = run.last, state = last?.science, config = run.config;
   const first = run.samples[0];
@@ -60,7 +62,8 @@ function RecordDetails({ run, peer, locale }: { run: AnalysisRun; peer?: Analysi
       <dt>{history("identity")}</dt><dd>{run.vehicle ? run.vehicle.designId + " · " + history("revision") + " " + run.vehicle.visualRevision : text("missing")}</dd>
     </dl>
     {scope && <p>{translate(locale, scope)}</p>}
-    <details><summary>{text("conditions")}</summary>
+    {report && <p>{replayText(locale)("evidence")} · SCIENTIFIC_VALIDATION.md · {run.input.modelId} v{run.input.modelVersion}</p>}
+    <details open={report || undefined}><summary>{report ? replayText(locale)("input") : text("conditions")}</summary>
       <dl>
         <dt>{text("method")}</dt><dd>{config ? text(config.method) : text("missing")}</dd>
         <dt>{text("step")}</dt><dd>{config?.step ?? text("missing")}</dd>
@@ -73,7 +76,7 @@ function RecordDetails({ run, peer, locale }: { run: AnalysisRun; peer?: Analysi
         })}
       </dl>
     </details>
-    <details><summary>{text("diagnostics")}</summary>
+    <details open={report || undefined}><summary>{text("diagnostics")}</summary>
       {last && <dl>
         <dt>{ui("acceptedSteps")}</dt><dd>{last.accepted}</dd>
         <dt>{text("steps")}</dt><dd>{last.attempts} / {last.rejected}</dd>
@@ -85,7 +88,7 @@ function RecordDetails({ run, peer, locale }: { run: AnalysisRun; peer?: Analysi
       </dl>}
       <p>{text("uncertainty")}</p>
     </details>
-    <details><summary>{text("events")}</summary>
+    <details open={report || undefined}><summary>{text("events")}</summary>
       {events.length ? <ul>{events.map(item => <li key={item.science.seq}>{item.eventId} · {item.science.time.seconds} s</li>)}</ul>
         : <p>{text("noEvents")}</p>}
     </details>
@@ -221,6 +224,8 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
       <RecordDetails run={run} peer={!limits ? other : undefined} locale={locale} />
       {other && <RecordDetails run={other} locale={locale} />}
     </div>
+    <ReplayDetails run={run} other={other} locale={locale} theme={theme} units={{ [metric]: unit }}
+      reportDetails={(saved, comparison, language) => <RecordDetails run={saved} peer={comparison} locale={language} report />} />
   </>;
 }
 

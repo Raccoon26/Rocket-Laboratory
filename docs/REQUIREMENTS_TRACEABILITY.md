@@ -22,7 +22,7 @@
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-03-WEB | DEV-04, DEV-08, DEV-15 | 오프라인 및 네트워크 테스트 | 서버 계산 없이 CPU 2D와 내보내기 대체 경로가 동작한다 |
+| RL-03-WEB | DEV-04, DEV-08, DEV-15 | 오프라인 및 네트워크 테스트 | CPU 2D에서 가져온 기록, 영상 및 내보내기 대체 경로를 로컬 실행한다. 오프라인 재시작은 DEV-16이다. [DEV-15 검증](DEV-15_COMPLETION.md) |
 | RL-03-ZERO | DEV-01, DEV-16, DEV-17 | 클린 프로필과 배포 비용 확인 | 필수 외부 서비스 없이 핵심 동선이 작동하고 비용 가정이 기록된다 |
 | RL-03-OFFLINE | DEV-16 | 연결 차단 후 새 탭과 재시작 시험 | 필수 2D 자산 및 로컬 기록이 오프라인에서 동작한다 |
 | RL-03-2D-FIRST | DEV-17, DEV-18, DEV-23 | 마일스톤 의존성·통합 검증 | M1 단독 2D와 M2 공통 상태 전환이 각각 통과한다 |
@@ -94,16 +94,16 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-10-PRESETS | DEV-12, DEV-22 | 시점별 표시와 2D 평면 대체 검사 | 웹에서 21개 기본 시점, 사용자 프리셋 및 평면 대체를 검증한다. 고급 3D는 DEV-22에서 검증한다. [증거](DEV-12_COMPLETION.md) |
-| RL-10-ISOLATION | DEV-12, DEV-15, DEV-22, DEV-23 | 카메라 전환·녹화 전후 상태 해시 | DEV-12의 웹 카메라 전환 전후 과학 결과와 사건·임무 기록을 비교했다. 기록 재생과 녹화·3D 전환은 후속 검증이다. [증거](DEV-12_COMPLETION.md) |
+| RL-10-ISOLATION | DEV-12, DEV-15, DEV-22, DEV-23 | 카메라·재생·녹화 전후 기록과 참조 비교 | 웹 관찰 전후의 기록·표본·임무 집계를 비교한다. [DEV-12 카메라](DEV-12_COMPLETION.md) · [DEV-15 재생](DEV-15_COMPLETION.md) |
 
 ## 11. 녹화와 영상
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-11-MEDIA | DEV-15, DEV-24 | 짧은 영상·PNG를 디코딩 및 사용성 확인 | 가능한 조합만 로컬 실행된다 |
-| RL-11-REPLAY | DEV-15, DEV-24 | 시간 탐색·경계·속도 시험 | 기록의 시각·이벤트가 보존된다 |
-| RL-11-RECORD-RECOVERY | DEV-14, DEV-15, DEV-24 | 강제 종료·quota·취소 주입 | 확정된 부분이 보존되고 취소 후 임시 파일 정리 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
-| RL-11-CODECS | DEV-15, DEV-24 | 크기/FPS/코덱별 probe와 출력 재생 | 480p·720p·1080p·1440p·2160p 중 확인된 조합만 활성화 |
+| RL-11-MEDIA | DEV-15, DEV-24 | 짧은 영상과 PNG 디코딩 | Canvas 실시간 녹화, 기록 기반 영상 및 PNG를 기기에서 확인한다. [DEV-15 검증](DEV-15_COMPLETION.md) |
+| RL-11-REPLAY | DEV-15, DEV-24 | 시간 탐색·경계·속도 시험 | 원래 과학 표본, 기록 공백, 가상 사건과 카메라 전환을 확인한다. [DEV-15 검증](DEV-15_COMPLETION.md) |
+| RL-11-RECORD-RECOVERY | DEV-14, DEV-15, DEV-24 | 강제 종료·quota·취소 주입 | 원본을 유지하고 미완성 영상의 인코더·스트림·버퍼를 해제한다. [DEV-14 저장](DEV-14_COMPLETION.md) · [DEV-15 출력](DEV-15_COMPLETION.md) |
+| RL-11-CODECS | DEV-15, DEV-24 | 크기·FPS·코덱별 실제 출력·재생 시험 | 480p·24 fps와 720p·30 fps의 지원 조합을 확인한다. 상위 해상도는 확장 검증에서 다룬다. [DEV-15 실측](DEV-15_COMPLETION.md) |
 
 ## 12. 분석과 저장
 
@@ -111,7 +111,7 @@
 | --- | --- | --- | --- |
 | RL-12-TELEMETRY | DEV-13 | 그래프·표·이벤트의 데이터 대조 | 웹 교육 표본과 표·그래프를 검증했다. [DEV-13](DEV-13_COMPLETION.md) |
 | RL-12-COMPARE | DEV-13, DEV-14, DEV-30 | 버전 고정 실험·기준·변환 분석 | 단위·시간 정합성과 과학 기록 비교를 검증했다. 웹 영속 기록을 검증했고 확장 검증은 후속 단계다. [DEV-13](DEV-13_COMPLETION.md) [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
-| RL-12-FORMATS | DEV-14, DEV-15, DEV-24 | 포맷별 왕복 또는 후보 평가 | 지원 가능 여부·버전·대체 형식이 기록된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
+| RL-12-FORMATS | DEV-14, DEV-15, DEV-24 | 포맷별 왕복 또는 실제 브라우저 파일 평가 | 프로젝트·실험 파일, CSV·JSON·PDF 인쇄 및 영상의 버전·대체 경로를 명시한다. [DEV-14 파일](DEV-14_COMPLETION.md) · [DEV-15 출력](DEV-15_COMPLETION.md) |
 | RL-12-STORAGE | DEV-14 | 장시간·오류·용량·다중 writer 시험 | 부분 실패에도 마지막 확정 데이터와 복구 경로가 유지된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 
 ## 13. UI/UX
@@ -137,7 +137,7 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-15-STACK | DEV-00, DEV-01, DEV-17, DEV-18, DEV-24 | 후보 표 및 채택 시 버전별 점검 | 채택 근거·비용·대체 기능이 기록된다 |
-| RL-15-DEPENDENCIES | DEV-01, DEV-14, DEV-15, DEV-17 | 의존성·기능 차단 경로 검사 | 선택 기술을 제거한 환경에서도 핵심 2D가 실행된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
+| RL-15-DEPENDENCIES | DEV-01, DEV-14, DEV-15, DEV-17 | 의존성·기능 차단 경로 검사 | 기존 저장·2D·보고서는 선택 코덱 차단 조건에서도 접근할 수 있다. [DEV-14 저장](DEV-14_COMPLETION.md) · [DEV-15 출력](DEV-15_COMPLETION.md) |
 
 ## 16. 현지화
 
@@ -346,11 +346,11 @@
 | RL-V4-LAB-MODELS | web·desktop | DEV-26~DEV-30 | DEV-05·DEV-06·M2 | 모델별 ID·버전·SI·출처·가정·유효 범위·독립 참조·오차·보존량·검증 상태를 연결한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
 | RL-V4-LAB-EFFECTS | web·desktop | DEV-30 | DEV-26~DEV-29 | 검증된 개별 또는 결합 범위만 실행하며 가상 조건의 표현과 기준 대비 차이를 확인한다. | 계획 · [설계](PHYSICS_ENGINE.md) |
 | RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 웹 기술 검토 · [DEV-13 증거](DEV-13_COMPLETION.md) |
-| RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 계획 · [설계](RECORDING_EXPORT.md) |
+| RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 웹 CSV·JSON·인쇄 경로 · [DEV-15 검증](DEV-15_COMPLETION.md) |
 | RL-V4-SCIENCE-LIBRARY | web·desktop | DEV-16·DEV-31 | DEV-13·DEV-15 | 자료 링크·버전과 다국어·오프라인 제공, 등록부와 사용 상태 일치를 검증한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
 | RL-V4-CAMERA-PRESETS | web·desktop | DEV-12 | DEV-08·DEV-11A | 카메라 변경 전후 동일 과학 상태·시간·기록과 키보드 조작을 확인한다. | 웹 · DEV-12 직교 카메라와 키보드·과학 상태 독립성 검증. Desktop 검증 대기. [증거](DEV-12_COMPLETION.md) |
 | RL-V4-CAMERA-MULTI | web·desktop | DEV-12·DEV-25·DEV-35 | DEV-12·DEV-23 | 동시성·디스플레이·입력 장치별 자원 상한과 단일 화면 대체를 확인한다. | 웹 · DEV-12 최대 4개, 총 픽셀 상한, Low와 좁은 화면 대체 검증. 실기기 성능과 별도 창은 후속 검증. [증거](DEV-12_COMPLETION.md) |
-| RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 계획 · [설계](RECORDING_EXPORT.md) |
+| RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 웹 기록 재생·영상·PNG · [DEV-15 검증](DEV-15_COMPLETION.md) |
 | RL-V4-RECORD-3D | web·desktop | DEV-24 | DEV-15·DEV-23 | 가용 코덱·해상도별 시험, GPU 메모리/장치 손실 및 원본 과학 기록 보존을 확인한다. | 계획 · [설계](RECORDING_EXPORT.md) |
 | RL-V4-GRAPHICS-BACKEND | web·desktop | DEV-18·DEV-23 | M1 | 기능·실기기·시각 회귀·장치 손실/복구를 확인하고 그래픽 GPU 지원을 연산 적격성과 별도로 판정한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
 | RL-V4-GRAPHICS-VEHICLE | web·desktop | DEV-19 | DEV-09E·DEV-18 | 2D/3D 버전·식별·외형 데이터 일치와 자산 예산을 검증한다. | DEV-09E 공통 관찰 계약, DEV-19 고품질 3D 검증 예정. [설계](RENDERING_ARCHITECTURE.md) · [관찰 계약](VEHICLE_VIEW_MODES.md) |

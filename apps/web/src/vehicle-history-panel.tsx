@@ -11,6 +11,7 @@ import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { AnalysisDetails } from "./analysis-details";
+import { ReplayDetails } from "./replay-details";
 import type { AnalysisTheme } from "./analysis-panel";
 import "./vehicle-history.css";
 
@@ -73,6 +74,7 @@ function MissionDetails({ mission, journal, locale, theme }: { mission: MissionR
     </ol>
     {exterior && <RawSnapshot title={text("exterior")} value={exterior} />}
     {facility && <RawSnapshot title={text("environment")} value={facility} />}
+    <ReplayDetails key={mission.id} mission={mission} journal={journal} locale={locale} theme={theme} />
     <ExperimentDetails locale={locale} journal={journal} id={mission.experimentId} theme={theme} />
   </>;
 }
