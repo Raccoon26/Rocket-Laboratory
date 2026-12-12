@@ -31,6 +31,9 @@ import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { spaceportLimits } from "@rocket-laboratory/contracts/spaceport";
 import { vehicleViewText } from "@rocket-laboratory/i18n/vehicle-view";
 import type { VehicleKey } from "@rocket-laboratory/i18n/vehicle";
+import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
+import { restoreMissionExterior } from "@rocket-laboratory/contracts/vehicle-history";
+import type { ServiceRequest } from "@rocket-laboratory/contracts/vehicle-history";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 import { operateView } from "./view-keyboard";
 import { PartEditor } from "./part-editor";
@@ -39,12 +42,14 @@ import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { moveTarget, useAssemblyGestures } from "./use-assembly-gestures";
 import type { ScienceRequest } from "./science-link-panel";
 import { VehicleQuantityView, VehicleViewChooser, VehicleViewControls } from "./vehicle-observation";
+import { useVehicleHistory } from "./use-vehicle-history";
 import "./render-check.css";
 import "./vehicle-check.css";
 
 const EngineEducationEditor = lazy(async () => ({ default: (await import("./engine-education")).EngineEducationEditor }));
 const ScienceLinkPanel = lazy(async () => ({ default: (await import("./science-link-panel")).ScienceLinkPanel }));
 const LaunchReview = lazy(async () => ({ default: (await import("./launch-review")).LaunchReview }));
+const VehicleHistoryPanel = lazy(async () => ({ default: (await import("./vehicle-history-panel")).VehicleHistoryPanel }));
 const views = ["side", "front", "top"] as const;
 const axes = { side: [0, 2], front: [1, 2], top: [0, 1] } as const;
 const qualities = ["low", "standard", "high"] as const;
@@ -84,6 +89,9 @@ function VehicleReview() {
   const launch = launchText(locale);
   const portText = spaceportText(locale);
   const viewText = vehicleViewText(locale);
+  const historyText = vehicleHistoryText(locale);
+  const journal = useVehicleHistory();
+  const [showJournal, setShowJournal] = useState(false);
   const [rockets, setRockets] = useState(initialRockets);
   const [active, setActive] = useState(() => rockets[0]!.history.present.designId);
   const tab = rockets.find(item => item.history.present.designId === active)!;
@@ -208,7 +216,38 @@ function VehicleReview() {
   }
 
   function syncTab(next: AssemblyHistory) {
+    journal.refresh(next.present);
     setRockets(all => all.map(item => item === tab ? { ...item, history: next } : item));
+  }
+
+  function service(request: ServiceRequest): VehicleIssue | null {
+    if (request.kind === "replacement" && dirty) return { code: "shape", path: "history.pending" };
+    const result = journal.service(history, request);
+    if (!result.ok) return result.issue;
+    if (result.value.assembly !== history) {
+      gestures.cancel();
+      closeEditor();
+      syncTab(result.value.assembly);
+      chooseParts([result.value.entry.replacementId!]);
+      clearFault();
+    }
+    return null;
+  }
+
+  function restoreExterior(missionId: string): VehicleIssue | null {
+    if (dirty) return { code: "shape", path: "history.pending" };
+    const result = restoreMissionExterior(journal.value, history, missionId);
+    if (!result.ok) return result.issue;
+    if (result.value !== history) {
+      gestures.cancel();
+      closeEditor();
+      syncTab(result.value);
+      const restored = result.value.present.visual.parts;
+      const keep = selected.filter(id => restored.some(part => part.id === id));
+      chooseParts(keep.length ? keep : [restored.find(part => part.parentId === null)!.id]);
+      clearFault();
+    }
+    return null;
   }
 
   function chooseParts(ids: readonly string[]) {
@@ -665,6 +704,13 @@ function VehicleReview() {
           </details>}
       </aside>
     </div>
+    <details className="experiment-panel" onToggle={event => { if (event.currentTarget.open) setShowJournal(true); }}>
+      <summary>{historyText("history")}</summary>
+      {showJournal && <Suspense fallback={<p role="status">{text("loading")}</p>}>
+        <VehicleHistoryPanel locale={locale} design={design} name={labelRocket(tab)} journal={journal.value} records={scienceRecords}
+          labelPart={labels.part} submit={service} restore={restoreExterior} />
+      </Suspense>}
+    </details>
     {scienceRequest && <div id="vehicle-experiments"><Suspense fallback={<p className="experiment-panel">{text("loading")}</p>}>
       <ScienceLinkPanel key={design.designId + "/" + (scienceRequest.origin?.partId ?? "") + "/" + (scienceRequest.profile ?? "")}
         locale={locale} theme={settings.theme} request={scienceSource ? scienceRequest : {
@@ -685,7 +731,8 @@ function VehicleReview() {
   </main>
     {launchOpened && <Suspense fallback={<p className="experiment-panel" role="status">{text("loading")}</p>}>
       <LaunchReview locale={locale} choose={choose} vehicle={design} active={launchActive} returnToAssembly={returnFromLaunch}
-        startInDesigner={startInDesigner} historyAvailable={historyAvailable} {...(approvedScience && { science: {
+        startInDesigner={startInDesigner} historyAvailable={historyAvailable} journal={journal} scienceRecords={scienceRecords}
+        {...(approvedScience && { science: {
           modelId: approvedScience.snapshot.modelId, version: approvedScience.snapshot.modelVersion,
           verification: approvedScience.verification,
         } })} />

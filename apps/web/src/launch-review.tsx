@@ -6,21 +6,27 @@ import { captureRecovery, isRecoveryScenario, recoveryFacilities, recoveryFacili
 import { buildSpaceportScene, captureSpaceport, createSpaceport, spaceportLimits } from "@rocket-laboratory/contracts/spaceport";
 import { startSpaceportHistory, trimSpaceportHistory } from "@rocket-laboratory/contracts/spaceport-editor";
 import type { Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
-import type { VehicleDesign } from "@rocket-laboratory/contracts/vehicle";
+import type { VehicleDesign, VehicleIssue } from "@rocket-laboratory/contracts/vehicle";
+import { matchingRuns, missionOutcome } from "@rocket-laboratory/contracts/vehicle-history";
+import type { LinkedRun } from "@rocket-laboratory/contracts/science-link";
 import { defaultVehicleView } from "@rocket-laboratory/contracts/vehicle-view";
 import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import type { VehicleExample } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import { componentText } from "@rocket-laboratory/i18n/components";
-import { launchText } from "@rocket-laboratory/i18n/launch";
+import { launchScenarioText, launchText } from "@rocket-laboratory/i18n/launch";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { productName, uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
 import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
+import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import { LanguageSelect } from "./site-language";
 import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { useLaunchPlayback } from "./use-launch-playback";
 import { operateView } from "./view-keyboard";
 import { SpaceportEditor } from "./spaceport-editor";
+import { ExperimentSelector, historyIssue, VehicleHistoryPanel } from "./vehicle-history-panel";
+import type { VehicleHistoryStore } from "./use-vehicle-history";
+import type { LaunchSession } from "@rocket-laboratory/contracts/launch";
 import "./render-check.css";
 import "./launch-review.css";
 
@@ -28,25 +34,44 @@ const initial: RenderSettings = { view: "side", quality: "standard", theme: "dar
 const views = ["side", "front", "top"] as const;
 const qualities = ["low", "standard", "high"] as const;
 const effectKey = { full: "effectFull", reduced: "effectReduced", off: "effectOff" } as const;
-const scenarioKey = { ascent: "ascent", spaceflight: "spaceflight", "deployment-failed": "deploymentScript",
-  "ignition-failed": "ignitionScript", "departure-failed": "departureScript", reentry: "reentryScene", land: "landScene", deck: "deckScene",
-  splash: "splashScene", runway: "runwayScene", "tower-capture": "towerScene", "parachute-return": "chuteScene",
-  transport: "transportScene", "recovery-failed": "recoveryFailure" } as const;
 const reasonKey = { "ignition-failed": "ignitionReason", "departure-failed": "departureReason",
   "deployment-failed": "deploymentReason", "recovery-failed": "recoveryFailureReason" } as const;
 const noSelection: readonly string[] = [];
 const labels = { part: (_id: string, name: string) => name, scale: () => "" };
 const ignoreGesture = () => {};
 
+function MissionRecorder({ session, journal, design, locale, records }: {
+  session: LaunchSession; journal: VehicleHistoryStore; design: VehicleDesign; locale: Locale; records: readonly LinkedRun[];
+}) {
+  const text = vehicleHistoryText(locale);
+  const runs = matchingRuns(records, session.vehicle.scene);
+  const [experiment, chooseExperiment] = useState("");
+  const [issue, setIssue] = useState<VehicleIssue | null>(null);
+  const recorded = journal.value.vehicles.some(vehicle => vehicle.missions.some(mission => mission.sessionId === session.id));
+  return recorded ? <p role="status" data-mission-recorded={session.id}>{text("recorded")}</p>
+    : <form className="mission-record-form" onSubmit={event => {
+      event.preventDefault();
+      setIssue(journal.mission(session, runs.find(run => run.id === experiment) ?? null, design));
+    }}>
+      <p className="help">{text("recordHelp")}</p>
+      <ExperimentSelector locale={locale} runs={runs} value={experiment} change={chooseExperiment} />
+      <button type="submit">{text("record")}</button>
+      {issue && <p role="alert">{historyIssue(locale, issue)}</p>}
+    </form>;
+}
+
 export function LaunchReview({ locale, choose, vehicle, active = true, returnToAssembly, startInDesigner = false,
-  historyAvailable = spaceportLimits.historyBytes, science }: {
+  historyAvailable = spaceportLimits.historyBytes, science, journal, scienceRecords = [] }: {
   locale: Locale; choose: (locale: Locale) => void; vehicle?: VehicleDesign; active?: boolean; returnToAssembly?: () => void;
   startInDesigner?: boolean; historyAvailable?: number;
   science?: { readonly modelId: string; readonly version: number; readonly verification: "LIMITED" };
+  journal: VehicleHistoryStore; scienceRecords?: readonly LinkedRun[];
 }) {
   const ui = uiText(locale);
   const text = launchText(locale);
   const portText = spaceportText(locale);
+  const journalText = vehicleHistoryText(locale);
+  const [showJournal, setShowJournal] = useState(false);
   const [example, setExample] = useState<VehicleExample>("single");
   const [scenario, setScenario] = useState<LaunchScenario>("ascent");
   const [settings, setSettings] = useState(initial);
@@ -215,7 +240,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
                 setScenario(event.currentTarget.value as LaunchScenario);
                 setProblem(null);
               }}>
-                {launchScenarios.map(key => <option key={key} value={key}>{text(scenarioKey[key])}</option>)}
+                {launchScenarios.map(key => <option key={key} value={key}>{launchScenarioText(locale, key)}</option>)}
               </select>
             </div>
           </div>
@@ -285,13 +310,20 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
                 {" · "}{state(record.phase)}</summary>
               <p className="help">{partName(record.vehicle.name, record.vehicle.scene.designId)} · r{record.vehicle.scene.visualRevision}
                 {record.setup && <> · {portText("savedLayout")} r{record.setup.spaceport.design.revision}</>}</p>
-              {record.setup?.recovery && <p className="help">{text(scenarioKey[record.scenario])} · {text("fictionalSource")}</p>}
+              {record.setup?.recovery && <p className="help">{launchScenarioText(locale, record.scenario)} · {text("fictionalSource")}</p>}
               <ol className="launch-events">
                 {record.events.map(event => <li key={event.id}>{state(event.kind)} · {seconds.format(event.sceneMs / 1000)}</li>)}
               </ol>
             </details>)}
           </details>}
+          {session?.setup && missionOutcome(session.phase) && <MissionRecorder key={session.id} session={session}
+            journal={journal} design={design} locale={locale} records={scienceRecords} />}
         </section>
+        <details onToggle={event => { if (event.currentTarget.open) setShowJournal(true); }}>
+          <summary>{journalText("history")}</summary>
+          {showJournal && <VehicleHistoryPanel locale={locale} design={design} name={partName(design.name, design.designId)}
+            journal={journal.value} />}
+        </details>
       </aside>
     </div>
   </main><SpaceportEditor history={history} update={setHistory} available={historyAvailable} active={active && editing}

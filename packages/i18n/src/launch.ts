@@ -1,5 +1,6 @@
 import { translate } from "./locale";
 import type { Locale, Translation } from "./locale";
+import type { LaunchScenario } from "@rocket-laboratory/contracts/launch";
 
 export const launchMessages = {
   open: ["View launch scene","打ち上げシーンを見る","발사 장면 보기","查看发射场景","觀看發射場景"],
@@ -84,4 +85,13 @@ export const launchMessages = {
 export function launchText(locale: Locale) {
   return (key: keyof typeof launchMessages, args: Readonly<Record<string, string>> = {}) =>
     translate(locale, launchMessages[key]).replace(/\{(\w+)\}/g, (token, name: string) => args[name] ?? token);
+}
+
+const scenarioKeys = { ascent: "ascent", spaceflight: "spaceflight", "deployment-failed": "deploymentScript",
+  "ignition-failed": "ignitionScript", "departure-failed": "departureScript", reentry: "reentryScene", land: "landScene", deck: "deckScene",
+  splash: "splashScene", runway: "runwayScene", "tower-capture": "towerScene", "parachute-return": "chuteScene",
+  transport: "transportScene", "recovery-failed": "recoveryFailure" } as const satisfies Record<LaunchScenario, keyof typeof launchMessages>;
+
+export function launchScenarioText(locale: Locale, scenario: LaunchScenario) {
+  return translate(locale, launchMessages[scenarioKeys[scenario]]);
 }

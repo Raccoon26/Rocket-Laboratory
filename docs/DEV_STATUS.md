@@ -25,7 +25,8 @@
 | DEV-10A | PASS · 웹 가상 시설 디자인과 관제 | [완료 보고서](DEV-10A_COMPLETION.md) |
 | DEV-11 | PASS · 웹 대기권·우주 장면과 분리·전개 사건 | [완료 보고서](DEV-11_COMPLETION.md) |
 | DEV-11A | PASS · 웹 가상 귀환·착륙·회수·운송 장면 | [완료 보고서](DEV-11A_COMPLETION.md) |
-| DEV-11B~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
+| DEV-11B | 웹 기체·임무·점검·정비·교체 이력 | [검증 기록](DEV-11B_COMPLETION.md) |
+| DEV-12~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
 | M1·M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
 | 기기·브라우저·코덱·성능 | 설계 목표 및 후보 | [호환성](BROWSER_COMPATIBILITY.md) · [성능 예산](PERFORMANCE_BUDGET.md) |

@@ -29,6 +29,7 @@ export type LaunchReason = "ignition-failed" | "departure-failed" | "deployment-
 export interface LaunchCapture {
   readonly scene: AssemblyScene;
   readonly name: string;
+  readonly design: VehicleDesign;
 }
 
 export interface LaunchEvent {
@@ -46,6 +47,7 @@ export interface LaunchEvent {
 
 export interface LaunchSession {
   readonly id: string;
+  readonly preparedAt: number;
   readonly vehicle: LaunchCapture;
   readonly scenario: LaunchScenario;
   readonly phase: LaunchPhase;
@@ -124,7 +126,7 @@ export function captureLaunchVehicle(design: VehicleDesign): VehicleResult<Launc
   if (!scene.parts.some(part => part.visible && part.appearance)) {
     return { ok: false, issue: { code: "shape", path: "launch.visible" } };
   }
-  return { ok: true, value: vehicleDataValidation.freeze({ scene, name: read.value.name }) };
+  return { ok: true, value: vehicleDataValidation.freeze({ scene, name: read.value.name, design: read.value }) };
 }
 
 export function launchPlaying(phase: LaunchPhase) {
@@ -152,7 +154,7 @@ function append(session: LaunchSession, requested: LaunchEventKind, sceneMs: num
 }
 
 export function prepareLaunch(vehicle: LaunchCapture, scenario: LaunchScenario, setup?: LaunchSetup): LaunchSession {
-  return append({ id: crypto.randomUUID(), vehicle, scenario, phase: "preparing", elapsedMs: 0, held: false, events: emptyEvents,
+  return append({ id: crypto.randomUUID(), preparedAt: Date.now(), vehicle, scenario, phase: "preparing", elapsedMs: 0, held: false, events: emptyEvents,
     ...(setup && { setup: Object.freeze({ spaceport: setup.spaceport,
       initialView: vehicleDataValidation.freeze(structuredClone(setup.initialView)),
       ...(setup.recovery && { recovery: setup.recovery }) }) }) }, "preparing", 0);

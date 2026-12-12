@@ -1,10 +1,12 @@
 import { createRoot } from "react-dom/client";
 import { LaunchReview } from "./launch-review";
 import { useSiteLocale } from "./site-language";
+import { useVehicleHistory } from "./use-vehicle-history";
 
 function StandaloneLaunch() {
   const { locale, choose } = useSiteLocale("launchTitle");
-  return <LaunchReview locale={locale} choose={choose} startInDesigner={window.location.hash === "#spaceport"} />;
+  const journal = useVehicleHistory();
+  return <LaunchReview locale={locale} choose={choose} journal={journal} startInDesigner={window.location.hash === "#spaceport"} />;
 }
 
 createRoot(document.getElementById("launch-review")!).render(<StandaloneLaunch />);
