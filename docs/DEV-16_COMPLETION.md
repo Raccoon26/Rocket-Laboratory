@@ -1,6 +1,6 @@
 # DEV-16 검증 보고서
 
-로컬 검증과 GitHub의 해당 커밋 검증을 마치고 실제 결과를 기록한다. M1 공개 판정은 [DEV-17](ROADMAP.md)에서 진행한다.
+**판정 PASS.** 오프라인 앱과 과학 자료실을 main에 반영하고 GitHub CI, 로컬 동기화 및 생성물 정리를 확인했다. M1 개발은 29/30단계다. DEV-17을 착수할 수 있으며, 최종 공개와 제품 디자인 승인은 [DEV-17](ROADMAP.md)의 별도 검증에 따른다.
 
 ## DEV-15 테스트 집계 감사
 
@@ -47,3 +47,22 @@ Rust Workspace 68건, Vitest 294건, Edge Playwright 132건이 통과했다. 선
 - 실제 Safari와 모바일 기기, 실제 화면 낭독기, 사용자 동선별 WCAG 2.2 AA 수동 확인 및 지원 브라우저의 설치형 웹 동작.
 - 운영 Pages의 실제 HTTPS, 배포 경로, 콘텐츠 MIME과 캐시 갱신·원복, 공개 배포 보안과 비용.
 - V1–V6의 최종 공개 증거, 브라우저별 영상 한계, 사용자 최종 디자인 검토 및 공개 승인. [과학 검증](SCIENTIFIC_VALIDATION.md) · [배포 설계](DEPLOYMENT.md)
+
+## GitHub 및 저장 공간
+
+구현 커밋 `901c072ee97bffbb5cd2a665d38cadf532a17424`의 Ubuntu 24.04 Foundation checks가 통과했다. GPU 비활성 Chromium에서 132건 통과·선택 19건 제외, Vitest 294건 통과·선택 3건 제외 및 Rust 검증을 확인했다. CI Artifact는 0건이었다. 적용할 별도 보호 규칙 및 필수 승인이 없음을 확인한 뒤 일반 PR 병합으로 `747cbbdf82b0204732455d1ca510b7dbf4d409f0`를 main에 반영했다. 로컬 main은 origin/main으로 fast-forward했다. [구현 PR #48](https://github.com/Raccoon26/Rocket-Laboratory/pull/48) · [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48980052941)
+
+기본과 WASM이 공유하는 프로젝트 전용 `target`에 `cargo clean`을 실행했다. 검증에서 만든 브라우저 프로필, 영상, 백업과 캐시 데이터는 해당 테스트 전용 폴더 또는 브라우저 컨텍스트에서 처리했다. 동일 경로의 정리 직전과 직후를 비교했다.
+
+| 경로 | 정리 전 파일 | 정리 전 B | 정리 후 파일 | 정리 후 B |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,652 | 644,626,808 | 0 | 0 |
+| `dist` | 156 | 3,223,688 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 3,260 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 103 | 2,272,484 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 합계 | 2,916 | 650,717,986 | 0 | 0 |
+
+파일 **2,916개**, **650,717,986 B**를 정리했다. Rust 빌드 캐시 및 증분 데이터 잔존량은 **0 B**다. 소스, 테스트, 검증 fixture, 과학 기준·설계 문서, lockfile, 설치 의존성과 도구체인은 보존했다. 실제 사용자 브라우저 프로필과 오프라인 캐시, 프로젝트·사용자 파일 및 백업과 다른 프로젝트의 데이터는 정리 범위에서 제외했다. 정리 뒤 로컬 재빌드·재시험 없이 같은 범위를 확인했다.
