@@ -4,6 +4,7 @@ import type { SpaceportEnvironment } from "@rocket-laboratory/contracts/spacepor
 import type { Layer, RenderSettings } from "@rocket-laboratory/contracts/render";
 import { drawAssembly } from "./assembly-drawing";
 import type { AssemblyDisplay } from "./assembly-drawing";
+import { hidePayload, stageFlight } from "./flight-drawing";
 import type { Camera, Point, Size } from "./projection";
 
 const palettes = {
@@ -35,6 +36,12 @@ export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Ca
   const x = anchor.x;
   const y = anchor.y;
   const lift = display.moment.lift * height * 0.42;
+  const rocketPan = { x: camera.x, y: camera.y - lift };
+  if (display.moment.flight) {
+    const placement = stageFlight(ctx, size, settings, assembly, display, display.moment.flight, { x, y: y - lift });
+    drawAssembly(ctx, assembly, size, rocketPan, colors.accent, label, visible, placement);
+    return;
+  }
   const ground = y + 43 * scale;
   const horizon = Math.max(0, Math.min(ground, height));
   const environment = display.spaceport?.design.environment;
@@ -86,7 +93,7 @@ export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Ca
   const weather = environment && environment.sky !== "clear" ? Math.floor(budget / 3) : 0;
   if (weather && environment) drawWeather(ctx, size, display.moment.sceneMs, environment.sky, weather);
   if (budget > weather && display.moment.plume > 0) drawEffects(ctx, display, x, y - lift, scale, budget - weather);
-  drawAssembly(ctx, assembly, size, { x: camera.x, y: camera.y - lift }, colors.accent, label, visible);
+  drawAssembly(ctx, assembly, size, rocketPan, colors.accent, label, visible, display.moment.concealPayload ? hidePayload : undefined);
 }
 
 function drawWeather(ctx: CanvasRenderingContext2D, size: Size, sceneMs: number, sky: SpaceportEnvironment["sky"], budget: number) {

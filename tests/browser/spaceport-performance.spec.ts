@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { captureLaunchVehicle } from "@rocket-laboratory/contracts/launch";
+import { captureLaunchVehicle, launchMoment, prepareLaunch, updateLaunch } from "@rocket-laboratory/contracts/launch";
 import type { VehicleResult } from "@rocket-laboratory/contracts/vehicle";
 import { educationAssemblyFixture } from "./education-assembly-fixture";
 
@@ -29,6 +29,12 @@ test("measures maximum visual layouts and their control-room handoff", async ({ 
   const design = { ...base, environment: { ...base.environment, daylight: "night", sky: "rain" } as const, facilities };
   const captured = unwrap(captureSpaceport(design));
   const vehicle = unwrap(captureLaunchVehicle(educationAssemblyFixture(128)));
+  const prepared = prepareLaunch(vehicle, "spaceflight");
+  const ready = updateLaunch(prepared, { type: "prepared", sessionId: prepared.id });
+  const running = updateLaunch(ready, { type: "start", sessionId: prepared.id });
+  const framesOf = (start: number) => Array.from({ length: 36 }, (_, i) => launchMoment(updateLaunch(running,
+    { type: "tick", sessionId: running.id, elapsedMs: start + 40 * i })));
+  const flightFrames = { atmosphere: framesOf(7100), deployment: framesOf(12500) };
   const previous = startSpaceportHistory({ ...design, facilities: facilities.slice(0, -1) });
   const selected = facilities[0]!.id;
   const add = { type: "add", kind: "camera" } as const;
@@ -59,7 +65,7 @@ test("measures maximum visual layouts and their control-room handoff", async ({ 
   const cdp = await context.newCDPSession(page);
   await cdp.send("HeapProfiler.collectGarbage");
   const before = await cdp.send("Runtime.getHeapUsage");
-  const graphics = await page.evaluate(async ({ url, captured, vehicle }) => {
+  const graphics = await page.evaluate(async ({ url, captured, vehicle, flightFrames }) => {
     const { CanvasRenderer } = await import(/* @vite-ignore */ url) as typeof import("@rocket-laboratory/render-2d");
     const canvas = document.createElement("canvas");
     canvas.style.cssText = "width:800px;height:460px;position:fixed;top:0;left:0";
@@ -104,12 +110,35 @@ test("measures maximum visual layouts and their control-room handoff", async ({ 
       renderer.setLaunchDisplay({ ...display, moment: { ...display.moment, sceneMs: 5500 + 12 * i, lift: i / 36 } });
       await new Promise(requestAnimationFrame);
     }
+    const groundIntervals = stats(frames);
+    const firstStart = performance.now();
+    renderer.setLaunchDisplay({ ...display, moment: flightFrames.atmosphere[0]! });
+    renderer.draw();
+    const firstFlightMs = performance.now() - firstStart;
+    const flightQualities = (["low", "standard", "high"] as const).map(quality => {
+      renderer.setSettings({ ...initial, quality });
+      const measure = (segment: typeof flightFrames.atmosphere) => stats(segment.map(moment => {
+        const start = performance.now();
+        renderer.setLaunchDisplay({ ...display, moment });
+        renderer.draw();
+        return performance.now() - start;
+      }));
+      return { quality, atmosphere: measure(flightFrames.atmosphere), deployment: measure(flightFrames.deployment) };
+    });
+    renderer.setSettings(initial);
+    frames.length = 0;
+    last = 0;
+    for (const moment of flightFrames.deployment) {
+      renderer.setLaunchDisplay({ ...display, moment });
+      await new Promise(requestAnimationFrame);
+    }
+    const flightIntervals = stats(frames);
     renderer.dispose();
     const released = canvas.width * canvas.height * 4;
     const repeated = [];
     for (let i = 0; i < 16; i++) {
       renderer.setAssembly(vehicle.scene);
-      renderer.setLaunchDisplay(display);
+      renderer.setLaunchDisplay({ ...display, moment: flightFrames.deployment.at(-1)! });
       renderer.initialize();
       renderer.draw();
       renderer.dispose();
@@ -129,8 +158,8 @@ test("measures maximum visual layouts and their control-room handoff", async ({ 
       pending = null;
     }).observe(document.body, { subtree: true, childList: true, attributes: true,
       attributeFilter: ["data-spaceport-revision", "data-held"] });
-    return { firstMs, qualities, frameTimes: stats(frames), released, repeated };
-  }, { url, captured, vehicle });
+    return { firstMs, qualities, groundIntervals, firstFlightMs, flightQualities, flightIntervals, released, repeated };
+  }, { url, captured, vehicle, flightFrames });
   expect(graphics.released).toBe(0);
   expect(graphics.repeated).toEqual(Array<number>(16).fill(0));
   await cdp.send("HeapProfiler.collectGarbage");

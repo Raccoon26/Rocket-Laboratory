@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { captureLaunchVehicle, countdownMs, effectLevels, launchBounds, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
+import { captureLaunchVehicle, countdownMs, effectLevels, launchDuration, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
   updateLaunch } from "@rocket-laboratory/contracts/launch";
 import type { EffectLevel, LaunchEventKind, LaunchScenario } from "@rocket-laboratory/contracts/launch";
 import { buildSpaceportScene, captureSpaceport, createSpaceport, spaceportLimits } from "@rocket-laboratory/contracts/spaceport";
@@ -27,7 +27,10 @@ const initial: RenderSettings = { view: "side", quality: "standard", theme: "dar
 const views = ["side", "front", "top"] as const;
 const qualities = ["low", "standard", "high"] as const;
 const effectKey = { full: "effectFull", reduced: "effectReduced", off: "effectOff" } as const;
-const scenarioKey = { ascent: "ascent", "ignition-failed": "ignitionScript", "departure-failed": "departureScript" } as const;
+const scenarioKey = { ascent: "ascent", spaceflight: "spaceflight", "deployment-failed": "deploymentScript",
+  "ignition-failed": "ignitionScript", "departure-failed": "departureScript" } as const;
+const reasonKey = { "ignition-failed": "ignitionReason", "departure-failed": "departureReason",
+  "deployment-failed": "deploymentReason" } as const;
 const noSelection: readonly string[] = [];
 const labels = { part: (_id: string, name: string) => name, scale: () => "" };
 const ignoreGesture = () => {};
@@ -67,9 +70,10 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const port = useMemo(() => buildSpaceportScene(history.current), [history.current]);
   const captured = session?.setup?.spaceport ?? port;
   const playing = session !== null && launchPlaying(session.phase);
+  const moment = useMemo(() => launchMoment(session), [session]);
   const input = useMemo(() => ({ scene, settings, view: defaultVehicleView, labels, ids: noSelection, primary: null, placementMode: false,
-    gridStep: null, launch: { moment: launchMoment(session), effects, facilities, spaceport: captured } }),
-  [scene, settings, session, effects, facilities, captured]);
+    gridStep: null, launch: { moment, effects, facilities, spaceport: captured } }),
+  [scene, settings, moment, effects, facilities, captured]);
   const { canvas, renderer, status } = useAssemblyCanvas(input, ignoreGesture, missionActive);
   const canvasReady = status === "ready";
 
@@ -202,6 +206,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
               </select>
             </div>
           </div>
+          <p className="help">{text("flightHelp")}</p>
           <div className="launch-actions">
             {!ready && !playing && <button ref={prepareButton} className="primary" type="button" onClick={() => prepare()}>{text("prepare")}</button>}
             {ready && <button ref={startButton} className="primary" type="button" onClick={() => playAction("start")}>{text("start")}</button>}
@@ -215,7 +220,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
           <p role="status" data-launch-phase={session?.phase ?? "idle"} data-held={session?.held ?? false}>
             {session ? state(session.held ? "held" : session.phase) : text("noEvents")}</p>
           {problem && <p role="alert">{problem === "noPad" ? portText("noPad") : text(problem)}</p>}
-          {reason && <p>{text(reason === "ignition-failed" ? "ignitionReason" : "departureReason")}</p>}
+          {reason && <p>{text(reasonKey[reason])}</p>}
           {session?.phase === "display-error" && <p>{text("displayReason")}</p>}
           <dl className="facts launch-facts">
             <dt>{text("time")}</dt><dd>{seconds.format((session?.elapsedMs ?? 0) / 1000)}</dd>
@@ -224,8 +229,10 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
               {captured.design.name}</dd>
             <dt>{portText("environment")}</dt><dd>{portText(captured.design.environment.terrain)} · {portText(captured.design.environment.daylight)}
               {" · "}{portText(captured.design.environment.sky)}</dd>
+            {moment.flight && <><dt>{text("region")}</dt><dd data-flight-region={moment.flight.region}>{text(moment.flight.region)}</dd></>}
           </dl>
-          <progress className="launch-progress" aria-label={portText("progress")} value={session?.elapsedMs ?? 0} max={launchBounds.visualMs} />
+          <progress className="launch-progress" aria-label={portText("progress")} value={session?.elapsedMs ?? 0}
+            max={launchDuration(session?.scenario ?? scenario)} />
           {session && <p className="help">{text("locked")}</p>}
           <details>
             <summary>{portText("check")}</summary>

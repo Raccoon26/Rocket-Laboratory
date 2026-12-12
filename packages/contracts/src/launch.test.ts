@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { captureLaunchVehicle, launchBounds, launchEffectBudget, launchMoment, launchSource, prepareLaunch, updateLaunch } from "./launch";
+import { captureLaunchVehicle, launchBounds, launchDuration, launchEffectBudget, launchMoment, launchSource, prepareLaunch, updateLaunch } from "./launch";
 import type { LaunchScenario } from "./launch";
 import type { VehicleResult } from "./vehicle";
 import { vehicleFixture } from "./vehicle-fixtures";
@@ -95,4 +95,43 @@ it("keeps the scripted stage movement independent of the assembly and clamps eff
   expect((["low", "standard", "high"] as const).map(quality => launchEffectBudget(quality, "full"))).toEqual([8, 18, 36]);
   expect(launchEffectBudget("high", "off")).toBe(0);
   expect(launchEffectBudget("low", "reduced")).toBe(6);
+});
+
+it("reaches space and records every separation and deployment once across a large animation skip", () => {
+  const started = running("spaceflight");
+  expect(launchMoment(started).concealPayload).toBe(true);
+  const complete = updateLaunch(started, { sessionId: started.id, type: "tick", elapsedMs: Infinity });
+  expect(complete).toBe(started);
+  const finished = updateLaunch(started, { sessionId: started.id, type: "tick", elapsedMs: Number.MAX_SAFE_INTEGER });
+  expect(finished.events.map(event => event.kind)).toEqual(["preparing", "ready", "countdown", "ignition", "departure",
+    "ascending", "atmosphere", "booster-separated", "stage-separated", "space", "fairing-separated", "payload-visible",
+    "panels-deployed", "completed"]);
+  expect(finished.events.every((event, index) => event.source === launchSource && event.sequence === index + 1)).toBe(true);
+  expect(finished.elapsedMs).toBe(launchDuration("spaceflight"));
+  expect(launchMoment(finished).flight).toEqual({ region: "space", booster: 1, stage: 1, fairing: 1, payload: true, panels: 1 });
+  expect(finished.vehicle).toBe(started.vehicle);
+});
+
+it("preserves the failed payload display and leaves solar panels folded", () => {
+  const started = running("deployment-failed");
+  const tick = { sessionId: started.id, type: "tick", elapsedMs: 60_000 } as const;
+  const failed = updateLaunch(started, tick);
+  expect(failed.events.at(-1)).toMatchObject({ kind: "failed", reason: "deployment-failed" });
+  expect(launchMoment(failed).flight).toMatchObject({ region: "space", payload: true, panels: null });
+  expect(updateLaunch(failed, tick)).toBe(failed);
+});
+
+it("keeps the event budget for the longer script and never renders an unreached cue at the limit", () => {
+  const started = running("spaceflight");
+  const control = (session: typeof started, type: "hold" | "resume") => updateLaunch(session, { sessionId: started.id, type });
+  const run = (session: typeof started) =>
+    updateLaunch(session, { sessionId: started.id, type: "tick", elapsedMs: launchDuration("spaceflight") });
+  const completed = run(control(control(started, "hold"), "resume"));
+  expect(completed.phase).toBe("completed");
+  expect(completed.events).toHaveLength(launchBounds.events);
+  expect(new TextEncoder().encode(JSON.stringify(completed.events)).length).toBeLessThan(launchBounds.eventBytes);
+  const limited = run(control(control(control(control(started, "hold"), "resume"), "hold"), "resume"));
+  expect(limited.events.at(-1)?.kind).toBe("event-limit");
+  expect(limited.events).toHaveLength(launchBounds.events);
+  expect(launchMoment(limited).flight?.payload).toBe(false);
 });
