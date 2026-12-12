@@ -12,6 +12,7 @@
     "./vehicle-scene": "./src/vehicle-scene.ts",
     "./vehicle-view": "./src/vehicle-view.ts",
     "./launch": "./src/launch.ts",
+    "./recovery": "./src/recovery.ts",
     "./spaceport": "./src/spaceport.ts",
     "./spaceport-editor": "./src/spaceport-editor.ts",
     "./assembly-editor": "./src/assembly-editor.ts",

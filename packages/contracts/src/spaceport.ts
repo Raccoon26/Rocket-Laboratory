@@ -177,12 +177,12 @@ export function buildSpaceportScene(design: SpaceportDesign): SpaceportCapture {
     pad: pad ? [pad.position[0], pad.position[1], pad.position[2] + pad.size[2] / 2] : null };
 }
 
-export function captureSpaceport(design: SpaceportDesign): VehicleResult<SpaceportCapture> {
+export function captureSpaceport(design: SpaceportDesign, requiresPad = true): VehicleResult<SpaceportCapture> {
   const wire = encodeSpaceport(design);
   if (!wire.ok) return wire;
   const copy = decodeSpaceport(wire.value);
   if (!copy.ok) return copy;
   const captured = buildSpaceportScene(copy.value);
-  return captured.pad ? { ok: true, value: freeze(captured) }
+  return captured.pad || !requiresPad ? { ok: true, value: freeze(captured) }
     : { ok: false, issue: { code: "shape", path: "spaceport.pad" } };
 }

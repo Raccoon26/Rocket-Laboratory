@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { captureLaunchVehicle, countdownMs, effectLevels, launchDuration, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
   updateLaunch } from "@rocket-laboratory/contracts/launch";
 import type { EffectLevel, LaunchEventKind, LaunchScenario } from "@rocket-laboratory/contracts/launch";
+import { captureRecovery, isRecoveryScenario, recoveryFacilities, recoveryFacility } from "@rocket-laboratory/contracts/recovery";
 import { buildSpaceportScene, captureSpaceport, createSpaceport, spaceportLimits } from "@rocket-laboratory/contracts/spaceport";
 import { startSpaceportHistory, trimSpaceportHistory } from "@rocket-laboratory/contracts/spaceport-editor";
 import type { Quality, RenderSettings, View } from "@rocket-laboratory/contracts/render";
@@ -28,9 +29,11 @@ const views = ["side", "front", "top"] as const;
 const qualities = ["low", "standard", "high"] as const;
 const effectKey = { full: "effectFull", reduced: "effectReduced", off: "effectOff" } as const;
 const scenarioKey = { ascent: "ascent", spaceflight: "spaceflight", "deployment-failed": "deploymentScript",
-  "ignition-failed": "ignitionScript", "departure-failed": "departureScript" } as const;
+  "ignition-failed": "ignitionScript", "departure-failed": "departureScript", reentry: "reentryScene", land: "landScene", deck: "deckScene",
+  splash: "splashScene", runway: "runwayScene", "tower-capture": "towerScene", "parachute-return": "chuteScene",
+  transport: "transportScene", "recovery-failed": "recoveryFailure" } as const;
 const reasonKey = { "ignition-failed": "ignitionReason", "departure-failed": "departureReason",
-  "deployment-failed": "deploymentReason" } as const;
+  "deployment-failed": "deploymentReason", "recovery-failed": "recoveryFailureReason" } as const;
 const noSelection: readonly string[] = [];
 const labels = { part: (_id: string, name: string) => name, scale: () => "" };
 const ignoreGesture = () => {};
@@ -49,7 +52,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const [settings, setSettings] = useState(initial);
   const [effects, setEffects] = useState<EffectLevel>(() => matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full");
   const [facilities, setFacilities] = useState(true);
-  const [problem, setProblem] = useState<"empty" | "invalid" | "noPad" | null>(null);
+  const [problem, setProblem] = useState<"empty" | "invalid" | "noPad" | "missingRecoveryFacility" | null>(null);
   const [editing, setEditing] = useState(startInDesigner);
   const [history, setHistory] = useState(() => startSpaceportHistory(createSpaceport(portText("sample"), "plain")));
   const missionActive = active && !editing;
@@ -69,6 +72,10 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const scene = session?.vehicle.scene ?? (candidate?.ok ? candidate.value.scene : blank);
   const port = useMemo(() => buildSpaceportScene(history.current), [history.current]);
   const captured = session?.setup?.spaceport ?? port;
+  const recoveryMode = isRecoveryScenario(scenario);
+  const required = recoveryMode ? recoveryFacilities[scenario] : [];
+  const target = recoveryMode ? recoveryFacility(scenario, history.current) : undefined;
+  const boundTarget = session?.setup?.recovery?.facility;
   const playing = session !== null && launchPlaying(session.phase);
   const moment = useMemo(() => launchMoment(session), [session]);
   const input = useMemo(() => ({ scene, settings, view: defaultVehicleView, labels, ids: noSelection, primary: null, placementMode: false,
@@ -92,10 +99,13 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   function prepare(restart = false) {
     if (!candidate) return;
     if (!candidate.ok) { setProblem(candidate.issue.path === "launch.visible" ? "empty" : "invalid"); return; }
-    const confirmed = captureSpaceport(history.current);
+    const confirmed = captureSpaceport(history.current, !recoveryMode);
     if (!confirmed.ok) { setProblem(confirmed.issue.path === "spaceport.pad" ? "noPad" : "invalid"); return; }
+    const recovery = recoveryMode ? captureRecovery(scenario, candidate.value.scene, confirmed.value) : null;
+    if (recovery && !recovery.ok) { setProblem("missingRecoveryFacility"); return; }
     setProblem(null);
-    const next = prepareLaunch(candidate.value, scenario, { spaceport: confirmed.value, initialView: settings });
+    const next = prepareLaunch(candidate.value, scenario, { spaceport: confirmed.value, initialView: settings,
+      ...(recovery?.ok && { recovery: recovery.value }) });
     const ready = updateLaunch(next, { type: "prepared", sessionId: next.id });
     replace(restart ? updateLaunch(ready, { type: "start", sessionId: ready.id }) : ready);
     requestAnimationFrame(() => (restart ? stopButton : startButton).current?.focus());
@@ -201,15 +211,19 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
             </div>}
             <div>
               <label htmlFor={scenarioId}>{text("scenario")}</label>
-              <select id={scenarioId} value={scenario} disabled={playing || ready} onChange={event => setScenario(event.currentTarget.value as LaunchScenario)}>
+              <select id={scenarioId} value={scenario} disabled={playing || ready} onChange={event => {
+                setScenario(event.currentTarget.value as LaunchScenario);
+                setProblem(null);
+              }}>
                 {launchScenarios.map(key => <option key={key} value={key}>{text(scenarioKey[key])}</option>)}
               </select>
             </div>
           </div>
-          <p className="help">{text("flightHelp")}</p>
+          <p className="help">{text(recoveryMode ? "recoveryHelp" : "flightHelp")}</p>
           <div className="launch-actions">
             {!ready && !playing && <button ref={prepareButton} className="primary" type="button" onClick={() => prepare()}>{text("prepare")}</button>}
-            {ready && <button ref={startButton} className="primary" type="button" onClick={() => playAction("start")}>{text("start")}</button>}
+            {ready && <button ref={startButton} className="primary" type="button" onClick={() => playAction("start")}>
+              {text(recoveryMode ? "recoveryStart" : "start")}</button>}
             {playing && <button ref={stopButton} type="button" onClick={() => playAction("stop")}>{text("stop")}</button>}
             {playing && <button type="button" onClick={() => command(session.held ? "resume" : "hold")}>
               {portText(session.held ? "resume" : "hold")}</button>}
@@ -219,7 +233,9 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
           </div>
           <p role="status" data-launch-phase={session?.phase ?? "idle"} data-held={session?.held ?? false}>
             {session ? state(session.held ? "held" : session.phase) : text("noEvents")}</p>
-          {problem && <p role="alert">{problem === "noPad" ? portText("noPad") : text(problem)}</p>}
+          {problem && <p role="alert">{problem === "noPad" ? portText("noPad") : text(problem, {
+            facility: new Intl.ListFormat(locale, { type: "disjunction" }).format(required.map(kind => portText(kind))),
+          })}</p>}
           {reason && <p>{text(reasonKey[reason])}</p>}
           {session?.phase === "display-error" && <p>{text("displayReason")}</p>}
           <dl className="facts launch-facts">
@@ -230,6 +246,8 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
             <dt>{portText("environment")}</dt><dd>{portText(captured.design.environment.terrain)} · {portText(captured.design.environment.daylight)}
               {" · "}{portText(captured.design.environment.sky)}</dd>
             {moment.flight && <><dt>{text("region")}</dt><dd data-flight-region={moment.flight.region}>{text(moment.flight.region)}</dd></>}
+            {boundTarget && <><dt>{text("recoveryTarget")}</dt>
+              <dd data-recovery-target={boundTarget.id}>{portText(boundTarget.kind)}</dd></>}
           </dl>
           <progress className="launch-progress" aria-label={portText("progress")} value={session?.elapsedMs ?? 0}
             max={launchDuration(session?.scenario ?? scenario)} />
@@ -238,7 +256,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
             <summary>{portText("check")}</summary>
             <dl className="facts mission-checks">
               <dt>{text("captured")}</dt><dd>{readiness(session !== null || candidate?.ok === true)}</dd>
-              <dt>{portText("facilities")}</dt><dd>{readiness(captured.pad !== null)}</dd>
+              <dt>{portText("facilities")}</dt><dd>{readiness(recoveryMode ? required.length === 0 || Boolean(target) : captured.pad !== null)}</dd>
               <dt>{portText("environment")}</dt><dd>{readiness(true)}</dd>
               <dt>{text("scenario")}</dt><dd>{readiness(launchScenarios.includes(scenario))}</dd>
               <dt>{text("pad")}</dt><dd>{canvasReady ? readiness(true) : portText("textView")}</dd>
@@ -253,9 +271,10 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
         </section>
         <section aria-labelledby={eventId}>
           <h2 id={eventId}>{text("timeline")}</h2>
+          {session?.setup?.recovery && <p className="help">{text("fictionalSource")}</p>}
           {session && <ol className="launch-events">
             {session.events.map(event => <li key={event.id} data-launch-event={event.kind}
-              data-event-source={event.source} data-event-id={event.id}>
+              data-event-source={event.source} data-event-id={event.id} data-part-ref={event.partId} data-facility-ref={event.facilityId}>
               <span>{state(event.kind)}</span><time dateTime={`PT${event.sceneMs / 1000}S`}>{seconds.format(event.sceneMs / 1000)}</time>
             </li>)}
           </ol>}
@@ -266,6 +285,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
                 {" · "}{state(record.phase)}</summary>
               <p className="help">{partName(record.vehicle.name, record.vehicle.scene.designId)} · r{record.vehicle.scene.visualRevision}
                 {record.setup && <> · {portText("savedLayout")} r{record.setup.spaceport.design.revision}</>}</p>
+              {record.setup?.recovery && <p className="help">{text(scenarioKey[record.scenario])} · {text("fictionalSource")}</p>}
               <ol className="launch-events">
                 {record.events.map(event => <li key={event.id}>{state(event.kind)} · {seconds.format(event.sceneMs / 1000)}</li>)}
               </ol>
@@ -275,6 +295,10 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
       </aside>
     </div>
   </main><SpaceportEditor history={history} update={setHistory} available={historyAvailable} active={active && editing}
-    locale={locale} choose={choose} control={() => { setEditing(false); requestAnimationFrame(() => heading.current?.focus()); }}
+    locale={locale} choose={choose} control={() => {
+      setProblem(null);
+      setEditing(false);
+      requestAnimationFrame(() => heading.current?.focus());
+    }}
     theme={settings.theme} setTheme={theme => setSettings({ ...settings, theme })} quality={settings.quality} /></>;
 }
