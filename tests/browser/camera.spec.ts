@@ -112,12 +112,16 @@ test("updates saved camera views and allows manual override of scripted camera c
   const select = page.getByRole("combobox", { name: words("personal"), exact: true });
   const saved = await select.inputValue();
   await mode(page).selectOption("top");
+  await pane(page, 1).getByRole("region").focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(select).toHaveValue(saved);
   await page.getByLabel(words("name")).fill("Survey above");
   await button(page, words("update")).click();
   await select.selectOption("");
   await mode(page).selectOption("front");
   await select.selectOption(saved);
   await expect(pane(page, 1)).toHaveAttribute("data-camera-view", "top");
+  await expect(pane(page, 1)).toHaveAttribute("data-camera-pan", "0,-40");
   await button(page, words("remove")).click();
   await expect(select.locator("option")).toHaveCount(1);
 });

@@ -137,7 +137,12 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
   const targets = cameraTargets(intent.mode, context.targets);
   const isMirrored = amount < count;
 
-  const select = useCallback((slot: number) => { setActive(slot); setChosen(""); setNotice(null); }, []);
+  const select = useCallback((slot: number) => {
+    if (slot === active) return;
+    setActive(slot);
+    setChosen("");
+    setNotice(null);
+  }, [active]);
   const report = useCallback((slot: number, status: Status) => setStatuses(before => before[slot] === status
     ? before : before.map((item, i) => i === slot ? status : item)), []);
   const register = useCallback((slot: number, renderer: CanvasRenderer | null) => { renderers.current[slot] = renderer; }, []);
