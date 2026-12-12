@@ -65,7 +65,7 @@ Service Worker와 Cache Storage를 사용할 수 있는 보안 컨텍스트에 �
 | 환경 | 확인한 기능 | 제한 및 미검증 |
 | --- | --- | --- |
 | Windows Edge 158.0.4370.61 | 기본 브라우저 전수, CPU WASM/Worker, Canvas 2D와 DOM 대체, IndexedDB·OPFS와 대체, SW·새 탭·프로필 재시작, 저장·파일, 실시간·사후 출력, PDF | 헤드리스 및 GPU 차단. 4 GiB·8 GB급 실기기와 운영 설치 미검증 |
-| Windows Chrome 158.0.8127.108 | CPU, 오프라인·갱신·원복, 저장·가져오기와 내보내기, 실시간 VP8/H.264·사후 VP8, PNG·PDF. 격리 프로필에 DevTools로 설치·오프라인 열기·제거 | 앱은 오프라인에서 열렸고 standalone 미디어 쿼리는 false였다. OS 실행기·설치 UI·독립 앱 업데이트는 미검증 |
+| Windows Chrome 158.0.8127.108 | CPU, 오프라인·갱신·원복, 저장·가져오기와 내보내기, 실시간 VP8/H.264·사후 VP8, PNG·PDF. 격리 프로필에 DevTools로 설치·오프라인 열기·제거 | CDP로 독립 창 설정 후 standalone 및 오프라인 프로젝트 복원, 모의 새 버전의 활성화와 원복을 확인. 운영 출처·OS 실행기·브라우저 버튼 직접 설치는 미검증 |
 | Playwright Firefox 162.0 (Windows) | 선정 7개 통과. 두 경로의 CPU WASM/Worker, Canvas, SW·오프라인 계산과 새 탭, IndexedDB 저장·복원과 파일, 사후 VP8·PNG | 프로필 재시작, 실제 OPFS 쓰기, 실시간 코덱, PDF, PWA 설치 미검증 |
 | Playwright WebKit 27.2 (Windows) | 선정 5개 통과. 두 경로의 CPU WASM/Worker, Canvas와 SW·오프라인 새 탭, IndexedDB·일부 파일 | VideoEncoder 미노출로 사후 WebM 두 건에서 출력 불가. 동일 흐름에서 안내 표시와 PNG 파일 저장 확인. 별도 코덱과 실제 Safari·프로필 재시작·PWA 설치 미검증 |
 | macOS Safari, Android Chrome, iOS Safari | 실제 장치 미검증 | 터치·뷰포트 에뮬레이션만 별도 확인. 정식 지원 범위는 실기기 확인 후 확정 |
