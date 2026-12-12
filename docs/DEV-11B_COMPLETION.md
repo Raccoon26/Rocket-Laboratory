@@ -1,5 +1,7 @@
 # DEV-11B 검증 보고서
 
+**판정 PASS.** DEV-11B를 `main`에 병합했고, 로컬 동기화 및 산출물 정리를 확인했다. DEV-12는 별도 범위로 착수할 수 있다.
+
 ## 기술 검토 화면
 
 `npm run dev` 후 [로켓 만들기](http://127.0.0.1:5173/vehicle-check.html)를 열고 **기체 이력**을 펼친다. 관제에서 장면을 끝낸 뒤 **임무 기록**을 선택하면 같은 기체의 과거 기록에서 해당 외형, 시설·환경과 사건을 확인할 수 있다. 기록된 독립 실험은 동일한 기체 ID와 revision이면 선택할 수 있다. 로켓 만들기의 이력에서 점검·정비·부품 교체를 기록한다. 기체 이력은 페이지가 열려 있는 동안 보관한다.
@@ -38,3 +40,22 @@ DEV-11A와 동일한 Windows 10 Pro, AMD Ryzen 7 4800H(논리 16개), 39.87 GiB 
 | 공통 Canvas JS | 25,018 B, DEV-11A 대비 43 B 감소 |
 
 타이밍의 계약 계측은 Vitest에서 실행하고 화면·Canvas 계측은 별도로 실행했다. 전체 Edge 회귀는 90초 한도를 유지하도록 두 분할로 실행했다. 임무 외형 복원 조작을 추가한 뒤 정적 빌드를 갱신하고 해당 브라우저 분할과 전체 Vitest를 다시 검증했다.
+
+## GitHub와 저장 공간
+
+구현 커밋은 `6c5dff3f18caba935a1dd390d11815edacd7ce1c`, 병합 커밋은 `8b3dba0e75265f0768415f0b5e6cbfa98fd838f7`다. 필수 CI 통과, 필수 승인과 GitHub Actions Artifact 각각 0개를 확인했다. GitHub가 자동 병합 활성화 옵션을 제공하지 않아 일반 PR 병합을 수행했다. [구현 PR #38](https://github.com/Raccoon26/Rocket-Laboratory/pull/38) · [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48952015811)
+
+병합 후 로컬 `main`을 fast-forward했다. Cargo와 WASM 빌드의 프로젝트 타깃을 확인하여 `cargo clean`을 실행했다. 동일 경로에서 정리 전후 파일 수와 바이트를 확인했다.
+
+| 경로 | 정리 전 파일 | 정리 전 B | 정리 후 파일 | 정리 후 B |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,889,825 | 0 | 0 |
+| `dist` | 108 | 2,665,880 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 2,586 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 81 | 1,812,322 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 전체 | 2,867 | 671,962,359 | 0 | 0 |
+
+생성물 2,867개를 제거해 671,962,359 B를 확보했다. Rust 빌드 캐시와 증분 데이터는 **0 B**다. 소스, 필수 테스트와 fixture, 과학 데이터, 문서, lockfile, 설치 의존성과 도구체인, 사용자 파일 및 다른 프로젝트를 보존했다. 정리 후 로컬 재빌드나 재시험 없이 확인했다.
