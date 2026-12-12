@@ -242,7 +242,7 @@ export class CanvasRenderer implements SceneRenderer {
         ...(this.#parts ? { selectedParts: this.#parts } : {}),
         ...(this.#assemblyGrid === null ? {} : { gridStep: this.#assemblyGrid }), labels: this.#assemblyLabels };
       const anchor = this.#launchDisplay && project(this.#launchAnchor, this.#settings.view, this.#size, this.#camera);
-      const site = anchor && this.#launchDisplay?.spaceport
+      const site = anchor && this.#launchDisplay?.spaceport && !this.#launchDisplay.moment.flight
         ? this.#spaceportDrawing(this.#launchDisplay.spaceport, anchor, this.#launchDisplay.facilities) : null;
       const launch = this.#launchDisplay && anchor ? { display: this.#launchDisplay, anchor, ...(site && { site }) } : undefined;
       drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly, launch);

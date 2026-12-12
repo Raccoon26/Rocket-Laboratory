@@ -199,18 +199,29 @@ function drawGuides(ctx: CanvasRenderingContext2D, display: AssemblyDisplay, acc
 }
 
 export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDisplay, size: Size, pan: Point, accent: string,
-  text: (label: string, x: number, y: number, maxWidth: number) => void, visible: (layer: Layer) => boolean) {
+  text: (label: string, x: number, y: number, maxWidth: number) => void, visible: (layer: Layer) => boolean,
+  placement?: (part: DisplayPart["source"]) => Point | null) {
   const { selected, selectedParts, labels } = display;
   const { mode, opacity } = display.view.settings;
   const { shapes, sectionX } = display.projected;
   const selectedPaths: Path2D[] = [];
-  const inView = shapes.filter(({ bounds }) => bounds.right + pan.x >= 0 && bounds.left + pan.x <= size.width
-    && bounds.bottom + pan.y >= 0 && bounds.top + pan.y <= size.height);
+  const onScreen = ({ bounds }: ProjectedPart, offset: Point) => bounds.right + pan.x + offset.x >= 0
+    && bounds.left + pan.x + offset.x <= size.width && bounds.bottom + pan.y + offset.y >= 0
+    && bounds.top + pan.y + offset.y <= size.height;
+  const origin = { x: 0, y: 0 };
+  const inView = placement ? shapes : shapes.filter(shape => onScreen(shape, origin));
   ctx.save();
   ctx.translate(pan.x, pan.y);
   for (const shape of inView) {
     const { item, outline, wire, bounds } = shape;
     const part = item.source;
+    const offset = placement ? placement(part) : null;
+    if (placement && (offset === null || !onScreen(shape, offset))) continue;
+    const shifted = offset && (offset.x !== 0 || offset.y !== 0);
+    if (shifted) {
+      ctx.save();
+      ctx.translate(offset.x, offset.y);
+    }
     if (wire) {
       ctx.strokeStyle = accent;
       ctx.stroke(wire);
@@ -237,6 +248,7 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
     } else {
       drawSurface(ctx, shape);
     }
+    if (shifted) ctx.restore();
     if (selectedParts
       ? selectedParts.has(part.id) || part.ancestors.some(id => selectedParts.has(id))
       : selected && (part.id === selected || part.ancestors.includes(selected))) selectedPaths.push(outline);

@@ -8,7 +8,7 @@ import type { SpaceportCapture } from "./spaceport";
 export const launchVersion = 1;
 export const launchSource = "fictional-scene";
 export const launchBounds = { events: 16, eventBytes: 4096, archive: 2, effects: 36, visualMs: 7800 } as const;
-export const launchScenarios = ["ascent", "ignition-failed", "departure-failed"] as const;
+export const launchScenarios = ["ascent", "spaceflight", "deployment-failed", "ignition-failed", "departure-failed"] as const;
 export type LaunchScenario = typeof launchScenarios[number];
 export const effectLevels = ["off", "reduced", "full"] as const;
 export type EffectLevel = typeof effectLevels[number];
@@ -19,10 +19,10 @@ export function launchEffectBudget(quality: Quality, effects: EffectLevel) {
   return effects === "reduced" ? Math.min(6, limit) : limit;
 }
 
-export type LaunchPhase = "preparing" | "ready" | "countdown" | "ignition" | "departure" | "ascending" |
+export type LaunchPhase = "preparing" | "ready" | "countdown" | "ignition" | "departure" | "ascending" | FlightCue |
   "completed" | "stopped" | "canceled" | "failed" | "display-error" | "event-limit";
 export type LaunchEventKind = LaunchPhase | "held" | "resumed";
-export type LaunchReason = "ignition-failed" | "departure-failed";
+export type LaunchReason = "ignition-failed" | "departure-failed" | "deployment-failed";
 
 export interface LaunchCapture {
   readonly scene: AssemblyScene;
@@ -66,6 +66,17 @@ export interface LaunchMoment {
   readonly lift: number;
   readonly plume: number;
   readonly sceneMs: number;
+  readonly concealPayload?: true;
+  readonly flight?: FlightDisplay;
+}
+
+export interface FlightDisplay {
+  readonly region: "atmosphere" | "space";
+  readonly booster: number | null;
+  readonly stage: number | null;
+  readonly fairing: number | null;
+  readonly payload: boolean;
+  readonly panels: number | null;
 }
 
 export interface LaunchDisplay {
@@ -77,11 +88,23 @@ export interface LaunchDisplay {
 
 export const countdownMs = 3000;
 const departureMs = 3900;
-const ascentMs = 5150;
-const frames = [countdownMs, departureMs, ascentMs, launchBounds.visualMs] as const;
-const stages = ["ignition", "departure", "ascending", "completed"] as const;
-const transitions = { preparing: 0, ready: 0, countdown: 0, ignition: 1, departure: 2, ascending: 3,
-  completed: 4, stopped: 4, canceled: 4, failed: 4, "display-error": 4, "event-limit": 4 } as const;
+const groundCues = [[countdownMs, "ignition"], [departureMs, "departure"], [5150, "ascending"]] as const;
+// These cues are placed for on-screen pacing. They do not represent measurements.
+const flightTime = { atmosphere: 6200, "booster-separated": 7250, "stage-separated": 8400, space: 9650,
+  "fairing-separated": 10650, "payload-visible": 11700, "panels-deployed": 12750 } as const;
+type FlightCue = keyof typeof flightTime;
+const flightCues = Object.entries(flightTime).map(([cue, time]) => [time, cue as FlightCue] as const);
+const playingPhases = new Set<LaunchPhase>(["countdown", ...groundCues.map(([, cue]) => cue), ...flightCues.map(([, cue]) => cue)]);
+const flightDuration = 14750;
+const includesFlight = (scenario: LaunchScenario) => scenario === "spaceflight" || scenario === "deployment-failed";
+
+export function launchDuration(scenario: LaunchScenario) {
+  if (scenario === "deployment-failed") return flightTime["panels-deployed"];
+  return includesFlight(scenario) ? flightDuration : launchBounds.visualMs;
+}
+
+const groundScript = [...groundCues, [launchBounds.visualMs, "completed"] as const];
+const flightScript = [...groundCues, ...flightCues, [flightDuration, "completed"] as const];
 const emptyEvents: readonly LaunchEvent[] = Object.freeze([]);
 
 export function captureLaunchVehicle(design: VehicleDesign): VehicleResult<LaunchCapture> {
@@ -97,7 +120,7 @@ export function captureLaunchVehicle(design: VehicleDesign): VehicleResult<Launc
 }
 
 export function launchPlaying(phase: LaunchPhase) {
-  return phase === "countdown" || phase === "ignition" || phase === "departure" || phase === "ascending";
+  return playingPhases.has(phase);
 }
 
 export function launchAdvancing(session: LaunchSession) {
@@ -136,14 +159,19 @@ export function updateLaunch(session: LaunchSession, command: LaunchCommand): La
     case "display-error": return launchPlaying(phase) ? append(session, "display-error", session.elapsedMs) : session;
     case "tick": {
       if (!launchAdvancing(session) || !Number.isFinite(command.elapsedMs)) return session;
-      const elapsedMs = Math.min(launchBounds.visualMs, Math.floor(command.elapsedMs));
+      const elapsedMs = Math.min(launchDuration(session.scenario), Math.floor(command.elapsedMs));
       if (elapsedMs <= session.elapsedMs) return session;
       let next = session;
-      for (let i: number = transitions[phase]; i < frames.length && frames[i]! <= elapsedMs; i++) {
-        const eventMs = frames[i]!;
-        if (i === 1 && session.scenario === "ignition-failed") return append(next, "failed", eventMs, session.scenario);
-        if (i === 2 && session.scenario === "departure-failed") return append(next, "failed", eventMs, session.scenario);
-        next = append(next, stages[i]!, eventMs);
+      const script = includesFlight(session.scenario) ? flightScript : groundScript;
+      for (const [eventMs, cue] of script) {
+        if (eventMs <= session.elapsedMs) continue;
+        if (eventMs > elapsedMs) break;
+        if ((cue === "departure" && session.scenario === "ignition-failed") ||
+          (cue === "ascending" && session.scenario === "departure-failed") ||
+          (cue === "panels-deployed" && session.scenario === "deployment-failed")) {
+          return append(next, "failed", eventMs, session.scenario);
+        }
+        next = append(next, cue, eventMs);
         if (next.phase === "event-limit") return next;
       }
       return next.elapsedMs === elapsedMs ? next : Object.freeze({ ...next, elapsedMs });
@@ -154,10 +182,18 @@ export function updateLaunch(session: LaunchSession, command: LaunchCommand): La
 export function launchMoment(session: LaunchSession | null): LaunchMoment {
   if (!session) return { lift: 0, plume: 0, sceneMs: 0 };
   const sceneMs = session.elapsedMs;
-  const afterDeparture = Math.max(0, (sceneMs - departureMs) / (launchBounds.visualMs - departureMs));
+  const afterDeparture = Math.min(1, Math.max(0, (sceneMs - departureMs) / (launchBounds.visualMs - departureMs)));
   // A fixed easing curve places the drawing between two screen marks.
   const lift = afterDeparture * afterDeparture * (3 - 2 * afterDeparture);
   const plume = session.phase === "ignition" || session.phase === "departure" || session.phase === "ascending"
     ? Math.min(1, (sceneMs - countdownMs + 240) / 480) : 0;
-  return { lift, plume, sceneMs };
+  const reached = (kind: FlightCue) => sceneMs >= flightTime[kind] &&
+    (session.phase !== "event-limit" || session.events.some(event => event.kind === kind));
+  const progress = (kind: FlightCue) => reached(kind) ? Math.min(1, (sceneMs - flightTime[kind]) / 850) : null;
+  const flight = includesFlight(session.scenario) && reached("atmosphere") ? {
+    region: reached("space") ? "space" as const : "atmosphere" as const,
+    booster: progress("booster-separated"), stage: progress("stage-separated"), fairing: progress("fairing-separated"),
+    payload: reached("payload-visible"), panels: session.scenario === "deployment-failed" ? null : progress("panels-deployed"),
+  } : undefined;
+  return { lift, plume, sceneMs, ...(flight ? { flight } : includesFlight(session.scenario) ? { concealPayload: true as const } : {}) };
 }

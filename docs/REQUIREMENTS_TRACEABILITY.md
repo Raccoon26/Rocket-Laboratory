@@ -339,7 +339,7 @@
 | RL-V4-VEHICLE-VIEWS | web·desktop | DEV-09E | DEV-09D | 시각 효과 표기, 실험으로 검증된 물리량만 표시, 모드별 입력·출력 일치와 메모리 상한을 검사한다. | 검증 · 웹 외형 6개 모드, 승인 질량·힘 입력 및 온도 조회 안내, 모드 전환과 원본·과학 입력 불변성. [계약](VEHICLE_VIEW_MODES.md) · [증거](DEV-09E_COMPLETION.md) |
 | RL-V4-FACILITY-CATALOG | web·desktop | DEV-10A | DEV-10·DEV-09E | 시설 등록부, 해안·평원·사막·주야·구름·안개·비·눈의 시각 표현, 편집 접근성과 상한을 검증한다. | 웹 12종과 시설 디자인 v1, 환경 조합, 드래그와 숫자 편집 검증. 수증기는 DEV-10 장식 효과를 유지한다. 급수 운용 및 고품질 3D는 후속 범위다. [계약](SPACEPORT_DESIGNER.md) · [증거](DEV-10A_COMPLETION.md) |
 | RL-V4-MISSION-CONTROL | web·desktop | DEV-10A | DEV-10·DEV-09E | 실패 분기와 마지막 유효 상태 보존, 키보드 제어와 상태 알림을 검증한다. | 웹 가상 준비 확인·카운트다운·보류·재개·중지·취소, 표시 오류 대체와 세션 기록을 검증했다. 영구 저장·영상·고급 카메라의 지원 상태를 안내한다. [계약](MISSION_CONTROL.md) · [증거](DEV-10A_COMPLETION.md) |
-| RL-V4-FLIGHT-EVENTS | web·desktop | DEV-11 | DEV-10A | 가상 시나리오 사건과 모델 사건의 출처, 시각 효과의 별도 표시 및 시간 순서를 검증한다. | DEV-10·10A 사건 v1, 보류·재개·기록 상한 종료를 검증했다. 분리와 전개는 DEV-11에서 계획한다. [관제 계약](MISSION_CONTROL.md) |
+| RL-V4-FLIGHT-EVENTS | web·desktop | DEV-11 | DEV-10A | 가상 시나리오 사건과 모델 사건의 출처, 시각 효과의 별도 표시 및 시간 순서를 검증한다. | 웹 가상 대기권·우주, 보조 로켓·단·덮개 분리, 탑재체 및 태양광 전개 사건 v1. 재진입·회수는 DEV-11A, 공통 3D 표시는 DEV-21 범위다. [관제 계약](MISSION_CONTROL.md) · [증거](DEV-11_COMPLETION.md) |
 | RL-V4-RECOVERY-SCENES | web·desktop | DEV-11A | DEV-11 | 전개·접촉·회수와 성공·실패·중단의 장면 및 기록을 대조한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |
 | RL-V4-RECOVERY-PARTS | web·desktop | DEV-11A | DEV-09E·DEV-11 | 부품의 개수·위치·각도·재질·전개 변경과 과학 입력 불변을 확인한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |
 | RL-V4-RECOVERY-HISTORY | web·desktop | DEV-11B | DEV-11A | 과거 임무 입력·결과의 불변성 및 기체 revision 보존을 확인한다. 영구 저장은 DEV-14에서 검증한다. | 계획 · [설계](RECOVERY_AND_REUSE.md) |
