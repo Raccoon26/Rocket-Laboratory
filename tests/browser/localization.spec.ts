@@ -4,6 +4,7 @@ import { locales } from "@rocket-laboratory/i18n/locale";
 import { uiText } from "@rocket-laboratory/i18n/ui";
 import { inputText } from "@rocket-laboratory/i18n/inputs";
 import { experimentText } from "@rocket-laboratory/i18n/experiments";
+import { productText } from "@rocket-laboratory/i18n/product";
 
 const preference = "rocket-laboratory.locale";
 
@@ -29,6 +30,7 @@ for (const locale of locales) {
   test("localizes the five pages and their accessible labels in " + locale, async ({ page }) => {
     const text = uiText(locale);
     const input = inputText(locale);
+    const product = productText(locale);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.addInitScript(initial => {
       if (!localStorage.getItem(initial.key)) localStorage.setItem(initial.key, initial.locale);
@@ -45,7 +47,8 @@ for (const locale of locales) {
       await fits(page);
       await page.getByRole("link", { name: "Rocket Laboratory" }).click();
     }
-    await page.getByRole("link", { name: text("inputTitle") }).click();
+    await page.getByRole("navigation", { name: product("mobileNav") }).getByRole("button", { name: product("more") }).click();
+    await page.getByRole("dialog", { name: product("more") }).getByRole("link", { name: product("physics"), exact: true }).click();
     await expect(page.getByRole("textbox", { name: input.name("mass"), exact: true })).toBeVisible();
     await expect(page.getByText(input.definition("mass")!, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: input.word("environment"), exact: true }).click();
@@ -57,17 +60,20 @@ for (const locale of locales) {
     await page.getByRole("button", { name: input.word("validate"), exact: true }).click();
     await expect(page.getByRole("alert")).toContainText(input.issue("syntax"));
     await fits(page);
+    page.once("dialog", dialog => dialog.accept());
     await page.getByRole("link", { name: "Rocket Laboratory" }).click();
 
-    await page.getByRole("link", { name: text("renderTitle") }).click();
+    await page.getByRole("navigation", { name: text("navigation") }).getByRole("link", { name: product("experiment"), exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.getByRole("combobox", { name: text("direction"), exact: true })).toBeEnabled();
     await expect(page.getByRole("region", { name: text("viewport") })).toBeVisible();
     await page.getByRole("button", { name: text("run"), exact: true }).click();
     await expect(page.getByRole("status")).toHaveText(text("completed", { name: experimentText(locale, "constant-force") }));
+    await page.getByRole("button", { name: text("resultsSettings"), exact: true }).click();
     await expect(page.getByRole("region", { name: text("result") })).toContainText(text("speed"));
     await page.getByText(text("details"), { exact: true }).click();
     await expect(page.getByText("0.75 s", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
     await fits(page);
   });
 }

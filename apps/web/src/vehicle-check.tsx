@@ -1,3 +1,8 @@
+import { productText } from "@rocket-laboratory/i18n/product";
+import { useProductScreen } from "./product-screen";
+import { setProductTheme, useDisplayTheme } from "./product-theme";
+import { ProductInspector } from "./product-inspector";
+import { fragmentParams } from "./local-address";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { createRoot } from "react-dom/client";
@@ -129,7 +134,9 @@ function VehicleReview() {
       && setting.partId === scienceOrigin.partId && setting.lesson.id === scienceOrigin.lessonId));
   const [scienceRecords, setScienceRecords] = useState<readonly LinkedRun[]>(() => initialProject?.records ?? []);
   const scienceOpener = useRef<HTMLButtonElement>(null);
-  const [settings, setSettings] = useState(() => initialProject?.views.assembly ?? initialSettings);
+  const [storedSettings, setSettings] = useState(() => initialProject?.views.assembly ?? initialSettings);
+  const settings = useDisplayTheme(storedSettings);
+  const screen = useProductScreen();
   const [view, setView] = useState(defaultVehicleView);
   const [advanced, setAdvanced] = useState(false);
   const [launchOpened, setLaunchOpened] = useState(false);
@@ -139,7 +146,15 @@ function VehicleReview() {
   const [snap, setSnap] = useState(false);
   const [step, setStep] = useState(0.25);
   const projectRockets = useMemo(() => rockets.map(({ history }) => ({ design: history.present, education: history.education, science: history.science })), [rockets]);
-  const assemblySettings = useMemo(() => ({ assembly: settings }), [settings]);
+  const assemblySettings = useMemo(() => ({ assembly: storedSettings }), [storedSettings]);
+  const requestedScreen = useRef<typeof screen>(null);
+  useEffect(() => {
+    if (dirty || screen === requestedScreen.current) return;
+    requestedScreen.current = screen;
+    if (screen === "parts") setEditor("shape");
+    if (screen === "section") setView(value => ({ ...value, mode: "cutaway" }));
+    if (screen === "history") setShowJournal(true);
+  }, [screen, dirty]);
   useProjectChange(useMemo(() => ({ rockets: projectRockets, activeVehicle: active, records: scienceRecords }), [projectRockets, active, scienceRecords]));
   const projectUpdate = project?.update;
   const projectRead = project?.read;
@@ -198,7 +213,9 @@ function VehicleReview() {
     placementMode: movingOnCanvas, gridStep: snap ? step : null, logos }),
   [scene, labels, settings, view, selected, sourcePart?.id, movingOnCanvas, snap, step, logos]);
   const cancelCanvas = useCallback(() => cancelGestures.current(), []);
-  const { canvas, renderer, status } = useAssemblyCanvas(canvasInput, cancelCanvas);
+  const { canvas, renderer, status } = useAssemblyCanvas(canvasInput, cancelCanvas, true, {
+    fitAssembly: fragmentParams().has("screen"),
+  });
   const gestures = useAssemblyGestures({ design, scene, baseScene, renderer, canvas, placementMode: movingOnCanvas, dirty, multi,
     selected: picked, movable, root: root.id, destination, snap, step, select, chooseParts, edit, perform });
   useEffect(() => { cancelGestures.current = gestures.cancel; }, [gestures.cancel]);
@@ -522,15 +539,16 @@ function VehicleReview() {
   const count = new Intl.NumberFormat(locale);
   const noVisibleSelection = presentation && (view.mode === "component" || visualMode && view.scope === "selected" && view.mode !== "exterior")
     && !presentation.parts.some(item => item.affected && item.source.appearance);
-  return <><main className="review vehicle-review" hidden={launchActive} data-theme={settings.theme} data-editor-mode={advanced ? "advanced" : "basic"} onKeyDown={keyboard}
+  return <><main className="review vehicle-review" data-workspace={screen ?? "vehicle"} data-product-assembly={fragmentParams().has("screen") || undefined}
+    hidden={launchActive} data-theme={settings.theme} data-editor-mode={advanced ? "advanced" : "basic"} onKeyDown={keyboard}
     onDragOver={event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); event.dataTransfer.dropEffect = "none"; } }}
     onDrop={event => { if (event.dataTransfer.files.length) event.preventDefault(); }}>
     <header className="page-header">
-      <div><a href="./">{productName}</a><h1>{text("vehicleTitle")}</h1><p className="intro">{assembly("intro")}</p></div>
+      <div><a href="./">{productName}</a><h1>{screen === "parts" || screen === "history" || screen === "section" ? productText(locale)(screen) : text("vehicleTitle")}</h1><p className="intro">{assembly("intro")}</p></div>
       <div className="page-preferences">
         <LanguageSelect locale={locale} choose={choose} />
         <label>{text("theme")}<select value={settings.theme}
-          onChange={event => setSettings({ ...settings, theme: event.target.value as RenderSettings["theme"] })}>
+          onChange={event => setProductTheme(event.target.value as RenderSettings["theme"])}>
           <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
         </select></label>
         <div className="editor-mode-switch">
@@ -598,7 +616,6 @@ function VehicleReview() {
             }}>{assembly("moveParts")}</button>
           </div>
         </div>
-        <VehicleViewControls locale={locale} view={view} setView={setView} exterior={() => changeView("exterior")} />
         <div className="viewport" role="region" aria-label={text("viewport")} tabIndex={ready && visualMode ? 0 : undefined}
           data-view={view.mode} data-placement={movingOnCanvas || undefined} data-drop={gestures.marker === "canvas" || undefined}
           aria-describedby={ready && visualMode ? "vehicle-keys" : undefined} onKeyDown={visualMode ? viewKeyboard : undefined}
@@ -613,6 +630,7 @@ function VehicleReview() {
           {!visualMode && <VehicleQuantityView mode={view.mode as QuantityView} locale={locale}
             link={history.science.current} openExperiment={goToExperiments} />}
         </div>
+        <VehicleViewControls locale={locale} view={view} setView={setView} exterior={() => changeView("exterior")} />
         <p className="help vehicle-view-status" aria-live="polite">{view.mode === "cutaway" ? viewText("cutHelp")
           : view.mode === "exploded" ? viewText("explodedHelp") : view.mode === "exterior" ? "" : viewText(view.mode)}</p>
         {ready && visualMode && <p id="vehicle-keys" className="help">{movingOnCanvas ? assembly("directHelp") : text("viewHelp")}
@@ -620,9 +638,12 @@ function VehicleReview() {
         {parts.length === 1 && !ready && <p className="help">{assembly("empty")}</p>}
         {preview && <p className="help" role="status">{component("preview")}</p>}
       </section>
-      <aside className="inspector" aria-label={assembly("workspace")}>
-        <PartLibrary locale={locale} groups={groups} destination={destination.id} onDestination={setDestination}
+      <ProductInspector locale={locale} name={productText(locale)("partsSheet")} sheet={fragmentParams().has("screen")}>
+        <div className="assembly-library">
+        <PartLibrary locale={locale} initiallyOpen={fragmentParams().has("screen")} groups={groups} destination={destination.id} onDestination={setDestination}
           name={labels.part} edit={edit} dragStart={gestures.dragStart} dragEnd={gestures.stopDrag} />
+        </div>
+        <div className="assembly-properties">
         <AssemblyTree key={active} parts={scene.parts} locale={locale} name={labels.part} selected={picked} choose={select} advanced={advanced}
           multi={multi} setMulti={setMulti} clear={() => guard(() => chooseParts([]))} dragStart={gestures.dragStart}
           dragEnd={gestures.stopDrag} dragOver={gestures.treeDragOver} dropOn={gestures.treeDrop} dropMarker={gestures.marker} />
@@ -734,9 +755,10 @@ function VehicleReview() {
             <summary>{propulsion("document")}</summary>
             {showEducationDocument && <pre data-engine-education>{JSON.stringify(history.education, null, 2)}</pre>}
           </details>}
-      </aside>
+        </div>
+      </ProductInspector>
     </div>
-    <details className="experiment-panel" onToggle={event => { if (event.currentTarget.open) setShowJournal(true); }}>
+    <details className="experiment-panel vehicle-journal" open={screen === "history" || undefined} onToggle={event => { if (event.currentTarget.open) setShowJournal(true); }}>
       <summary>{historyText("history")}</summary>
       {showJournal && <Suspense fallback={<p role="status">{text("loading")}</p>}>
         <VehicleHistoryPanel locale={locale} design={design} name={labelRocket(tab)} journal={journal.value} records={scienceRecords}

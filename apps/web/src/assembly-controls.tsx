@@ -38,14 +38,16 @@ export function AssemblyConfirm({ children, cancel, accept, onCancel, onAccept }
   </dialog>;
 }
 
-export function PartLibrary({ locale, groups, destination, onDestination, name, edit, dragStart, dragEnd }: {
+export function PartLibrary({ locale, groups, destination, onDestination, name, edit, dragStart, dragEnd, initiallyOpen }: {
   locale: Locale; groups: readonly VehiclePart[]; destination: string; onDestination: (id: string) => void;
   name: NameOfPart; edit: EditAssembly; dragStart: (event: DragEvent, value: AssemblyDrag) => void; dragEnd: () => void;
+  initiallyOpen: boolean;
 }) {
   const text = assemblyText(locale);
   const component = componentText(locale);
   const [kind, setKind] = useState<PartKind>("body");
-  return <details className="part-library">
+  const [open, setOpen] = useState(initiallyOpen);
+  return <details className="part-library" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{text("catalog")}</summary>
     <div className="assembly-fields">
       <label>{text("type")}<select value={kind} onChange={event => setKind(event.target.value as PartKind)}>

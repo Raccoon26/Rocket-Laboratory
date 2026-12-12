@@ -22,6 +22,7 @@ import { projectMessages } from "./project";
 import { replayMessages } from "./replay";
 import { offlineMessages } from "./offline";
 import { scienceLibraryMessages } from "./science-library";
+import { productMessages } from "./product";
 
 it("supplies five nonempty variants and the same placeholders for every message", () => {
   const writingSystem = { en: /[a-z]/i, ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,
@@ -30,7 +31,7 @@ it("supplies five nonempty variants and the same placeholders for every message"
     homeMessages, inputWords, inputIssues, fieldNames, experimentNames, modelScopes, fieldDefinitions, experimentHints, uiMessages,
     vehicleMessages, componentMessages, assemblyMessages, propulsionMessages, propulsionLessonMessages, scienceLinkMessages,
     vehicleViewMessages, launchMessages, spaceportMessages, vehicleHistoryMessages, cameraMessages, analysisMessages, projectMessages,
-    replayMessages, offlineMessages, scienceLibraryMessages,
+    replayMessages, offlineMessages, scienceLibraryMessages, productMessages,
   };
   for (const [tableName, table] of Object.entries(sources)) {
     for (const [key, entries] of Object.entries(table)) {

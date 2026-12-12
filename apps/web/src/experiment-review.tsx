@@ -1,3 +1,7 @@
+import { productText } from "@rocket-laboratory/i18n/product";
+import { useProductScreen } from "./product-screen";
+import { setProductTheme, useDisplayTheme } from "./product-theme";
+import { ProductInspector } from "./product-inspector";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Layer, Quality, RenderSettings } from "@rocket-laboratory/contracts/render";
 import type { CameraContext } from "@rocket-laboratory/contracts/camera";
@@ -113,9 +117,10 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
   const selected = isExperimentProfile(linkedProfile) ? linkedProfile : standalone;
   const project = useProject();
   const [localSettings, setSettings] = useState(() => project?.initial?.views.science ?? initialSettings);
-  const linkedTheme = linked?.theme;
-  const settings = useMemo(() => linkedTheme ? { ...localSettings, theme: linkedTheme } : localSettings, [localSettings, linkedTheme]);
-  useProjectView("science", settings);
+  const settings = useDisplayTheme(localSettings);
+  useProjectView("science", localSettings);
+  const screen = useProductScreen();
+  const focusedAnalysis = !linked && (screen === "analysis" || screen === "compare" || screen === "replay" || screen === "export");
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<{ key: "running" | "completed" | "ended" | "interrupted" | "paused" | "cancelled"; example?: Experiment } | null>(null);
@@ -236,15 +241,15 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
 
 
   const Root = linked ? "section" : "main";
-  return <Root className={linked ? "linked-observation" : "review"} data-theme={settings.theme}>
+  return <Root className={linked ? "linked-observation" : "review experiment-review"} data-theme={settings.theme} data-analysis-workspace={focusedAnalysis}>
     {!linked && <header className="page-header">
-      <div><a href="./">{productName}</a><h1>{text("renderTitle")}</h1>
+      <div><a href="./">{productName}</a><h1>{focusedAnalysis ? productText(locale)(screen) : text("renderTitle")}</h1>
         <p className="intro">{text("renderIntro")}</p>
       </div>
       <div className="page-preferences">
       {choose && <LanguageSelect locale={locale} choose={choose} />}
       <label>{text("theme")}<select value={settings.theme}
-        onChange={event => setSettings({ ...settings, theme: event.target.value as RenderSettings["theme"] })}>
+        onChange={event => setProductTheme(event.target.value as RenderSettings["theme"])}>
         <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
       </select></label>
       </div>
@@ -272,7 +277,7 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
         <CameraWorkspace locale={locale} settings={settings} context={cameraContext} input={cameraInput}
           onStatus={setReady} unavailable={text} help="" />
       </section>
-      <aside className="inspector" aria-label={text("resultsSettings")}>
+      <ProductInspector locale={locale} name={text("resultsSettings")} sheet={!linked && fragmentParams().has("screen")}>
         <section aria-label={text("result")}>
           <h2>{text("result")}</h2>
           <ResultData result={result} locale={locale} direction={Boolean(linked)} />
@@ -289,12 +294,12 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
           <label className="check"><input type="checkbox" checked={!settings.hiddenLayers.includes("axes")} disabled={!ready}
             onChange={event => toggleLayer("axes", event.target.checked)} />{text("axes")}</label>
         </details>
-      </aside>
+      </ProductInspector>
     </div>
     <div className="analysis-entry">
       <label className="check"><input type="checkbox" checked={collect} disabled={running}
         onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>
-      <AnalysisDetails locale={locale} theme={settings.theme} />
+      <AnalysisDetails locale={locale} theme={settings.theme} opened={focusedAnalysis} />
     </div>
     {!linked && <ProjectLibrary locale={locale} />}
   </Root>;

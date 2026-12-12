@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { ProductInspector } from "./product-inspector";
+import { fragmentParams } from "./local-address";
 import { useOfflineActivity } from "./offline-activity";
 import type { FormEvent, KeyboardEvent, PointerEvent } from "react";
 import { buildSpaceportScene, createSpaceport, daylights, facilityKinds, facilityRegistry, skies, spaceportLimits, terrains } from "@rocket-laboratory/contracts/spaceport";
@@ -275,7 +277,7 @@ export function SpaceportEditor({ history, update, available, active, locale, ch
           <label className="check"><input type="checkbox" checked={snap} onChange={event => setSnap(event.target.checked)} />{common("snap")}</label>
         </div>
       </section>
-      <aside className="inspector" aria-label={text("facilities")}>
+      <ProductInspector locale={locale} name={text("facilities")} sheet={fragmentParams().has("screen")}>
         <section data-spaceport-id={current.id} data-spaceport-revision={current.revision}>
           <h2>{current.name}</h2>
           <div className="spaceport-actions">
@@ -363,7 +365,7 @@ export function SpaceportEditor({ history, update, available, active, locale, ch
               </select>
             </div>)}
         </section>
-      </aside>
+      </ProductInspector>
     </div>
   </main>;
 }

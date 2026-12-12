@@ -1,3 +1,8 @@
+import { productText } from "@rocket-laboratory/i18n/product";
+import type { ProductScreen } from "./product-screen";
+import { setProductTheme, useDisplayTheme } from "./product-theme";
+import { ProductInspector } from "./product-inspector";
+import { fragmentParams } from "./local-address";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { captureLaunchVehicle, countdownMs, effectLevels, launchDuration, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
   updateLaunch } from "@rocket-laboratory/contracts/launch";
@@ -59,10 +64,10 @@ function MissionRecorder({ session, journal, design, locale, records }: {
     </form>;
 }
 
-export function LaunchReview({ locale, choose, vehicle, active = true, returnToAssembly, startInDesigner = false,
+export function LaunchReview({ locale, choose, vehicle, active = true, returnToAssembly, startInDesigner = false, productScreen,
   historyAvailable = spaceportLimits.historyBytes, science, journal, scienceRecords = [] }: {
   locale: Locale; choose: (locale: Locale) => void; vehicle?: VehicleDesign; active?: boolean; returnToAssembly?: () => void;
-  startInDesigner?: boolean; historyAvailable?: number;
+  startInDesigner?: boolean; productScreen?: ProductScreen | null; historyAvailable?: number;
   science?: { readonly modelId: string; readonly version: number; readonly verification: "LIMITED" };
   journal: VehicleHistoryStore; scienceRecords?: readonly LinkedRun[];
 }) {
@@ -74,14 +79,16 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const restored = project?.initial?.rockets.find(item => item.design.designId === project.initial?.activeVehicle);
   const [showJournal, setShowJournal] = useState(false);
   const [example, setExample] = useState<VehicleExample>("single");
-  const [scenario, setScenario] = useState<LaunchScenario>("ascent");
-  const [settings, setSettings] = useState(() => project?.initial?.views.launch ?? initial);
+  const preferredScenario = productScreen === "space" ? "spaceflight" : productScreen === "recovery" ? "parachute-return" : "ascent";
+  const [scenario, setScenario] = useState<LaunchScenario>(preferredScenario);
+  const [storedSettings, setSettings] = useState(() => project?.initial?.views.launch ?? initial);
+  const settings = useDisplayTheme(storedSettings);
   const [effects, setEffects] = useState<EffectLevel>(() => matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full");
   const [facilities, setFacilities] = useState(true);
   const [problem, setProblem] = useState<"empty" | "invalid" | "noPad" | "missingRecoveryFacility" | null>(null);
   const [editing, setEditing] = useState(startInDesigner);
   const [history, setHistory] = useState(() => startSpaceportHistory(project?.initial?.port ?? createSpaceport(portText("sample"), "plain")));
-  useProjectView("launch", settings);
+  useProjectView("launch", storedSettings);
   useProjectChange(useMemo(() => ({ port: history.current }), [history.current]));
   const missionActive = active && !editing;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -109,6 +116,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const target = recoveryMode ? recoveryFacility(scenario, history.current) : undefined;
   const boundTarget = session?.setup?.recovery?.facility;
   const playing = session !== null && launchPlaying(session.phase);
+  useEffect(() => { if (!session) setScenario(preferredScenario); }, [preferredScenario, session]);
   const moment = useMemo(() => launchMoment(session), [session]);
   const launchDisplay = useMemo(() => ({ moment, effects, facilities, spaceport: captured }), [moment, effects, facilities, captured]);
   const context = useMemo(() => launchCameraContext(scene, launchDisplay, session?.phase), [scene, launchDisplay, session?.phase]);
@@ -183,7 +191,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const readiness = (checked: boolean) => portText(checked ? "checked" : "needsWork");
   return <><main className="review launch-review" data-theme={settings.theme} hidden={!missionActive}>
     <header className="page-header">
-      <div><a href="./">{productName}</a><h1 ref={heading} tabIndex={-1}>{ui("launchTitle")}</h1>
+      <div><a href="./">{productName}</a><h1 ref={heading} tabIndex={-1}>{productScreen && productScreen !== "control" ? productText(locale)(productScreen) : ui("launchTitle")}</h1>
         <p className="intro">{text("here")}</p>
         <div className="spaceport-actions">
           {returnToAssembly ? <button type="button" onClick={leave}>{text("back")}</button>
@@ -194,7 +202,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
       <div className="page-preferences">
         <LanguageSelect locale={locale} choose={choose} />
         <label>{ui("theme")}<select value={settings.theme}
-          onChange={event => setSettings({ ...settings, theme: event.currentTarget.value as RenderSettings["theme"] })}>
+          onChange={event => setProductTheme(event.currentTarget.value as RenderSettings["theme"])}>
           <option value="dark">{ui("dark")}</option><option value="light">{ui("light")}</option>
         </select></label>
       </div>
@@ -221,7 +229,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
           </div>
         </details>
       </section>
-      <aside className="inspector" aria-label={text("controls")}>
+      <ProductInspector locale={locale} name={text("controls")} sheet={fragmentParams().has("screen")}>
         <section>
           <h2>{portText("controlRoom")}</h2>
           <div className="launch-settings">
@@ -321,7 +329,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
           {showJournal && <VehicleHistoryPanel locale={locale} design={design} name={partName(design.name, design.designId)}
             journal={journal.value} theme={settings.theme} />}
         </details>
-      </aside>
+      </ProductInspector>
     </div>
     <ProjectLibrary locale={locale} />
   </main><SpaceportEditor history={history} update={setHistory} available={historyAvailable} active={active && editing}
@@ -330,5 +338,5 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
       setEditing(false);
       requestAnimationFrame(() => heading.current?.focus());
     }}
-    theme={settings.theme} setTheme={theme => setSettings({ ...settings, theme })} quality={settings.quality} /></>;
+    theme={settings.theme} setTheme={setProductTheme} quality={settings.quality} /></>;
 }

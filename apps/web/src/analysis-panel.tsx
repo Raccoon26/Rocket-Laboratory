@@ -177,6 +177,8 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
     {run.limited && <p>{text("partial")}</p>}
     {run.last && run.samples.length <= 1 && run.terminal && runSamples(run).length <= 1 && <p>{text("lastOnly")}</p>}
     {limits && <p role="status">{text(limits)}</p>}
+    <div className="analysis-observation">
+    <div className="analysis-properties">
     <div className="analysis-controls">
       <label>{ui("object")}<select value={body} onChange={event => setBody(event.currentTarget.value as Body)}>
         <option value="primary">{text("primary")}</option><option value="companion">{text("companion")}</option>
@@ -195,6 +197,12 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
         {(["science", "relative", "event"] as const).map(value => <option key={value} value={value}>{text(value)}</option>)}
       </select></label>
     </div>
+    <div className="analysis-records">
+      <RecordDetails run={run} peer={!limits ? other : undefined} locale={locale} />
+      {other && <RecordDetails run={other} locale={locale} />}
+    </div>
+    </div>
+    <div className="analysis-visuals">
     <p>{text(alignment)} (s) · {text(metric)} ({unit}){available && <> · {text("source")} {text(available.source)}</>}</p>
     {!available && <p>{text("missing")}</p>}
     {(main.length > 0 || shared) && <>
@@ -222,9 +230,7 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
       {other && <SampleTable key={"peer-" + other.id} run={other} rows={peer} secondary={null}
         metric={metric} body={body} component={component} unit={unit} range={shared ? range : [-Infinity, Infinity]} locale={locale} />}
     </div>
-    <div className="analysis-records">
-      <RecordDetails run={run} peer={!limits ? other : undefined} locale={locale} />
-      {other && <RecordDetails run={other} locale={locale} />}
+    </div>
     </div>
     <ReplayDetails run={run} other={other} locale={locale} theme={theme} units={{ [metric]: unit }}
       reportDetails={(saved, comparison, language) => <RecordDetails run={saved} peer={comparison} locale={language} report />} />
@@ -280,6 +286,8 @@ export default function AnalysisPanel({ locale, theme, journal, records = noHist
   const other = secondary ? options.find(item => item.id === secondary && item !== run) : undefined;
   const name = (item: AnalysisRun) => experimentText(locale, item.input.profile) + " · " + item.id.slice(-8);
   return <section className="analysis-content" aria-label={text("title")}>
+    <details className="analysis-filters" open={true}>
+    <summary>{text("search")}</summary>
     <p>{text("intro")}</p>
     <label className="analysis-search">{text("search")}<input aria-describedby={id} type="search" value={query}
       onChange={event => search(event.currentTarget.value)} /></label>
@@ -300,6 +308,7 @@ export default function AnalysisPanel({ locale, theme, journal, records = noHist
       </select></label>
       <label>{text("date")} (UTC)<input type="date" value={date} onChange={event => setDate(event.currentTarget.value)} /></label>
     </div>
+    </details>
     {data.refused && <p role="status">{text("capacity")}</p>}
     {matchingMissions.length > 0 && <details><summary>{text("fiction")}</summary><ul>
       {matchingMissions.slice(page * telemetryLimits.pageRows, (page + 1) * telemetryLimits.pageRows).map(({ mission }) => <li key={mission.id}>

@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { isLocale } from "@rocket-laboratory/i18n/locale";
 import { offlineText } from "@rocket-laboratory/i18n/offline";
+import { productText } from "@rocket-laboratory/i18n/product";
+import { projectText } from "@rocket-laboratory/i18n/project";
+import { productName } from "@rocket-laboratory/i18n/ui";
 import type { offlineMessages } from "@rocket-laboratory/i18n/offline";
 import { firstLocale } from "./site-locale";
 import { migrateLegacyAddress } from "./local-address";
 import { currentOfflineController, offlineRequest, offlineSupported, setupOfflineClient } from "./offline-client";
 import type { OfflineCommand, OfflineIndex, OfflineIssue } from "./offline-client";
+import { useProductProject, useProductScreen } from "./product-screen";
+import { ProductIcon, ProductNavigation } from "./product-navigation";
+import { setProductTheme, useProductTheme } from "./product-theme";
 import "./site-shell.css";
+import "./product.css";
 
 const issues: Readonly<Record<OfflineIssue, keyof typeof offlineMessages>> = {
   manifest: "offlineManifest", missing: "offlineMissing", mime: "offlineMime", integrity: "offlineIntegrity",
@@ -20,7 +28,13 @@ const base = import.meta.env.BASE_URL;
 function SiteShell() {
   const [locale, setLocale] = useState(firstLocale);
   const text = offlineText(locale);
-  const [open, setOpen] = useState(false);
+  const product = productText(locale);
+  const screen = useProductScreen();
+  const activeProject = useProductProject();
+  const theme = useProductTheme();
+  const [connected, setConnected] = useState(() => navigator.onLine);
+  const [open, setOpen] = useState(screen === "settings");
+  const [settingsTarget, setSettingsTarget] = useState<HTMLElement | null>(null);
   const [index, setIndex] = useState<OfflineIndex | null>(null);
   const [task, setTask] = useState<OfflineCommand | null>(null);
   const [error, setError] = useState<OfflineIssue | null>(null);
@@ -30,6 +44,35 @@ function SiteShell() {
   const [installed, setInstalled] = useState(() => matchMedia("(display-mode: standalone)").matches);
   const showSettings = offlineSupported();
   const size = (bytes: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(bytes / 2 ** 20) + " MiB";
+
+  useEffect(() => {
+    document.documentElement.dataset.productTheme = theme;
+  }, [theme]);
+  useEffect(() => {
+    if (screen) document.documentElement.dataset.productScreen = screen;
+    if (screen !== "settings") { setSettingsTarget(null); return; }
+    setOpen(true);
+    const find = () => {
+      const target = document.getElementById("product-settings-offline");
+      if (target) {
+        setSettingsTarget(target);
+        observer.disconnect();
+      }
+    };
+    const observer = new MutationObserver(find);
+    observer.observe(document.body, { childList: true, subtree: true });
+    find();
+    return () => observer.disconnect();
+  }, [screen]);
+  useEffect(() => {
+    const report = () => setConnected(navigator.onLine);
+    window.addEventListener("online", report);
+    window.addEventListener("offline", report);
+    return () => {
+      window.removeEventListener("online", report);
+      window.removeEventListener("offline", report);
+    };
+  }, []);
 
   useEffect(() => {
     const change = () => {
@@ -83,7 +126,42 @@ function SiteShell() {
     finally { setTask(null); }
   }
 
+  const offlinePanel = (
+    <section className="offline-tools" aria-label={text("settings")} data-offline-state={!showSettings ? "unsupported" :
+      task === "prepare" ? "preparing" : index?.healthy ? "ready" : index?.active ? "incomplete" : "idle"}
+      data-offline-active={index?.active?.version} data-offline-staged={index?.staged?.version}>
+      {!showSettings ? <p>{text("offlineUnsupported")}</p> : <>
+        <p role="status">{text(task === "prepare" ? "offlineDownload" : task === "status" ? "offlineChecking" :
+          switched ? "offlineSwitched" : index?.healthy ? "offlineReady" : index?.active ? "offlineMissing" : "offlineIdle")}</p>
+        {index?.staged && <p>{text("offlineStaged")}</p>}
+        {progress && task === "prepare" && <progress aria-label={text("offlineDownload")} value={progress[0]} max={progress[1]} />}
+        {index?.active && <dl>
+          {([[index.active, "offlineCurrent"], [index.previous, "offlinePrevious"], [index.staged, "offlinePending"]] as const)
+            .map(([release, label]) => release && <div key={label}><dt>{text(label)}</dt>
+              <dd>{release.version.slice(0, 12)} · {size(release.bytes)}</dd></div>)}
+        </dl>}
+        <div className="offline-buttons">
+          <button type="button" disabled={!!task} onClick={() => void run("prepare")}>
+            {text(index?.healthy ? "offlineCheck" : index?.active || error ? "offlineRetry" : "offlinePrepare")}</button>
+          {task === "prepare" && <button type="button" onClick={() => void run("cancel")}>{text("offlineCancel")}</button>}
+          {index?.staged && <button type="button" disabled={!!task} onClick={() => void run("activate")}>{text("offlineUpdate")}</button>}
+          {index?.previous && <button type="button" disabled={!!task} onClick={() => void run("rollback")}>{text("offlineRollback")}</button>}
+          {index?.active && <button type="button" disabled={!!task} onClick={() => void run("clean")}>{text("offlineClean")}</button>}
+          {switched && <a href={location.href} target="_blank" rel="noopener noreferrer">{text("offlineOpen")}</a>}
+        </div>
+        {error && <p role={error === "cancelled" ? "status" : "alert"}>{text(issues[error])}</p>}
+        {index?.healthy && <p>{text("offlineLanguage")} {text("offlineOptional")}</p>}
+        <p>{text("offlineBackup")}</p>
+      </>}
+      {prompt ? <button type="button" onClick={() => {
+        const request = prompt;
+        setPrompt(null);
+        void request.prompt().catch(() => {});
+      }}>{text("offlineInstall")}</button> : <p>{text(installed ? "offlineInstalled" : "offlineInstallHelp")}</p>}
+    </section>
+  );
   return <>
+    {settingsTarget && createPortal(offlinePanel, settingsTarget)}
     <a href="#rl-content" className="site-skip" onClick={event => {
       const target = document.querySelector<HTMLElement>("main:not([hidden])");
       if (!target) return;
@@ -93,47 +171,27 @@ function SiteShell() {
       target.scrollIntoView({ block: "start" });
     }}>{text("skip")}</a>
     <aside className="site-tools">
+      {screen && <span className="product-brand"><ProductIcon name="vehicle" /><span>{productName}</span></span>}
       {!location.pathname.endsWith("/science-library.html") && <a href={base + "science-library.html"}>{text("library")}</a>}
-      <details onToggle={event => {
+      <details open={open} onToggle={event => {
         const next = event.currentTarget.open;
         if (next || !task) setOpen(next);
         else event.currentTarget.open = true;
       }}>
         <summary>{text("settings")}</summary>
-        <section className="offline-tools" aria-label={text("settings")} data-offline-state={!showSettings ? "unsupported" :
-          task === "prepare" ? "preparing" : index?.healthy ? "ready" : index?.active ? "incomplete" : "idle"}
-          data-offline-active={index?.active?.version} data-offline-staged={index?.staged?.version}>
-          {!showSettings ? <p>{text("offlineUnsupported")}</p> : <>
-            <p role="status">{text(task === "prepare" ? "offlineDownload" : task === "status" ? "offlineChecking" :
-              switched ? "offlineSwitched" : index?.healthy ? "offlineReady" : index?.active ? "offlineMissing" : "offlineIdle")}</p>
-            {index?.staged && <p>{text("offlineStaged")}</p>}
-            {progress && task === "prepare" && <progress aria-label={text("offlineDownload")} value={progress[0]} max={progress[1]} />}
-            {index?.active && <dl>
-              {([[index.active, "offlineCurrent"], [index.previous, "offlinePrevious"], [index.staged, "offlinePending"]] as const)
-                .map(([release, label]) => release && <div key={label}><dt>{text(label)}</dt>
-                  <dd>{release.version.slice(0, 12)} · {size(release.bytes)}</dd></div>)}
-            </dl>}
-            <div className="offline-buttons">
-              <button type="button" disabled={!!task} onClick={() => void run("prepare")}>
-                {text(index?.healthy ? "offlineCheck" : index?.active || error ? "offlineRetry" : "offlinePrepare")}</button>
-              {task === "prepare" && <button type="button" onClick={() => void run("cancel")}>{text("offlineCancel")}</button>}
-              {index?.staged && <button type="button" disabled={!!task} onClick={() => void run("activate")}>{text("offlineUpdate")}</button>}
-              {index?.previous && <button type="button" disabled={!!task} onClick={() => void run("rollback")}>{text("offlineRollback")}</button>}
-              {index?.active && <button type="button" disabled={!!task} onClick={() => void run("clean")}>{text("offlineClean")}</button>}
-              {switched && <a href={location.href} target="_blank" rel="noopener noreferrer">{text("offlineOpen")}</a>}
-            </div>
-            {error && <p role={error === "cancelled" ? "status" : "alert"}>{text(issues[error])}</p>}
-            {index?.healthy && <p>{text("offlineLanguage")} {text("offlineOptional")}</p>}
-            <p>{text("offlineBackup")}</p>
-          </>}
-          {prompt ? <button type="button" onClick={() => {
-            const request = prompt;
-            setPrompt(null);
-            void request.prompt().catch(() => {});
-          }}>{text("offlineInstall")}</button> : <p>{text(installed ? "offlineInstalled" : "offlineInstallHelp")}</p>}
-        </section>
+        {!settingsTarget && offlinePanel}
       </details>
+      {screen && <>
+        {activeProject && <span className="product-project" aria-live="polite"><strong>{activeProject.name}</strong>
+          <small>{projectText(locale)(activeProject.status)}</small></span>}
+        <span className="product-connection" data-connected={connected}>{product(connected ? "online" : "offline")}</span>
+        <button type="button" className="product-theme-toggle" aria-pressed={theme === "light"}
+          onClick={() => setProductTheme(theme === "dark" ? "light" : "dark")} aria-label={product("themeToggle")}>
+          <span aria-hidden="true">{theme === "dark" ? "☾" : "☀"}</span><span className="product-theme-caption">{product("themeToggle")}</span>
+        </button>
+      </>}
     </aside>
+    {screen && <ProductNavigation screen={screen} locale={locale} />}
   </>;
 }
 

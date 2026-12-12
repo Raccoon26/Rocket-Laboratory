@@ -16,6 +16,8 @@ import { uiText } from "@rocket-laboratory/i18n/ui";
 import type { CanvasRenderer } from "@rocket-laboratory/render-2d";
 import { useProject, useProjectLogos } from "./project-context";
 import ReplayMedia, { paintOverlay } from "./replay-media";
+import { useProductScreen } from "./product-screen";
+import { ProductInspector } from "./product-inspector";
 import { fromAnalysis, fromMission, replayContext, replayEvent, replayLabels, replayPicture, replayRenderer } from "./replay-scene";
 import type { ReplaySource } from "./replay-scene";
 import { ReportExports } from "./replay-report";
@@ -91,6 +93,7 @@ function ReplayView({ source, at, camera, track, settings, locale, reduce, canva
 
 function Controls({ source, peer, locale, settings }: { source: ReplaySource; peer: ReplaySource | null; locale: Locale; settings: RenderSettings }) {
   const full = source.record.range!;
+  const screen = useProductScreen();
   const text = replayText(locale), ui = uiText(locale), words = cameraText(locale), analysis = analysisText(locale);
   const project = useProject();
   const logos = useProjectLogos();
@@ -277,6 +280,7 @@ function Controls({ source, peer, locale, settings }: { source: ReplaySource; pe
       {peerVisible ? <ReplayView source={peer} at={peerTime} camera={peerCamera} track={noTrack} settings={settings} locale={locale}
         reduce={reduce} canvas={otherCanvas} onCanvas={onPeerCanvas} Renderer={Renderer} /> : compare && <p>{text("gap")}</p>}
     </div>
+    <ProductInspector locale={locale} name={text("capture")} sheet={screen === "export"}>
     <ReplayMedia locale={locale} available={available} supportsLayout={!!peerVisible && peerAvailable}
       sources={all => [canvas.current, ...(all && peerVisible && peerAvailable ? [otherCanvas.current] : [])]
         .filter((item): item is HTMLCanvasElement => item !== null && !item.hidden)}
@@ -291,6 +295,7 @@ function Controls({ source, peer, locale, settings }: { source: ReplaySource; pe
           if (overlay) paintOverlay(element, replayLabels(source, position, locale, shown));
         }, dispose: renderer.dispose };
       } }} />
+    </ProductInspector>
   </section>;
 }
 

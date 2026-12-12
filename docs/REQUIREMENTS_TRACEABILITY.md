@@ -4,6 +4,8 @@
 
 [요구사항 목록](REQUIREMENTS.md) · [단계별 완료 기준](ROADMAP.md) · [DEV-17 M1 119개 요구사항 실제 감사](M1_REQUIREMENT_AUDIT.md)
 
+DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 UI·접근성·저장 관련 교차 규칙을 재검토한다. 실제 기능 및 화면별 차이와 배포 게이트는 [DEV-17B 구현 기록](DEV-17B_COMPLETION.md)에 연결한다.
+
 ## 1. 작업 디렉터리
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |

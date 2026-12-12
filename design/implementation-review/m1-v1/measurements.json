@@ -1,0 +1,2938 @@
+[
+  {
+    "ref": "desktop/dark/01-home.png",
+    "actual": "desktop/dark/01-home.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1016,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1080,
+        "left": 210
+      },
+      "viewport": {
+        "x": 1156.546875,
+        "y": 169,
+        "width": 732.453125,
+        "height": 242.140625,
+        "top": 169,
+        "right": 1889,
+        "bottom": 411.140625,
+        "left": 1156.546875
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 100173,
+    "rgbDelta": 4.74
+  },
+  {
+    "ref": "desktop/dark/02-projects.png",
+    "actual": "desktop/dark/02-projects.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1016,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1080,
+        "left": 210
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 117784,
+    "rgbDelta": 3.14
+  },
+  {
+    "ref": "desktop/dark/03-vehicle.png",
+    "actual": "desktop/dark/03-vehicle.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1480.59375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1544.59375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 387,
+        "width": 1062,
+        "height": 652.75,
+        "top": 387,
+        "right": 1564,
+        "bottom": 1039.75,
+        "left": 502
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 180106,
+    "rgbDelta": 5.41
+  },
+  {
+    "ref": "components/dark/components.png",
+    "actual": "components/dark/components.jpg",
+    "notes": [
+      "Live controls sampled in assembly"
+    ],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1480.59375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1544.59375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 387,
+        "width": 1062,
+        "height": 652.75,
+        "top": 387,
+        "right": 1564,
+        "bottom": 1039.75,
+        "left": 502
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 180437,
+    "rgbDelta": 5.72
+  },
+  {
+    "ref": "desktop/dark/04-parts.png",
+    "actual": "desktop/dark/04-parts.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 2304.890625,
+        "top": 64,
+        "right": 1920,
+        "bottom": 2368.890625,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 387,
+        "width": 1062,
+        "height": 652.75,
+        "top": 387,
+        "right": 1564,
+        "bottom": 1039.75,
+        "left": 502
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 180864,
+    "rgbDelta": 5.21
+  },
+  {
+    "ref": "desktop/dark/05-section.png",
+    "actual": "desktop/dark/05-section.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1480.59375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1544.59375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 387,
+        "width": 1062,
+        "height": 781.75,
+        "top": 387,
+        "right": 1564,
+        "bottom": 1168.75,
+        "left": 502
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 188452,
+    "rgbDelta": 5.42
+  },
+  {
+    "ref": "desktop/dark/06-physics.png",
+    "actual": "desktop/dark/06-physics.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 74.59375,
+        "width": 1710,
+        "height": 1016,
+        "top": 74.59375,
+        "right": 1920,
+        "bottom": 1090.59375,
+        "left": 210
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 117837,
+    "rgbDelta": 3.63
+  },
+  {
+    "ref": "desktop/dark/07-environment.png",
+    "actual": "desktop/dark/07-environment.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 74.59375,
+        "width": 1710,
+        "height": 1016,
+        "top": 74.59375,
+        "right": 1920,
+        "bottom": 1090.59375,
+        "left": 210
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 104584,
+    "rgbDelta": 4.04
+  },
+  {
+    "ref": "desktop/dark/08-spaceport.png",
+    "actual": "desktop/dark/08-spaceport.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1492.1875,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1556.1875,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 236,
+        "width": 1304,
+        "height": 865.796875,
+        "top": 236,
+        "right": 1544,
+        "bottom": 1101.796875,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 147025,
+    "rgbDelta": 16.3
+  },
+  {
+    "ref": "desktop/dark/09-control.png",
+    "actual": "desktop/dark/09-control.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1334.796875,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1398.796875,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 260,
+        "width": 1304,
+        "height": 1020.796875,
+        "top": 260,
+        "right": 1544,
+        "bottom": 1280.796875,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 143555,
+    "rgbDelta": 13.28
+  },
+  {
+    "ref": "desktop/dark/10-cameras.png",
+    "actual": "desktop/dark/10-cameras.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1639,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1703,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 260,
+        "width": 1304,
+        "height": 1325,
+        "top": 260,
+        "right": 1544,
+        "bottom": 1585,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 159141,
+    "rgbDelta": 13.88
+  },
+  {
+    "ref": "desktop/dark/11-space.png",
+    "actual": "desktop/dark/11-space.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1409.59375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1473.59375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 260,
+        "width": 1304,
+        "height": 1020.796875,
+        "top": 260,
+        "right": 1544,
+        "bottom": 1280.796875,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 149499,
+    "rgbDelta": 14.9
+  },
+  {
+    "ref": "desktop/dark/12-recovery.png",
+    "actual": "desktop/dark/12-recovery.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1334.796875,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1398.796875,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 260,
+        "width": 1304,
+        "height": 1020.796875,
+        "top": 260,
+        "right": 1544,
+        "bottom": 1280.796875,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 149060,
+    "rgbDelta": 9.91
+  },
+  {
+    "ref": "desktop/dark/13-history.png",
+    "actual": "desktop/dark/13-history.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 2300.78125,
+        "top": 64,
+        "right": 1920,
+        "bottom": 2364.78125,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 1293.1875,
+        "width": 1062,
+        "height": 652.75,
+        "top": 1293.1875,
+        "right": 1564,
+        "bottom": 1945.9375,
+        "left": 502
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 125023,
+    "rgbDelta": 3.36
+  },
+  {
+    "ref": "desktop/dark/14-experiment.png",
+    "actual": "desktop/dark/14-experiment.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1510.796875,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1574.796875,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 387,
+        "width": 1304,
+        "height": 951.796875,
+        "top": 387,
+        "right": 1544,
+        "bottom": 1338.796875,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 114576,
+    "rgbDelta": 2.87
+  },
+  {
+    "ref": "desktop/dark/15-analysis.png",
+    "actual": "desktop/dark/15-analysis.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 3427.328125,
+        "top": 64,
+        "right": 1920,
+        "bottom": 3491.328125,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 2421.53125,
+        "width": 1304,
+        "height": 951.796875,
+        "top": 2421.53125,
+        "right": 1544,
+        "bottom": 3373.328125,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 141291,
+    "rgbDelta": 3.53
+  },
+  {
+    "ref": "desktop/dark/16-compare.png",
+    "actual": "desktop/dark/16-compare.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 4479.859375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 4543.859375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 3474.0625,
+        "width": 1304,
+        "height": 951.796875,
+        "top": 3474.0625,
+        "right": 1544,
+        "bottom": 4425.859375,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 145303,
+    "rgbDelta": 3.58
+  },
+  {
+    "ref": "desktop/dark/17-replay.png",
+    "actual": "desktop/dark/17-replay.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 5116.640625,
+        "top": 64,
+        "right": 1920,
+        "bottom": 5180.640625,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 4092.84375,
+        "width": 1304,
+        "height": 969.796875,
+        "top": 4092.84375,
+        "right": 1544,
+        "bottom": 5062.640625,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 137917,
+    "rgbDelta": 6.9
+  },
+  {
+    "ref": "desktop/dark/18-export.png",
+    "actual": "desktop/dark/18-export.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 5116.640625,
+        "top": 64,
+        "right": 1920,
+        "bottom": 5180.640625,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 4092.84375,
+        "width": 1304,
+        "height": 969.796875,
+        "top": 4092.84375,
+        "right": 1544,
+        "bottom": 5062.640625,
+        "left": 240
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 140583,
+    "rgbDelta": 4.84
+  },
+  {
+    "ref": "desktop/dark/19-library.png",
+    "actual": "desktop/dark/19-library.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 2118.015625,
+        "top": 64,
+        "right": 1920,
+        "bottom": 2182.015625,
+        "left": 210
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 241121,
+    "rgbDelta": 4.75
+  },
+  {
+    "ref": "desktop/dark/20-settings.png",
+    "actual": "desktop/dark/20-settings.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1016,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1080,
+        "left": 210
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 93182,
+    "rgbDelta": 3.88
+  },
+  {
+    "ref": "mobile/dark/01-home.png",
+    "actual": "mobile/dark/01-home.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1167.234375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1224.234375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 13,
+        "y": 384.234375,
+        "width": 364,
+        "height": 210,
+        "top": 384.234375,
+        "right": 377,
+        "bottom": 594.234375,
+        "left": 13
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 43013,
+    "rgbDelta": 8.13
+  },
+  {
+    "ref": "mobile/dark/02-projects.png",
+    "actual": "mobile/dark/02-projects.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 104,
+        "width": 390,
+        "height": 1141.9375,
+        "top": 104,
+        "right": 390,
+        "bottom": 1245.9375,
+        "left": 0
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 58357,
+    "rgbDelta": 8.95
+  },
+  {
+    "ref": "mobile/dark/03-vehicle.png",
+    "actual": "mobile/dark/03-vehicle.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1124.875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1181.875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 467.796875,
+        "width": 366,
+        "height": 420.078125,
+        "top": 467.796875,
+        "right": 378,
+        "bottom": 887.875,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 52138,
+    "rgbDelta": 10.4
+  },
+  {
+    "ref": "mobile-details/dark/03-vehicle.png",
+    "actual": "mobile-details/dark/03-vehicle.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1124.875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1181.875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 467.796875,
+        "width": 366,
+        "height": 420.078125,
+        "top": 467.796875,
+        "right": 378,
+        "bottom": 887.875,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": {
+        "x": 12,
+        "y": 156.8125,
+        "width": 366,
+        "height": 675.1875,
+        "top": 156.8125,
+        "right": 378,
+        "bottom": 832,
+        "left": 12
+      }
+    },
+    "bytes": 41258,
+    "rgbDelta": 7.95
+  },
+  {
+    "ref": "mobile/dark/04-parts.png",
+    "actual": "mobile/dark/04-parts.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1124.875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1181.875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 467.796875,
+        "width": 366,
+        "height": 420.078125,
+        "top": 467.796875,
+        "right": 378,
+        "bottom": 887.875,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 52517,
+    "rgbDelta": 10.49
+  },
+  {
+    "ref": "mobile/dark/05-section.png",
+    "actual": "mobile/dark/05-section.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1458.875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1515.875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 467.796875,
+        "width": 366,
+        "height": 754.078125,
+        "top": 467.796875,
+        "right": 378,
+        "bottom": 1221.875,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 53535,
+    "rgbDelta": 9.84
+  },
+  {
+    "ref": "mobile/dark/06-physics.png",
+    "actual": "mobile/dark/06-physics.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 74.59375,
+        "width": 390,
+        "height": 1193.734375,
+        "top": 74.59375,
+        "right": 390,
+        "bottom": 1268.328125,
+        "left": 0
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 50347,
+    "rgbDelta": 7.67
+  },
+  {
+    "ref": "mobile/dark/07-environment.png",
+    "actual": "mobile/dark/07-environment.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 74.59375,
+        "width": 390,
+        "height": 1056.546875,
+        "top": 74.59375,
+        "right": 390,
+        "bottom": 1131.140625,
+        "left": 0
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 46238,
+    "rgbDelta": 8.1
+  },
+  {
+    "ref": "mobile/dark/08-spaceport.png",
+    "actual": "mobile/dark/08-spaceport.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1257.671875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1314.671875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 846.875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1176.671875,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 45910,
+    "rgbDelta": 17.57
+  },
+  {
+    "ref": "mobile-details/dark/08-spaceport.png",
+    "actual": "mobile-details/dark/08-spaceport.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1257.671875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1314.671875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 846.875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1176.671875,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": {
+        "x": 12,
+        "y": 156.8125,
+        "width": 366,
+        "height": 675.1875,
+        "top": 156.8125,
+        "right": 378,
+        "bottom": 832,
+        "left": 12
+      }
+    },
+    "bytes": 38343,
+    "rgbDelta": 6.77
+  },
+  {
+    "ref": "mobile/dark/09-control.png",
+    "actual": "mobile/dark/09-control.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1371.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1428.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 890.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1220.34375,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 42312,
+    "rgbDelta": 21.35
+  },
+  {
+    "ref": "mobile/dark/10-cameras.png",
+    "actual": "mobile/dark/10-cameras.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1481.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1538.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 1000.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1330.34375,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 43922,
+    "rgbDelta": 21.94
+  },
+  {
+    "ref": "mobile-details/dark/10-cameras.png",
+    "actual": "mobile-details/dark/10-cameras.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1481.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1538.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 1000.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1330.34375,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": {
+        "x": 12,
+        "y": 411,
+        "width": 366,
+        "height": 421,
+        "top": 411,
+        "right": 378,
+        "bottom": 832,
+        "left": 12
+      }
+    },
+    "bytes": 33422,
+    "rgbDelta": 5.97
+  },
+  {
+    "ref": "mobile/dark/11-space.png",
+    "actual": "mobile/dark/11-space.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1371.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1428.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 890.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1220.34375,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 42049,
+    "rgbDelta": 13.77
+  },
+  {
+    "ref": "mobile/dark/12-recovery.png",
+    "actual": "mobile/dark/12-recovery.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1371.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1428.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 890.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1220.34375,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 43090,
+    "rgbDelta": 16.29
+  },
+  {
+    "ref": "mobile/dark/13-history.png",
+    "actual": "mobile/dark/13-history.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1966.0625,
+        "top": 57,
+        "right": 390,
+        "bottom": 2023.0625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 1394.984375,
+        "width": 366,
+        "height": 420.078125,
+        "top": 1394.984375,
+        "right": 378,
+        "bottom": 1815.0625,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 52093,
+    "rgbDelta": 6.88
+  },
+  {
+    "ref": "mobile/dark/14-experiment.png",
+    "actual": "mobile/dark/14-experiment.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1627.671875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1684.671875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 501.796875,
+        "width": 366,
+        "height": 856.875,
+        "top": 501.796875,
+        "right": 378,
+        "bottom": 1358.671875,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 52515,
+    "rgbDelta": 9.17
+  },
+  {
+    "ref": "mobile/dark/15-analysis.png",
+    "actual": "mobile/dark/15-analysis.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 4622.203125,
+        "top": 57,
+        "right": 390,
+        "bottom": 4679.203125,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 3614.328125,
+        "width": 366,
+        "height": 856.875,
+        "top": 3614.328125,
+        "right": 378,
+        "bottom": 4471.203125,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 54722,
+    "rgbDelta": 7.43
+  },
+  {
+    "ref": "mobile/dark/16-compare.png",
+    "actual": "mobile/dark/16-compare.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6159.265625,
+        "top": 57,
+        "right": 390,
+        "bottom": 6216.265625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 5151.390625,
+        "width": 366,
+        "height": 856.875,
+        "top": 5151.390625,
+        "right": 378,
+        "bottom": 6008.265625,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 53855,
+    "rgbDelta": 6.92
+  },
+  {
+    "ref": "mobile/dark/17-replay.png",
+    "actual": "mobile/dark/17-replay.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6758.515625,
+        "top": 57,
+        "right": 390,
+        "bottom": 6815.515625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 5732.640625,
+        "width": 366,
+        "height": 874.875,
+        "top": 5732.640625,
+        "right": 378,
+        "bottom": 6607.515625,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 53064,
+    "rgbDelta": 14.54
+  },
+  {
+    "ref": "mobile/dark/18-export.png",
+    "actual": "mobile/dark/18-export.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6080.515625,
+        "top": 57,
+        "right": 390,
+        "bottom": 6137.515625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 5054.640625,
+        "width": 366,
+        "height": 874.875,
+        "top": 5054.640625,
+        "right": 378,
+        "bottom": 5929.515625,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 55182,
+    "rgbDelta": 8.58
+  },
+  {
+    "ref": "mobile-details/dark/18-export.png",
+    "actual": "mobile-details/dark/18-export.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6080.515625,
+        "top": 57,
+        "right": 390,
+        "bottom": 6137.515625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 5054.640625,
+        "width": 366,
+        "height": 874.875,
+        "top": 5054.640625,
+        "right": 378,
+        "bottom": 5929.515625,
+        "left": 12
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": {
+        "x": 12,
+        "y": 156.8125,
+        "width": 366,
+        "height": 675.1875,
+        "top": 156.8125,
+        "right": 378,
+        "bottom": 832,
+        "left": 12
+      }
+    },
+    "bytes": 52149,
+    "rgbDelta": 6.54
+  },
+  {
+    "ref": "mobile/dark/19-library.png",
+    "actual": "mobile/dark/19-library.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6862.4375,
+        "top": 57,
+        "right": 390,
+        "bottom": 6919.4375,
+        "left": 0
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 52448,
+    "rgbDelta": 8.04
+  },
+  {
+    "ref": "mobile/dark/20-settings.png",
+    "actual": "mobile/dark/20-settings.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 788,
+        "top": 57,
+        "right": 390,
+        "bottom": 845,
+        "left": 0
+      },
+      "theme": "rgb(17, 24, 39)",
+      "dialog": null
+    },
+    "bytes": 56334,
+    "rgbDelta": 9.6
+  },
+  {
+    "ref": "desktop/light/01-home.png",
+    "actual": "desktop/light/01-home.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1016,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1080,
+        "left": 210
+      },
+      "viewport": {
+        "x": 1156.546875,
+        "y": 169,
+        "width": 732.453125,
+        "height": 242.140625,
+        "top": 169,
+        "right": 1889,
+        "bottom": 411.140625,
+        "left": 1156.546875
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 101035,
+    "rgbDelta": 13.53
+  },
+  {
+    "ref": "desktop/light/02-projects.png",
+    "actual": "desktop/light/02-projects.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1016,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1080,
+        "left": 210
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 118508,
+    "rgbDelta": 3.74
+  },
+  {
+    "ref": "desktop/light/03-vehicle.png",
+    "actual": "desktop/light/03-vehicle.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1480.59375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1544.59375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 387,
+        "width": 1062,
+        "height": 652.75,
+        "top": 387,
+        "right": 1564,
+        "bottom": 1039.75,
+        "left": 502
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 181929,
+    "rgbDelta": 4.68
+  },
+  {
+    "ref": "components/light/components.png",
+    "actual": "components/light/components.jpg",
+    "notes": [
+      "Live controls sampled in assembly"
+    ],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1480.59375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1544.59375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 387,
+        "width": 1062,
+        "height": 652.75,
+        "top": 387,
+        "right": 1564,
+        "bottom": 1039.75,
+        "left": 502
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 182382,
+    "rgbDelta": 5.52
+  },
+  {
+    "ref": "desktop/light/04-parts.png",
+    "actual": "desktop/light/04-parts.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 2304.890625,
+        "top": 64,
+        "right": 1920,
+        "bottom": 2368.890625,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 387,
+        "width": 1062,
+        "height": 652.75,
+        "top": 387,
+        "right": 1564,
+        "bottom": 1039.75,
+        "left": 502
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 183045,
+    "rgbDelta": 4.75
+  },
+  {
+    "ref": "desktop/light/05-section.png",
+    "actual": "desktop/light/05-section.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1480.59375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1544.59375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 387,
+        "width": 1062,
+        "height": 781.75,
+        "top": 387,
+        "right": 1564,
+        "bottom": 1168.75,
+        "left": 502
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 190236,
+    "rgbDelta": 4.59
+  },
+  {
+    "ref": "desktop/light/06-physics.png",
+    "actual": "desktop/light/06-physics.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 74.59375,
+        "width": 1710,
+        "height": 1016,
+        "top": 74.59375,
+        "right": 1920,
+        "bottom": 1090.59375,
+        "left": 210
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 118531,
+    "rgbDelta": 3.14
+  },
+  {
+    "ref": "desktop/light/07-environment.png",
+    "actual": "desktop/light/07-environment.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 74.59375,
+        "width": 1710,
+        "height": 1016,
+        "top": 74.59375,
+        "right": 1920,
+        "bottom": 1090.59375,
+        "left": 210
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 105349,
+    "rgbDelta": 4.46
+  },
+  {
+    "ref": "desktop/light/08-spaceport.png",
+    "actual": "desktop/light/08-spaceport.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1492.1875,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1556.1875,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 236,
+        "width": 1304,
+        "height": 865.796875,
+        "top": 236,
+        "right": 1544,
+        "bottom": 1101.796875,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 147751,
+    "rgbDelta": 17.39
+  },
+  {
+    "ref": "desktop/light/09-control.png",
+    "actual": "desktop/light/09-control.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1334.796875,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1398.796875,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 260,
+        "width": 1304,
+        "height": 1020.796875,
+        "top": 260,
+        "right": 1544,
+        "bottom": 1280.796875,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 145595,
+    "rgbDelta": 15.4
+  },
+  {
+    "ref": "desktop/light/10-cameras.png",
+    "actual": "desktop/light/10-cameras.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1639,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1703,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 260,
+        "width": 1304,
+        "height": 1325,
+        "top": 260,
+        "right": 1544,
+        "bottom": 1585,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 161225,
+    "rgbDelta": 15.51
+  },
+  {
+    "ref": "desktop/light/11-space.png",
+    "actual": "desktop/light/11-space.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1409.59375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1473.59375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 260,
+        "width": 1304,
+        "height": 1020.796875,
+        "top": 260,
+        "right": 1544,
+        "bottom": 1280.796875,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 151275,
+    "rgbDelta": 17.52
+  },
+  {
+    "ref": "desktop/light/12-recovery.png",
+    "actual": "desktop/light/12-recovery.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1334.796875,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1398.796875,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 260,
+        "width": 1304,
+        "height": 1020.796875,
+        "top": 260,
+        "right": 1544,
+        "bottom": 1280.796875,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 153373,
+    "rgbDelta": 15.96
+  },
+  {
+    "ref": "desktop/light/13-history.png",
+    "actual": "desktop/light/13-history.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 2300.78125,
+        "top": 64,
+        "right": 1920,
+        "bottom": 2364.78125,
+        "left": 210
+      },
+      "viewport": {
+        "x": 502,
+        "y": 1293.1875,
+        "width": 1062,
+        "height": 652.75,
+        "top": 1293.1875,
+        "right": 1564,
+        "bottom": 1945.9375,
+        "left": 502
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 126949,
+    "rgbDelta": 3.59
+  },
+  {
+    "ref": "desktop/light/14-experiment.png",
+    "actual": "desktop/light/14-experiment.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1510.796875,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1574.796875,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 387,
+        "width": 1304,
+        "height": 951.796875,
+        "top": 387,
+        "right": 1544,
+        "bottom": 1338.796875,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 114747,
+    "rgbDelta": 2.7
+  },
+  {
+    "ref": "desktop/light/15-analysis.png",
+    "actual": "desktop/light/15-analysis.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 3427.328125,
+        "top": 64,
+        "right": 1920,
+        "bottom": 3491.328125,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 2421.53125,
+        "width": 1304,
+        "height": 951.796875,
+        "top": 2421.53125,
+        "right": 1544,
+        "bottom": 3373.328125,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 142005,
+    "rgbDelta": 3.22
+  },
+  {
+    "ref": "desktop/light/16-compare.png",
+    "actual": "desktop/light/16-compare.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 4479.859375,
+        "top": 64,
+        "right": 1920,
+        "bottom": 4543.859375,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 3474.0625,
+        "width": 1304,
+        "height": 951.796875,
+        "top": 3474.0625,
+        "right": 1544,
+        "bottom": 4425.859375,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 146221,
+    "rgbDelta": 3.37
+  },
+  {
+    "ref": "desktop/light/17-replay.png",
+    "actual": "desktop/light/17-replay.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 5116.640625,
+        "top": 64,
+        "right": 1920,
+        "bottom": 5180.640625,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 4092.84375,
+        "width": 1304,
+        "height": 969.796875,
+        "top": 4092.84375,
+        "right": 1544,
+        "bottom": 5062.640625,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 139547,
+    "rgbDelta": 9.45
+  },
+  {
+    "ref": "desktop/light/18-export.png",
+    "actual": "desktop/light/18-export.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 5116.640625,
+        "top": 64,
+        "right": 1920,
+        "bottom": 5180.640625,
+        "left": 210
+      },
+      "viewport": {
+        "x": 240,
+        "y": 4092.84375,
+        "width": 1304,
+        "height": 969.796875,
+        "top": 4092.84375,
+        "right": 1544,
+        "bottom": 5062.640625,
+        "left": 240
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 141478,
+    "rgbDelta": 10.44
+  },
+  {
+    "ref": "desktop/light/19-library.png",
+    "actual": "desktop/light/19-library.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 2118.015625,
+        "top": 64,
+        "right": 1920,
+        "bottom": 2182.015625,
+        "left": 210
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 236374,
+    "rgbDelta": 4.12
+  },
+  {
+    "ref": "desktop/light/20-settings.png",
+    "actual": "desktop/light/20-settings.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "main": {
+        "x": 210,
+        "y": 64,
+        "width": 1710,
+        "height": 1016,
+        "top": 64,
+        "right": 1920,
+        "bottom": 1080,
+        "left": 210
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 93131,
+    "rgbDelta": 3.3
+  },
+  {
+    "ref": "mobile/light/01-home.png",
+    "actual": "mobile/light/01-home.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1167.234375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1224.234375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 13,
+        "y": 384.234375,
+        "width": 364,
+        "height": 210,
+        "top": 384.234375,
+        "right": 377,
+        "bottom": 594.234375,
+        "left": 13
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 43326,
+    "rgbDelta": 18.58
+  },
+  {
+    "ref": "mobile/light/02-projects.png",
+    "actual": "mobile/light/02-projects.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 104,
+        "width": 390,
+        "height": 1141.9375,
+        "top": 104,
+        "right": 390,
+        "bottom": 1245.9375,
+        "left": 0
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 58034,
+    "rgbDelta": 10.05
+  },
+  {
+    "ref": "mobile/light/03-vehicle.png",
+    "actual": "mobile/light/03-vehicle.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1124.875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1181.875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 467.796875,
+        "width": 366,
+        "height": 420.078125,
+        "top": 467.796875,
+        "right": 378,
+        "bottom": 887.875,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 52687,
+    "rgbDelta": 9.59
+  },
+  {
+    "ref": "mobile-details/light/03-vehicle.png",
+    "actual": "mobile-details/light/03-vehicle.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1124.875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1181.875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 467.796875,
+        "width": 366,
+        "height": 420.078125,
+        "top": 467.796875,
+        "right": 378,
+        "bottom": 887.875,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": {
+        "x": 12,
+        "y": 156.8125,
+        "width": 366,
+        "height": 675.1875,
+        "top": 156.8125,
+        "right": 378,
+        "bottom": 832,
+        "left": 12
+      }
+    },
+    "bytes": 42434,
+    "rgbDelta": 13.65
+  },
+  {
+    "ref": "mobile/light/04-parts.png",
+    "actual": "mobile/light/04-parts.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1124.875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1181.875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 467.796875,
+        "width": 366,
+        "height": 420.078125,
+        "top": 467.796875,
+        "right": 378,
+        "bottom": 887.875,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 52936,
+    "rgbDelta": 9.6
+  },
+  {
+    "ref": "mobile/light/05-section.png",
+    "actual": "mobile/light/05-section.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1458.875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1515.875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 467.796875,
+        "width": 366,
+        "height": 754.078125,
+        "top": 467.796875,
+        "right": 378,
+        "bottom": 1221.875,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 53945,
+    "rgbDelta": 9.17
+  },
+  {
+    "ref": "mobile/light/06-physics.png",
+    "actual": "mobile/light/06-physics.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 74.59375,
+        "width": 390,
+        "height": 1193.734375,
+        "top": 74.59375,
+        "right": 390,
+        "bottom": 1268.328125,
+        "left": 0
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 50841,
+    "rgbDelta": 7.57
+  },
+  {
+    "ref": "mobile/light/07-environment.png",
+    "actual": "mobile/light/07-environment.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 74.59375,
+        "width": 390,
+        "height": 1056.546875,
+        "top": 74.59375,
+        "right": 390,
+        "bottom": 1131.140625,
+        "left": 0
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 46801,
+    "rgbDelta": 10.74
+  },
+  {
+    "ref": "mobile/light/08-spaceport.png",
+    "actual": "mobile/light/08-spaceport.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1257.671875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1314.671875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 846.875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1176.671875,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 45844,
+    "rgbDelta": 23.36
+  },
+  {
+    "ref": "mobile-details/light/08-spaceport.png",
+    "actual": "mobile-details/light/08-spaceport.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1257.671875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1314.671875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 846.875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1176.671875,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": {
+        "x": 12,
+        "y": 156.8125,
+        "width": 366,
+        "height": 675.1875,
+        "top": 156.8125,
+        "right": 378,
+        "bottom": 832,
+        "left": 12
+      }
+    },
+    "bytes": 38852,
+    "rgbDelta": 12.66
+  },
+  {
+    "ref": "mobile/light/09-control.png",
+    "actual": "mobile/light/09-control.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1371.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1428.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 890.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1220.34375,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 41996,
+    "rgbDelta": 25.74
+  },
+  {
+    "ref": "mobile/light/10-cameras.png",
+    "actual": "mobile/light/10-cameras.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1481.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1538.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 1000.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1330.34375,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 43506,
+    "rgbDelta": 25.21
+  },
+  {
+    "ref": "mobile-details/light/10-cameras.png",
+    "actual": "mobile-details/light/10-cameras.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1481.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1538.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 1000.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1330.34375,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": {
+        "x": 12,
+        "y": 411,
+        "width": 366,
+        "height": 421,
+        "top": 411,
+        "right": 378,
+        "bottom": 832,
+        "left": 12
+      }
+    },
+    "bytes": 34156,
+    "rgbDelta": 24.7
+  },
+  {
+    "ref": "mobile/light/11-space.png",
+    "actual": "mobile/light/11-space.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1371.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1428.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 890.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1220.34375,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 41829,
+    "rgbDelta": 35.41
+  },
+  {
+    "ref": "mobile/light/12-recovery.png",
+    "actual": "mobile/light/12-recovery.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1371.34375,
+        "top": 57,
+        "right": 390,
+        "bottom": 1428.34375,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 329.796875,
+        "width": 366,
+        "height": 890.546875,
+        "top": 329.796875,
+        "right": 378,
+        "bottom": 1220.34375,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 42596,
+    "rgbDelta": 25.81
+  },
+  {
+    "ref": "mobile/light/13-history.png",
+    "actual": "mobile/light/13-history.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1966.0625,
+        "top": 57,
+        "right": 390,
+        "bottom": 2023.0625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 1394.984375,
+        "width": 366,
+        "height": 420.078125,
+        "top": 1394.984375,
+        "right": 378,
+        "bottom": 1815.0625,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 51626,
+    "rgbDelta": 6.91
+  },
+  {
+    "ref": "mobile/light/14-experiment.png",
+    "actual": "mobile/light/14-experiment.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 1627.671875,
+        "top": 57,
+        "right": 390,
+        "bottom": 1684.671875,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 501.796875,
+        "width": 366,
+        "height": 856.875,
+        "top": 501.796875,
+        "right": 378,
+        "bottom": 1358.671875,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 52107,
+    "rgbDelta": 8.58
+  },
+  {
+    "ref": "mobile/light/15-analysis.png",
+    "actual": "mobile/light/15-analysis.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 4622.203125,
+        "top": 57,
+        "right": 390,
+        "bottom": 4679.203125,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 3614.328125,
+        "width": 366,
+        "height": 856.875,
+        "top": 3614.328125,
+        "right": 378,
+        "bottom": 4471.203125,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 53949,
+    "rgbDelta": 7.25
+  },
+  {
+    "ref": "mobile/light/16-compare.png",
+    "actual": "mobile/light/16-compare.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6207.265625,
+        "top": 57,
+        "right": 390,
+        "bottom": 6264.265625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 5199.390625,
+        "width": 366,
+        "height": 856.875,
+        "top": 5199.390625,
+        "right": 378,
+        "bottom": 6056.265625,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 53105,
+    "rgbDelta": 6.92
+  },
+  {
+    "ref": "mobile/light/17-replay.png",
+    "actual": "mobile/light/17-replay.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6758.515625,
+        "top": 57,
+        "right": 390,
+        "bottom": 6815.515625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 5732.640625,
+        "width": 366,
+        "height": 874.875,
+        "top": 5732.640625,
+        "right": 378,
+        "bottom": 6607.515625,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 52473,
+    "rgbDelta": 19.79
+  },
+  {
+    "ref": "mobile/light/18-export.png",
+    "actual": "mobile/light/18-export.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6080.515625,
+        "top": 57,
+        "right": 390,
+        "bottom": 6137.515625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 5054.640625,
+        "width": 366,
+        "height": 874.875,
+        "top": 5054.640625,
+        "right": 378,
+        "bottom": 5929.515625,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 54501,
+    "rgbDelta": 18.48
+  },
+  {
+    "ref": "mobile-details/light/18-export.png",
+    "actual": "mobile-details/light/18-export.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6080.515625,
+        "top": 57,
+        "right": 390,
+        "bottom": 6137.515625,
+        "left": 0
+      },
+      "viewport": {
+        "x": 12,
+        "y": 5054.640625,
+        "width": 366,
+        "height": 874.875,
+        "top": 5054.640625,
+        "right": 378,
+        "bottom": 5929.515625,
+        "left": 12
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": {
+        "x": 12,
+        "y": 156.8125,
+        "width": 366,
+        "height": 675.1875,
+        "top": 156.8125,
+        "right": 378,
+        "bottom": 832,
+        "left": 12
+      }
+    },
+    "bytes": 52345,
+    "rgbDelta": 11.8
+  },
+  {
+    "ref": "mobile/light/19-library.png",
+    "actual": "mobile/light/19-library.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 6862.4375,
+        "top": 57,
+        "right": 390,
+        "bottom": 6919.4375,
+        "left": 0
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 50740,
+    "rgbDelta": 7.7
+  },
+  {
+    "ref": "mobile/light/20-settings.png",
+    "actual": "mobile/light/20-settings.jpg",
+    "notes": [],
+    "metrics": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "main": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 788,
+        "top": 57,
+        "right": 390,
+        "bottom": 845,
+        "left": 0
+      },
+      "theme": "rgb(242, 244, 247)",
+      "dialog": null
+    },
+    "bytes": 55478,
+    "rgbDelta": 8.99
+  }
+]

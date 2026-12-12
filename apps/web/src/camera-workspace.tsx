@@ -1,3 +1,5 @@
+import { useProductScreen } from "./product-screen";
+import { ProductInspector } from "./product-inspector";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { cameraLimits, cameraModes, cameraPixels, cameraTargets, defaultCamera, removeCameraPreset, resolveCamera,
@@ -126,7 +128,8 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
   const [cache] = useState(() => new CameraProjectionCache());
   const [intents, setIntents] = useState<readonly CameraIntent[]>(() => initialState?.intents ?? Array.from({ length: cameraLimits.views }, (_, i) =>
     defaultCamera("camera-" + (i + 1), i === 0 ? settings.view : views[(i - 1) % views.length]!, context.frame)));
-  const [count, setCount] = useState(() => initialState?.count ?? 1);
+  const screen = useProductScreen();
+  const [count, setCount] = useState(() => initialState?.count ?? (screen === "cameras" ? cameraLimits.views : 1));
   const [active, setActive] = useState(0);
   const [statuses, setStatuses] = useState<readonly Status[]>(Array<Status>(cameraLimits.views).fill("loading"));
   const renderers = useRef<(CanvasRenderer | null)[]>(Array<CanvasRenderer | null>(cameraLimits.views).fill(null));
@@ -223,8 +226,9 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
         changed={changed} report={report} register={register} unavailable={unavailable} overlay={overlay} />)}
     </div>
     <p id={helpId} className="help">{help}{anyReady && <> {ui("viewHelp")}</>}</p>
-    <details className="camera-controls">
+    <details className="camera-controls" open={screen === "cameras" || undefined}>
       <summary>{text("cameras")}</summary>
+      <ProductInspector locale={locale} name={text("presetMode")} sheet={screen === "cameras"}>
       <div className="camera-inputs">
         <label>{text("count")}<select value={count} onChange={event => {
           const next = Number(event.currentTarget.value);
@@ -277,6 +281,7 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
           </div>
         </details>
       </div>
+      </ProductInspector>
     </details>
     <LiveCaptureDetails locale={locale} available={ready} supportsLayout={amount > 1}
       sources={all => [...(grid.current?.querySelectorAll<HTMLCanvasElement>(all ? "canvas" : "[data-active-camera=true] canvas") ?? [])]

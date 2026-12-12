@@ -1,0 +1,344 @@
+/* M1 v1 runtime tokens from the approved design. Review assets stay outside the application. */
+:root[data-product-screen] {
+  --rl-background: #111827;
+  --rl-surface: #1b2434;
+  --rl-panel: #172131;
+  --rl-raised: #233249;
+  --rl-canvas: #111b2a;
+  --rl-text: #f3f6fc;
+  --rl-muted: #b7c5d9;
+  --rl-line: #41516a;
+  --rl-control: #7f90aa;
+  --rl-accent: #8cc4ff;
+  --rl-accent-text: #11233b;
+  --rl-success: #74dab3;
+  --rl-warning: #ffd288;
+  --rl-error: #ffa5a5;
+  --rl-header: 64px;
+  --rl-rail: 210px;
+  --rl-padding: 30px;
+  --rl-gap: 16px;
+  --rl-inspector: 330px;
+  --rl-radius: 8px;
+  --rl-panel-radius: 12px;
+  --rl-duration: 160ms;
+  color-scheme: dark;
+}
+:root[data-product-screen][data-product-theme="light"],
+:root[data-product-screen]:has(main[data-theme="light"]:not([hidden])) {
+  --rl-background: #f2f4f7;
+  --rl-surface: #ffffff;
+  --rl-panel: #f8fafc;
+  --rl-raised: #e6edf5;
+  --rl-canvas: #edf3f9;
+  --rl-text: #182234;
+  --rl-muted: #45556c;
+  --rl-line: #c8d3df;
+  --rl-control: #65748b;
+  --rl-accent: #13579b;
+  --rl-accent-text: #ffffff;
+  --rl-success: #0e6247;
+  --rl-warning: #754500;
+  --rl-error: #a62b38;
+  color-scheme: light;
+}
+[data-product-screen] *, [data-product-screen] *::before, [data-product-screen] *::after { box-sizing: border-box; }
+[data-product-screen] body {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  background: var(--rl-background);
+  color: var(--rl-text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+[data-product-screen] body > :not(#site-shell) { margin-inline-start: var(--rl-rail); min-width: 0; }
+[data-product-screen] main:not([hidden]) {
+  --page: var(--rl-background);
+  --panel: var(--rl-surface);
+  --text: var(--rl-text);
+  --muted: var(--rl-muted);
+  --accent: var(--rl-accent);
+  --edge: var(--rl-control);
+  --background: var(--rl-background);
+  --hairline: var(--rl-line);
+  --line: var(--rl-control);
+  --on-accent: var(--rl-accent-text);
+  --success: var(--rl-success);
+  --warning: var(--rl-warning);
+  --error: var(--rl-error);
+  color-scheme: inherit;
+  color: var(--rl-text);
+  background: var(--rl-background);
+  max-width: none;
+  min-height: calc(100vh - var(--rl-header));
+  margin: 0;
+  padding: 24px var(--rl-padding) 48px;
+}
+[data-product-screen] main[hidden] { display: none; }
+[data-product-screen] main > :is(.page-header,.workspace,.experiment-panel,.project-library,.analysis-entry,.project-home,.masthead,.review-nav) {
+  max-width: none;
+}
+[data-product-screen] main h1 { font-size: clamp(24px, 3vw, 30px); line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+[data-product-screen] main h2 { font-size: 21px; line-height: 1.3; }
+[data-product-screen] main :is(.help,.intro,.model-id) { color: var(--rl-muted); }
+[data-product-screen] nav a, [data-product-screen] main a, [data-product-screen] .site-tools a { color: var(--rl-accent); }
+[data-product-screen] main :is(.viewport-panel,.inspector,.experiment-panel,.panel,.analysis-section,.replay-player,.project-library,.science-entry,.product-card) {
+  border: 1px solid var(--rl-line);
+  border-radius: var(--rl-panel-radius);
+  background: var(--rl-surface);
+  min-width: 0;
+}
+[data-product-screen] main .viewport { background: var(--rl-canvas); border-color: var(--rl-line); }
+[data-product-screen] main :is(button,select,input:not([type="checkbox"],[type="range"],[type="radio"],[type="file"]),textarea),
+[data-product-screen] #site-shell button {
+  font: 500 14px/1.4 system-ui,sans-serif;
+  border: 1px solid var(--rl-control);
+  border-radius: var(--rl-radius);
+  color: var(--rl-text);
+  background: var(--rl-panel);
+  min-height: 44px;
+  padding: 6px 12px;
+  max-width: 100%;
+  transition: border-color var(--rl-duration), background-color var(--rl-duration);
+}
+[data-product-screen] main button.primary {
+  border-color: var(--rl-accent);
+  background: var(--rl-accent);
+  color: var(--rl-accent-text);
+  font-weight: 650;
+}
+[data-product-screen] :is(button,select):disabled { opacity: .68; cursor: not-allowed; }
+[data-product-screen] :is(button:not(:disabled),.product-rail a,.product-bottom a):hover { border-color: var(--rl-accent); }
+[data-product-screen] :is(button:not(:disabled),.product-rail a,.product-bottom a):active { box-shadow: inset 0 0 0 2px var(--rl-accent); }
+[data-product-screen] :is(button[aria-pressed="true"],a[aria-current="page"],.product-rail a[data-group-active="true"]) {
+  border-color: var(--rl-accent);
+  background: var(--rl-raised);
+  color: var(--rl-accent);
+}
+[data-product-screen] :focus-visible { outline: 2px solid var(--rl-accent); outline-offset: 2px; }
+[data-product-screen] main :is([role="alert"],[aria-invalid="true"]) { color: var(--rl-error); }
+[data-product-screen] main :is(.warning,.error-summary) { background: var(--rl-panel); color: var(--rl-warning); }
+[data-product-screen] main :is(.facts dd,td,output) { font-variant-numeric: tabular-nums; }
+
+[data-product-screen] .site-tools {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: var(--rl-header);
+  margin: 0;
+  max-width: none;
+  padding: 6px 16px;
+  gap: 8px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--rl-line);
+  border-radius: 0;
+  background: var(--rl-surface);
+  color: var(--rl-text);
+}
+[data-product-screen] #site-shell { position: sticky; top: 0; z-index: 12; }
+.product-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; flex: 0 0 calc(var(--rl-rail) - 32px); }
+.product-brand svg { background: var(--rl-accent); color: var(--rl-accent-text); border-radius: 8px; padding: 6px; width: 32px; height: 32px; flex: none; }
+.product-connection { color: var(--rl-warning); font-size: 13px; margin-inline-start: auto; }
+.product-connection[data-connected="true"] { color: var(--rl-success); }
+.product-project { min-width: 0; display: grid; overflow-wrap: anywhere; }
+.product-project small { color: var(--rl-muted); }
+.product-theme-toggle { display: inline-flex; align-items: center; gap: 8px; }
+[data-product-screen] .site-tools details { flex: 0 1 auto; border: 0; padding: 0; }
+[data-product-screen] .site-tools .offline-tools {
+  position: absolute;
+  z-index: 15;
+  inset: 100% 16px auto auto;
+  width: min(480px, calc(100vw - 32px));
+  padding: 16px;
+  background: var(--rl-panel);
+  border: 1px solid var(--rl-line);
+  border-radius: var(--rl-panel-radius);
+}
+[data-product-screen="settings"] .site-tools .offline-tools { position: fixed; inset: calc(var(--rl-header) + 92px) var(--rl-padding) auto auto; }
+.product-rail, .product-bottom {
+  background: var(--rl-panel);
+  border: 1px solid var(--rl-line);
+  display: flex;
+  padding: 12px;
+  gap: 4px;
+}
+.product-rail {
+  position: fixed;
+  inset: var(--rl-header) auto 0 0;
+  width: var(--rl-rail);
+  overflow: auto;
+  flex-direction: column;
+  border-width: 0 1px 0 0;
+}
+.product-rail a, .product-bottom a, .product-sheet a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--rl-radius);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.product-rail svg, .product-sheet svg { flex: none; }
+.product-subnav { display: grid; padding-inline-start: 12px; font-size: 13px; }
+.product-bottom { display: none; }
+dialog.product-sheet {
+  color: var(--rl-text);
+  background: var(--rl-background);
+  border: 1px solid var(--rl-line);
+  border-radius: var(--rl-panel-radius);
+  max-height: min(80dvh, 680px);
+  max-width: min(760px, calc(100vw - 24px));
+  overflow: auto;
+  padding: 16px;
+  margin: auto auto 12px;
+  width: 100%;
+}
+.product-sheet::backdrop { background: #050a14b8; }
+.product-sheet > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.product-sheet > nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.product-sheet > nav a { background: var(--rl-panel); border-color: var(--rl-line); }
+
+[data-product-screen] .review .workspace { grid-template-columns: minmax(0, 1fr) minmax(230px, var(--rl-inspector)); gap: var(--rl-gap); }
+[data-product-screen] .product-home { display: grid; gap: 24px; }
+.product-hero {
+  background: var(--rl-surface);
+  border: 1px solid var(--rl-line);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  overflow: hidden;
+}
+.product-hero > div:first-child { padding: clamp(16px, 4vw, 48px); }
+.product-hero p { color: var(--rl-muted); }
+.product-hero .viewport-panel { border: 0; background: var(--rl-canvas); border-radius: 0; }
+.product-hero-view { position: relative; min-height: 210px; }
+.product-hero-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.product-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+.product-actions a { min-height: 44px; display: inline-flex; align-items: center; }
+[data-product-screen] .product-actions .product-primary {
+  background: var(--rl-accent); color: var(--rl-accent-text); padding: 8px 16px; border-radius: 8px; text-decoration: none;
+}
+.product-diagnostics { margin-block: 24px; }
+.product-inspector[open] { position: static; margin: 0; width: 100%; max-width: none; color: inherit; padding: 0; }
+[data-product-screen] .product-inspector-trigger { grid-column: 1 / -1; }
+[data-product-screen] .assembly-library, [data-product-screen] .assembly-properties { min-width: 0; }
+[data-product-screen] .experiment-review[data-analysis-workspace="true"] .analysis-entry,
+[data-product-screen="history"] .vehicle-journal { margin-block: 0 var(--rl-gap); }
+[data-product-screen] .experiment-review[data-analysis-workspace="true"],
+[data-product-screen="history"] .vehicle-review:not([hidden]) { display: flex; flex-direction: column; }
+[data-product-screen] .experiment-review[data-analysis-workspace="true"] .analysis-entry { order: -1; }
+[data-product-screen="history"] .vehicle-review .vehicle-journal { order: -1; }
+[data-product-screen] .experiment-review[data-analysis-workspace="true"] .page-header,
+[data-product-screen="history"] .vehicle-review .page-header { order: -2; margin-inline: 0; }
+[data-product-screen] .experiment-review[data-analysis-workspace="true"] > .experiment-panel,
+[data-product-screen] .experiment-review[data-analysis-workspace="true"] > .workspace,
+[data-product-screen="history"] .vehicle-review > :is(.experiment-panel,.workspace) { margin-inline: 0; }
+[data-product-screen="analysis"] .analysis-section table,
+[data-product-screen="compare"] .analysis-section table { font-variant-numeric: tabular-nums; }
+[data-product-screen] .analysis-properties,
+[data-product-screen] .analysis-visuals { min-width: 0; }
+[data-product-screen="analysis"] .analysis-filters,
+[data-product-screen="compare"] .analysis-filters { margin-block: 8px; }
+@media (min-width: 1201px) {
+  :is([data-product-screen="analysis"],[data-product-screen="compare"]) .analysis-observation {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) var(--rl-inspector);
+    grid-template-areas: "visuals properties";
+    gap: var(--rl-gap);
+    align-items: start;
+  }
+  :is([data-product-screen="analysis"],[data-product-screen="compare"]) .analysis-properties {
+    grid-area: properties;
+    border: 1px solid var(--rl-line);
+    border-radius: var(--rl-panel-radius);
+    background: var(--rl-panel);
+    padding: 12px;
+  }
+  :is([data-product-screen="analysis"],[data-product-screen="compare"]) .analysis-properties .analysis-controls label { width: 100%; }
+  :is([data-product-screen="analysis"],[data-product-screen="compare"]) .analysis-visuals {
+    grid-area: visuals;
+    border: 1px solid var(--rl-line);
+    border-radius: var(--rl-panel-radius);
+    padding: 12px;
+  }
+}
+
+@media (min-width: 1440px) {
+  [data-product-screen] .vehicle-review .workspace {
+    grid-template-columns: minmax(0,246px) minmax(0,1fr) minmax(0,310px);
+  }
+  [data-product-screen] .vehicle-review .product-inspector[open] { display: contents; }
+  [data-product-screen] .vehicle-review :is(.assembly-library,.assembly-properties) {
+    grid-row: 1; border: 1px solid var(--rl-line); border-radius: var(--rl-panel-radius);
+    background: var(--rl-surface);
+  }
+  [data-product-screen] .vehicle-review .assembly-library { grid-column: 1; }
+  [data-product-screen] .vehicle-review .viewport-panel { grid-column: 2; grid-row: 1; }
+  [data-product-screen] .vehicle-review .assembly-properties { grid-column: 3; }
+  [data-product-screen] .vehicle-review .viewport { height: clamp(300px,47.2vh,620px); }
+  [data-product-screen] .vehicle-review .assembly-library .part-library { min-height: 295px; }
+}
+.product-home .product-cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--rl-gap); }
+.product-card { display: flex; align-items: center; min-height: 72px; padding: 12px; gap: 8px; font-weight: 650; overflow-wrap: anywhere; }
+[data-product-screen="projects"] .project-home { min-height: 50vh; }
+[data-product-screen="settings"] .product-home { padding-inline-end: min(500px, 45vw); }
+#product-settings-offline { display: block; font-weight: 400; margin-block: 24px; }
+[data-product-screen] .product-home[hidden] { display: none; }
+
+@media (max-width: 1200px) {
+  :root[data-product-screen] { --rl-rail: 162px; --rl-padding: 16px; --rl-inspector: 286px; }
+  .product-home .product-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+  :root[data-product-screen] { --rl-rail: 0px; --rl-padding: 12px; }
+  .product-rail { display: none; }
+  .product-bottom { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); padding: 3px 8px; position: fixed; inset: auto 0 0; min-height: 62px; }
+  .product-bottom a, [data-product-screen] .product-bottom button { flex-direction: column; justify-content: center; align-items: center; min-width: 0; gap: 1px; padding: 2px 3px; text-align: center; font-size: 11px; overflow-wrap: anywhere; }
+  [data-product-screen] main:not([hidden]) { padding-bottom: 78px; }
+  .product-brand { flex-basis: auto; min-width: 0; }
+}
+@media (max-width: 640px) {
+  :root[data-product-screen] { --rl-header: 56px; }
+  [data-product-screen] .site-tools { padding-inline: 10px; gap: 3px 8px; position: relative; }
+  [data-product-screen] .site-tools > a { position: absolute; clip-path: inset(50%); }
+  [data-product-screen] .site-tools > a:focus-visible { clip-path: none; position: static; }
+  [data-product-screen] .site-tools summary { font-size: 13px; white-space: normal; }
+  [data-product-screen] #site-shell .product-theme-toggle { padding: 0 8px; min-width: 44px; justify-content: center; }
+  .product-theme-toggle > [aria-hidden] { font-size: 18px; }
+  .product-theme-caption { display: none; }
+  .product-brand span { max-width: 96px; line-height: 1.1; }
+  .product-connection { display: none; }
+  [data-product-screen] .review .workspace, .product-hero { grid-template-columns: minmax(0,1fr); }
+  [data-product-screen] .vehicle-review[data-product-assembly] { padding-top: 12px; }
+  .vehicle-review[data-product-assembly] .page-header { margin-bottom: 12px; }
+  .vehicle-review[data-product-assembly] .page-header .intro { margin-top: 4px; }
+  .vehicle-review[data-product-assembly] .page-preferences { gap: 6px; }
+  .vehicle-review[data-product-assembly] .page-preferences > * { font-size: 13px; }
+  .vehicle-review[data-product-assembly] .rocket-actions { padding: 5px; margin-bottom: 8px; }
+  .vehicle-review[data-product-assembly] .rocket-actions > .editor-actions,
+  .vehicle-review[data-product-assembly] .view-toolbar,
+  .vehicle-review[data-product-assembly] .view-toolbar .zoom-controls {
+    flex-wrap: nowrap;
+  }
+  .vehicle-review[data-product-assembly] :is(.rocket-actions > .editor-actions,.view-toolbar) {
+    overflow-x: auto;
+    padding: 5px;
+    margin: 0;
+    scrollbar-width: thin;
+  }
+  .vehicle-review[data-product-assembly] :is(.rocket-actions > .editor-actions,.view-toolbar,.view-toolbar .zoom-controls) > * { flex: 0 0 auto; }
+  .vehicle-review[data-product-assembly] .rocket-actions > details { padding-block: 0; }
+  .vehicle-review[data-product-assembly] .viewport { height: clamp(230px,32dvh,310px); }
+  [data-product-screen="settings"] .product-home { padding-inline-end: 0; }
+  [data-product-screen="settings"] .site-tools .offline-tools { position: static; }
+  [data-product-screen="settings"] .site-tools { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-product-screen] { --rl-duration: 0ms; }
+}

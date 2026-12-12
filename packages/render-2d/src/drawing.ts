@@ -10,8 +10,8 @@ import type { SpaceportDrawing } from "./launch-drawing";
 import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
 
 const palettes = {
-  dark: { background: "#111827", grid: "#2E3D54", text: "#F3F6FC", axis: "#B7C5D9", primary: "#8CC4FF", secondary: "#74DAB3" },
-  light: { background: "#F2F4F7", grid: "#CBD4E0", text: "#182234", axis: "#45556C", primary: "#13579B", secondary: "#0E6247" },
+  dark: { background: "#111B2A", grid: "#29384D", text: "#F3F6FC", axis: "#B7C5D9", primary: "#8CC4FF", secondary: "#74DAB3" },
+  light: { background: "#EDF3F9", grid: "#D8E2ED", text: "#182234", axis: "#45556C", primary: "#13579B", secondary: "#0E6247" },
 };
 const positiveAxes = ["x", "y", "z"] as const;
 
