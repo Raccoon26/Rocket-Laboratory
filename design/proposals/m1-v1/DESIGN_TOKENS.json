@@ -1,0 +1,105 @@
+{
+  "status": "PROPOSED_NOT_APPROVED",
+  "version": "m1-v1",
+  "color": {
+    "dark": {
+      "background": "#111827",
+      "surface": "#1B2434",
+      "panel": "#172131",
+      "raised": "#233249",
+      "canvas": "#111B2A",
+      "text": "#F3F6FC",
+      "muted": "#B7C5D9",
+      "line": "#41516A",
+      "control": "#7F90AA",
+      "accent": "#8CC4FF",
+      "accentText": "#11233B",
+      "success": "#74DAB3",
+      "warning": "#FFD288",
+      "error": "#FFA5A5",
+      "grid": "#29384D"
+    },
+    "light": {
+      "background": "#F2F4F7",
+      "surface": "#FFFFFF",
+      "panel": "#F8FAFC",
+      "raised": "#E6EDF5",
+      "canvas": "#EDF3F9",
+      "text": "#182234",
+      "muted": "#45556C",
+      "line": "#C8D3DF",
+      "control": "#65748B",
+      "accent": "#13579B",
+      "accentText": "#FFFFFF",
+      "success": "#0E6247",
+      "warning": "#754500",
+      "error": "#A62B38",
+      "grid": "#D8E2ED"
+    }
+  },
+  "typography": {
+    "family": "system sans-serif + installed CJK fallback; no bundled or remote fonts",
+    "base": 16,
+    "heading": 30,
+    "section": 21,
+    "control": 14,
+    "secondary": 13,
+    "lineHeight": 1.5,
+    "numeric": "tabular-nums"
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "radii": {
+    "control": 8,
+    "panel": 12,
+    "hero": 16
+  },
+  "layout": {
+    "desktopReference": [
+      1920,
+      1080
+    ],
+    "mobileReference": [
+      390,
+      844
+    ],
+    "headerDesktop": 64,
+    "navigationDesktop": 210,
+    "partsPanel": 246,
+    "inspectorWithParts": 310,
+    "inspector": 330,
+    "gap": 16,
+    "pagePaddingDesktop": 30,
+    "breakpoints": [
+      640,
+      900,
+      1200,
+      1440
+    ],
+    "mobileHeader": 56,
+    "mobileNav": 62,
+    "mobilePrimaryTarget": 44,
+    "desktopPrimaryTarget": 44,
+    "mobileDetail": "modal bottom sheet; must support focus restore and keyboard"
+  },
+  "motion": {
+    "proposedDurationMs": [
+      100,
+      160,
+      200
+    ],
+    "reducedMotion": "disable nonessential transitions",
+    "scientificState": "never coupled to animation"
+  },
+  "quality": {
+    "visualOnly": true,
+    "noRemoteAssets": true,
+    "doNotBundleReferenceFiles": true
+  }
+}
