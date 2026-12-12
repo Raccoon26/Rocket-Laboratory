@@ -13,6 +13,7 @@ import { uiText } from "@rocket-laboratory/i18n/ui";
 import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import { translate } from "@rocket-laboratory/i18n/locale";
 import { replayText } from "@rocket-laboratory/i18n/replay";
+import { offlineText } from "@rocket-laboratory/i18n/offline";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { AnalysisPlot } from "./analysis-plot";
 import { useAnalysisRecords } from "./analysis-session";
@@ -49,6 +50,7 @@ function RecordDetails({ run, peer, locale, report = false }: { run: AnalysisRun
   const scope = modelScopes[run.input.profile as keyof typeof modelScopes];
   return <div data-analysis-record={run.id}>
     <h4>{experimentText(locale, run.input.profile)}</h4>
+    {!report && <p><a href={"./science-library.html#model=" + encodeURIComponent(run.input.modelId)}>{offlineText(locale)("library")}</a></p>}
     <dl>
       <dt>{text("run")}</dt><dd>{run.id}</dd>
       <dt>{text("runId")}</dt><dd>{run.runId ?? text("missing")}</dd>

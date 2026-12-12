@@ -47,6 +47,7 @@ import { VehicleQuantityView, VehicleViewChooser, VehicleViewControls } from "./
 import { useVehicleHistory } from "./use-vehicle-history";
 import { ProjectProvider, useProject, useProjectChange, useProjectLogos } from "./project-context";
 import { ProjectLibrary } from "./project-library";
+import { useOfflineActivity } from "./offline-activity";
 import "./render-check.css";
 import "./vehicle-check.css";
 
@@ -111,6 +112,7 @@ function VehicleReview() {
   const [multi, setMulti] = useState(false);
   const [destinationId, setDestination] = useState<string | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
+  useOfflineActivity(editor !== null);
   const [dirty, setDirty] = useState(false);
   const [preview, setPreview] = useState<VehicleDesign | null>(null);
   const [issue, setIssue] = useState<VehicleIssue | null>(null);

@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./offline": "./src/offline.ts",
+    "./science-library": "./src/science-library.ts",
     ".": "./src/foundation.ts",
     "./inputs": "./src/inputs.ts",
     "./experiments": "./src/experiments.ts",

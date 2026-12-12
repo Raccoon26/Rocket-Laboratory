@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useOfflineActivity } from "./offline-activity";
 import type { FormEvent, KeyboardEvent, PointerEvent } from "react";
 import { buildSpaceportScene, createSpaceport, daylights, facilityKinds, facilityRegistry, skies, spaceportLimits, terrains } from "@rocket-laboratory/contracts/spaceport";
 import type { Facility, FacilityKind, SpaceportEnvironment } from "@rocket-laboratory/contracts/spaceport";
@@ -120,6 +121,7 @@ export function SpaceportEditor({ history, update, available, active, locale, ch
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<"invalid" | "limit" | null>(null);
   const [preview, setPreview] = useState<SpaceportHistory["current"] | null>(null);
+  useOfflineActivity(active && (dirty || preview !== null));
   const drag = useRef<{ pointer: number; x: number; y: number; ids: readonly string[]; revision: number; canvas: HTMLCanvasElement } | null>(null);
   const frame = useRef<number | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);

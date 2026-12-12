@@ -31,6 +31,7 @@ test("adds, drags, edits and restores visual facilities with keyboard alternativ
   await expect(site(page)).toHaveAttribute("data-spaceport-revision", "2");
   await expect(editor(page).getByRole("checkbox", { name: /Launch platform/ })).toBeChecked();
   await button(page, "editor", "Move facilities in the view").click();
+  await viewport.scrollIntoViewIfNeeded();
   const bounds = (await viewport.boundingBox())!;
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();

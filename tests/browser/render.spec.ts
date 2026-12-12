@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { offlineText } from "@rocket-laboratory/i18n/offline";
 
 test.use({ locale: "ko-KR" });
 
@@ -109,6 +110,12 @@ test("preserves CPU results before and after Canvas initialization failure on a 
   await expect(page.getByLabel("실험 예제")).toHaveValue("constant-force");
   expect((await page.getByRole("button", { name: "실험 시작" }).boundingBox())!.y)
     .toBeLessThan((await viewport(page).boundingBox())!.y);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: offlineText("ko")("skip") })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: offlineText("ko")("library") })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".site-tools summary")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Rocket Laboratory" })).toBeFocused();
   const withCanvas = await run(page, "constant-force", "일정한 힘으로 밀기");

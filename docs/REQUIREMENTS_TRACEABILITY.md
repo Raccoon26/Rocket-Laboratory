@@ -23,12 +23,12 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-03-WEB | DEV-04, DEV-08, DEV-15 | 오프라인 및 네트워크 테스트 | CPU 2D에서 가져온 기록, 영상 및 내보내기 대체 경로를 로컬 실행한다. 오프라인 재시작은 DEV-16이다. [DEV-15 검증](DEV-15_COMPLETION.md) |
-| RL-03-ZERO | DEV-01, DEV-16, DEV-17 | 클린 프로필과 배포 비용 확인 | 필수 외부 서비스 없이 핵심 동선이 작동하고 비용 가정이 기록된다 |
-| RL-03-OFFLINE | DEV-16 | 연결 차단 후 새 탭과 재시작 시험 | 필수 2D 자산 및 로컬 기록이 오프라인에서 동작한다 |
+| RL-03-ZERO | DEV-01, DEV-16, DEV-17 | 클린 프로필과 배포 비용 확인 | 로컬 정적 빌드와 공개 인프라 비용 가정을 구분한다. [DEV-16](DEV-16_COMPLETION.md) |
+| RL-03-OFFLINE | DEV-16 | 버전별 자산 무결성·연결 차단·새 탭·재시작 | 필수 2D 앱과 로컬 기록의 새 탭 및 재시작을 검증한다. [DEV-16](DEV-16_COMPLETION.md) |
 | RL-03-2D-FIRST | DEV-17, DEV-18, DEV-23 | 마일스톤 의존성·통합 검증 | M1 단독 2D와 M2 공통 상태 전환이 각각 통과한다 |
 | RL-03-HARDWARE | DEV-04, DEV-04D, DEV-17, DEV-25 | CPU-only 및 GPU 실기기 시험 | GPU 안정성과 무관하게 핵심 CPU 실행 가능 |
 | RL-03-ACCURACY | DEV-03, DEV-17, DEV-25 | 표시 품질 변경 전후 비교 | DEV-13 수집 활성화 전후 승인 입력·결과 동등성을 검증했다. [DEV-13](DEV-13_COMPLETION.md) |
-| RL-03-PRIVACY | DEV-14, DEV-16, DEV-17 | 오프라인 및 요청 검사 | 사용자 값이 요청에 포함되지 않는다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
+| RL-03-PRIVACY | DEV-14, DEV-16, DEV-17 | 오프라인 및 요청 검사 | 프로젝트 프래그먼트와 앱 캐시의 정적 요청 범위를 확인한다. [DEV-14 저장](DEV-14_COMPLETION.md) · [DEV-16](DEV-16_COMPLETION.md) |
 | RL-03-CLAIMS | DEV-03, DEV-05, DEV-31 | 버전과 검증 근거 감사 | 미검증 범위가 명시되고 검증 완료로 표시되지 않는다 |
 
 ## 4. 물리 엔진
@@ -77,7 +77,7 @@
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-08-NUMERIC | DEV-07, DEV-16 | 언어별 정상·경계 입력 | 동등 입력은 같은 SI 값을 얻는다 |
+| RL-08-NUMERIC | DEV-07, DEV-16 | 언어별 정상·경계 입력 | 소수·지수·전각과 정규 SI, 온도차·각속도 검사를 연결한다. [DEV-16](DEV-16_COMPLETION.md) |
 | RL-08-FIELD | DEV-07 | 필드 계약·시각·접근성 시험 | 지원 필드가 메타데이터와 오류 메시지를 가진다 |
 | RL-08-UNITS | DEV-02, DEV-06, DEV-07 | 프로필 분리와 차원 왕복 | 저장값·범위를 유지한 표시 변환 |
 | RL-08-REJECT | DEV-07 | UI·Worker 오류 및 범위 밖 테스트 | 유효하지 않은 조건은 실행되지 않는다 |
@@ -119,7 +119,7 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-13-UX | DEV-00, DEV-07, DEV-08, DEV-09E, DEV-17 | 와이어프레임·단위 가독성 검토 | 주 화면이 핵심 조작과 관찰을 우선한다. DEV-09E는 기본·고급 모드, 키보드 전환, 360px 및 다섯 언어를 검증했다. [증거](DEV-09E_COMPLETION.md) |
-| RL-13-RESPONSIVE | DEV-00, DEV-08, DEV-16, DEV-17 | 대비·리플로우·보조 기기 및 기기 검토 | 양 테마 및 주요 동선이 확인된다 |
+| RL-13-RESPONSIVE | DEV-00, DEV-08, DEV-16, DEV-17 | 대비·리플로우·보조 기기 및 기기 검토 | 오프라인과 자료실의 키보드·리플로우를 기존 화면과 함께 검증한다. [DEV-16](DEV-16_COMPLETION.md) |
 | RL-13-VISUAL-RESTRAINT | DEV-00, DEV-17, DEV-25 | 화면 디자인·효과·표 데이터 검토 | 실험에 필요한 정보와 출처가 보이는 상태를 유지한다 |
 | RL-13-WIREFRAMES | DEV-00, DEV-01 | 8개 화면·토큰과 검토 시점 대조 | 사용자가 실제 UI 구현 전에 방향을 볼 수 있다 |
 
@@ -143,8 +143,8 @@
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-16-LANGUAGES | DEV-16 | 키 커버리지·용어·CJK 검토 | 다섯 표시 언어와 오프라인 기본 언어를 검증한다 |
-| RL-16-I18N | DEV-07, DEV-16 | 지역별 입력/표시·포맷 왕복 | 언어 변경 시 데이터 의미·단위가 유지된다 |
+| RL-16-LANGUAGES | DEV-16 | 키 커버리지·오프라인 언어 전환·CJK | 다섯 언어를 앱과 함께 보유하고 로컬 선택 상태를 유지한다. [DEV-16](DEV-16_COMPLETION.md) |
+| RL-16-I18N | DEV-07, DEV-16 | 지역별 입력·표시 및 포맷 왕복 | 언어 변경 전후의 정규 SI·계산 결과를 비교한다. [DEV-16](DEV-16_COMPLETION.md) |
 
 ## 17. 개발 로드맵
 
@@ -159,8 +159,8 @@
 | --- | --- | --- | --- |
 | RL-18-SCIENCE-GATES | DEV-03, DEV-05, DEV-17, DEV-31 | V1~V3 기준 및 참조 기록 | 기준과 범위가 검토되고 결과가 통과한다 |
 | RL-18-PARITY | DEV-04D, DEV-17, DEV-23, DEV-25 | V3~V4 교차 실행 | 지원 경로별 검증 결과를 보존한다 |
-| RL-18-ROBUSTNESS | DEV-04, DEV-07, DEV-14, DEV-16, DEV-17 | V2·V5 실패 시나리오 | 부하·오류·종료가 독립 확인된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
-| RL-18-PERSISTENCE | DEV-14, DEV-16, DEV-17 | 구버전과 로컬 렌더·단위 시험 | 구버전 호환 및 언어별 품질 기록 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
+| RL-18-ROBUSTNESS | DEV-04, DEV-07, DEV-14, DEV-16, DEV-17 | V2·V5 실패 시나리오 | 버전 준비 취소, 캐시 퇴거, 손상 및 용량 오류를 확인한다. [DEV-14 저장](DEV-14_COMPLETION.md) · [DEV-16](DEV-16_COMPLETION.md) |
+| RL-18-PERSISTENCE | DEV-14, DEV-16, DEV-17 | 구버전과 로컬 렌더·단위 시험 | 앱 버전 전환·원복과 프로젝트 데이터 보존을 대조한다. [DEV-14 저장](DEV-14_COMPLETION.md) · [DEV-16](DEV-16_COMPLETION.md) |
 | RL-18-VALIDATION-STATE | DEV-00, DEV-03, DEV-31 | 모델 상태와 증거·기준 변경 검토 | 확인된 범위 안에서만 검증 상태를 승격한다 |
 
 ## 19. 설계 산출물
@@ -347,7 +347,7 @@
 | RL-V4-LAB-EFFECTS | web·desktop | DEV-30 | DEV-26~DEV-29 | 검증된 개별 또는 결합 범위만 실행하며 가상 조건의 표현과 기준 대비 차이를 확인한다. | 계획 · [설계](PHYSICS_ENGINE.md) |
 | RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 웹 기술 검토 · [DEV-13 증거](DEV-13_COMPLETION.md) |
 | RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 웹 CSV·JSON·인쇄 경로 · [DEV-15 검증](DEV-15_COMPLETION.md) |
-| RL-V4-SCIENCE-LIBRARY | web·desktop | DEV-16·DEV-31 | DEV-13·DEV-15 | 자료 링크·버전과 다국어·오프라인 제공, 등록부와 사용 상태 일치를 검증한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
+| RL-V4-SCIENCE-LIBRARY | web·desktop | DEV-16·DEV-31 | DEV-13·DEV-15 | 자료 링크·버전과 다국어·오프라인 제공, 등록부와 사용 상태 일치를 검증한다. | 웹 자료실 · [DEV-16](DEV-16_COMPLETION.md) · [자료실](SCIENCE_LIBRARY.md) |
 | RL-V4-CAMERA-PRESETS | web·desktop | DEV-12 | DEV-08·DEV-11A | 카메라 변경 전후 동일 과학 상태·시간·기록과 키보드 조작을 확인한다. | 웹 · DEV-12 직교 카메라와 키보드·과학 상태 독립성 검증. Desktop 검증 대기. [증거](DEV-12_COMPLETION.md) |
 | RL-V4-CAMERA-MULTI | web·desktop | DEV-12·DEV-25·DEV-35 | DEV-12·DEV-23 | 동시성·디스플레이·입력 장치별 자원 상한과 단일 화면 대체를 확인한다. | 웹 · DEV-12 최대 4개, 총 픽셀 상한, Low와 좁은 화면 대체 검증. 실기기 성능과 별도 창은 후속 검증. [증거](DEV-12_COMPLETION.md) |
 | RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 웹 기록 재생·영상·PNG · [DEV-15 검증](DEV-15_COMPLETION.md) |

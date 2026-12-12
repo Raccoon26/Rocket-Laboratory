@@ -37,7 +37,7 @@ Windows 10 Pro 19045, AMD Ryzen 7 4800H(논리 16개), RAM 39.87 GiB, NVIDIA RTX
 
 기준 main 및 origin/main `1c2dd910921ab51b33ae05c87a0ce4ebc5beac1c`, DEV-14 구현·보고서 PR #44·#45의 병합과 성공 CI를 확인했다. 요구사항 119개, 로드맵 49단계, 26개 UNVERIFIED, 7개 LIMITED, 제품 GPU 연산 승인 0건을 보존했다. 일본어·영어·한국어·중국어 간체·번체에 각각 91개 키가 추가되어 언어당 1,009개다. 번역 누락과 보간 변수 불일치 0건이다.
 
-기존 기준 460건을 유지하며 계약·미디어 단위 9건과 브라우저 9건을 추가했다. Rust Workspace 68건 통과·선택 계측 2건 제외, Vitest 286건 통과·선택 3건 제외, GPU 비활성 Edge Playwright 121건 통과·선택 19건 제외다. 카메라·분석·프로젝트 저장의 선택 계측은 따로 실행했다. Cargo fmt·Clippy·빌드·wasm32, TypeScript·ESLint, WASM·정적 루트/Pages, 공통 계약 생성물, 현지화 검사, npm audit(취약점 0건), 문서 링크 891개 및 Git 공백 검사를 완료했다.
+기존 기준 460건을 유지했다. 추가한 단위 테스트 9건 중 6건과 추가한 브라우저 테스트 9건은 DEV-15에서 실행했다. 영상 단위 테스트 3건은 `apps/web/src`에 있었고 당시 Vitest 검색 범위가 `packages`로 한정되어 실행되지 않았다. 기존 테스트 누락이나 삭제는 없었다. DEV-16에서 검색 범위에 웹 앱을 포함했다. DEV-15의 실제 통과는 Rust Workspace 68건, Vitest 286건, GPU 비활성 Edge Playwright 121건으로 합계 475건이다. Rust 2건, Vitest 3건, Playwright 19건의 선택 계측은 기본 통과 수에서 제외했다. 카메라·분석·프로젝트 저장의 선택 계측은 따로 실행했다. Cargo fmt·Clippy·빌드·wasm32, TypeScript·ESLint, WASM·정적 루트/Pages, 공통 계약 생성물, 현지화 검사, npm audit(취약점 0건), 문서 링크 891개 및 Git 공백 검사를 완료했다.
 
 로컬 브라우저 회귀에서 가상 관제 시작 직후 예약된 포커스가 이미 이동한 취소 버튼에서 정지 버튼으로 옮겨지는 상황을 발견했다. 다음 동작으로 포커스를 옮기기 전에 사용자가 포커스를 바꾸었는지 먼저 확인하도록 수정했다. Canvas 성능 계측은 기존 지연 로딩과 내보내는 클래스 이름을 보존한 빌드에서 실행했다.
 

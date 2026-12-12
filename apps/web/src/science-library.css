@@ -1,0 +1,17 @@
+.science-library { max-width: 70rem; }
+.science-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.science-filters label { min-width: 0; max-width: 100%; display: grid; gap: .2rem; }
+.science-filters label:has([type=checkbox]) { display: flex; align-items: center; min-height: 44px; }
+.science-filters input:not([type=checkbox]), .science-filters select { min-width: 0; max-width: 100%; min-height: 44px; font: inherit; }
+.science-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .65rem; }
+.science-entry { min-width: 0; border: 1px solid currentColor; padding: .65rem; border-radius: .35rem; overflow-wrap: anywhere; }
+.science-entry h2 { margin: 0; font-size: 1.2rem; }
+.science-library summary { cursor: pointer; min-height: 44px; padding-block: .45rem; box-sizing: border-box; }
+.science-library :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.science-equation { white-space: normal; overflow-wrap: anywhere; }
+.science-library li { margin-block: .3rem; }
+.science-library a { color: #174b93; }
+@media (prefers-color-scheme: dark) {
+  body:has(.science-library) { background: #111827; color: #f1f5fa; }
+  .science-library a { color: #a8d5ff; }
+}

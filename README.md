@@ -102,3 +102,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-15 기록 재생과 내보내기
 
 `npm run dev` 후 [독립 실험](http://127.0.0.1:5173/render-check.html)의 **실험 분석**이나 [가상 관제](http://127.0.0.1:5173/launch-check.html)의 **기체 이력**에서 기록 재생을 엽니다. 현재 화면의 녹화, 기록 구간 영상 생성, PNG 및 독립 과학 기록의 CSV·JSON과 인쇄용 PDF를 사용할 수 있습니다. [사용 방법과 지원 영상 설정](docs/RECORDING_EXPORT.md)
+
+## DEV-16 오프라인 앱과 과학 자료실
+
+`npm run build` 뒤 `npm run preview`를 실행합니다. **오프라인 설정**에서 앱을 저장하거나 버전을 선택하고, **과학 자료실**에서 실제 실행할 수 있는 독립 교육 실험과 등록된 모델 후보의 근거를 확인할 수 있습니다. [사용 방법](docs/OFFLINE_ARCHITECTURE.md) · [과학 자료실](docs/SCIENCE_LIBRARY.md)
