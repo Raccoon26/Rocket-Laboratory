@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/canvas.ts"
+    ".": "./src/canvas.ts",
+    "./workspace": "./src/workspace.ts",
+    "./scene": "./src/scene.ts"
   },
   "dependencies": {
     "@rocket-laboratory/contracts": "0.0.0"

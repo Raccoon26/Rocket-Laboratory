@@ -22,21 +22,38 @@ const origin = { x: 0, y: 0 };
 const isPayload = (kind: string) => kind === "payload" || kind === "probe" || kind === "satellite";
 export const hidePayload = ({ kind }: { readonly kind: string }) => isPayload(kind) || kind === "solar-panel" ? null : origin;
 
-export function stageFlight(ctx: CanvasRenderingContext2D, size: Size, settings: RenderSettings, assembly: AssemblyDisplay,
-  display: LaunchDisplay, flight: FlightDisplay, anchor: Point) {
-  drawFlightSky(ctx, size, flight.region, launchEffectBudget(settings.quality, display.effects));
+function flightOffsets(size: Size, flight: FlightDisplay, reduced: boolean) {
   const distance = Math.min(size.width, size.height) * 0.25;
   const glyph = Math.max(5, distance * 0.13);
-  const progress = (value: number | null) => value === null ? 0 : display.effects === "reduced" ? 1 : value;
+  const progress = (value: number | null) => value === null ? 0 : reduced ? 1 : value;
   const booster = progress(flight.booster);
   const stage = progress(flight.stage);
   const fairing = progress(flight.fairing);
   const panels = progress(flight.panels);
-  const boosterOffset = { x: -distance * booster, y: distance * booster * 0.6 };
-  const stageOffset = { x: 0, y: distance * stage };
-  const fairingOffset = { x: distance * fairing, y: -distance * fairing * 0.55 };
   const payloadOffset = { x: distance * 0.95, y: -distance * 0.58 };
-  const panelOffset = { x: payloadOffset.x + glyph * panels, y: payloadOffset.y };
+  return { glyph, panels, payloadOffset, boosterOffset: { x: -distance * booster, y: distance * booster * 0.6 },
+    stageOffset: { x: 0, y: distance * stage }, fairingOffset: { x: distance * fairing, y: -distance * fairing * 0.55 },
+    panelOffset: { x: payloadOffset.x + glyph * panels, y: payloadOffset.y } };
+}
+
+function offsetFor(kind: string, flight: FlightDisplay, layout: ReturnType<typeof flightOffsets>) {
+  if (kind === "booster") return layout.boosterOffset;
+  if (kind === "stage-coupler") return layout.stageOffset;
+  if (kind === "fairing") return layout.fairingOffset;
+  if (kind === "solar-panel") return flight.panels === null ? null : layout.panelOffset;
+  if (isPayload(kind)) return flight.payload ? layout.payloadOffset : null;
+  return origin;
+}
+
+export function flightPartOffset(size: Size, flight: FlightDisplay, kind: string, reduced: boolean) {
+  return offsetFor(kind, flight, flightOffsets(size, flight, reduced));
+}
+
+export function stageFlight(ctx: CanvasRenderingContext2D, size: Size, settings: RenderSettings, assembly: AssemblyDisplay,
+  display: LaunchDisplay, flight: FlightDisplay, anchor: Point) {
+  drawFlightSky(ctx, size, flight.region, launchEffectBudget(settings.quality, display.effects));
+  const layout = flightOffsets(size, flight, display.effects === "reduced");
+  const { glyph, panels, boosterOffset, stageOffset, fairingOffset, payloadOffset } = layout;
   const { shapes } = assembly.projected;
   const has = (predicate: (kind: string) => boolean) => shapes.some(({ item }) => predicate(item.source.kind));
 
@@ -67,12 +84,5 @@ export function stageFlight(ctx: CanvasRenderingContext2D, size: Size, settings:
     mark(right, payloadOffset.y - glyph / 3, span, glyph * 0.65, "#81a9e3");
   }
 
-  return ({ kind }: AssemblyDisplay["projected"]["shapes"][number]["item"]["source"]) => {
-    if (kind === "booster") return boosterOffset;
-    if (kind === "stage-coupler") return stageOffset;
-    if (kind === "fairing") return fairingOffset;
-    if (kind === "solar-panel") return flight.panels === null ? null : panelOffset;
-    if (isPayload(kind)) return flight.payload ? payloadOffset : null;
-    return origin;
-  };
+  return ({ kind }: AssemblyDisplay["projected"]["shapes"][number]["item"]["source"]) => offsetFor(kind, flight, layout);
 }

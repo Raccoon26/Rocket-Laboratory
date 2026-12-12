@@ -7,6 +7,7 @@
     ".": "./src/foundation.ts",
     "./science": "./src/science.ts",
     "./render": "./src/render.ts",
+    "./camera": "./src/camera.ts",
     "./vehicle": "./src/vehicle.ts",
     "./component-shapes": "./src/component-shapes.ts",
     "./vehicle-scene": "./src/vehicle-scene.ts",

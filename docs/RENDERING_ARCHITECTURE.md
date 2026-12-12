@@ -33,3 +33,7 @@ LaunchDisplay는 화면 진행률, 효과 수준과 보조 시설 표시를 전�
 ## 시설 표현의 투영 경계
 
 독립 시설 문서를 공통 표시 장면으로 변환한다. 재생 중 기체 투영과 시설 투영을 각각 보관한다. 시설 편집 화면과 관제는 동일 Canvas 관찰 및 해제 경로를 사용한다. [시설 계약](SPACEPORT_DESIGNER.md) · [가상 관제](MISSION_CONTROL.md)
+
+## DEV-12 카메라 표시 경로
+
+각 2D 화면은 표시 전용 `CameraIntent`를 해석한다. 가상 관제는 하나의 장면 시계에서 각 화면에 현재 장면을 전달한다. 독립 실험은 한 `SnapshotConsumer`를 구독한다. 인스턴스는 픽셀 저장소와 조작을 소유하고 프레임 스케줄러 및 호환되는 조립 투영을 공유한다. [카메라](CAMERA_SYSTEM.md) · [버퍼 예산](PERFORMANCE_BUDGET.md)

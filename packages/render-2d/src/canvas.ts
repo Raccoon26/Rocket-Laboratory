@@ -14,16 +14,30 @@ import type { VehiclePresentation, VehicleViewSettings } from "@rocket-laborator
 import type { LaunchDisplay } from "@rocket-laboratory/contracts/launch";
 import type { SpaceportCapture } from "@rocket-laboratory/contracts/spaceport";
 import type { SpaceportDrawing } from "./launch-drawing";
+import type { CameraPlan } from "@rocket-laboratory/contracts/camera";
+import type { CameraProjectionCache, FrameBatch } from "./workspace";
+import { flightPartOffset } from "./flight-drawing";
+import { recoveryOffset } from "./recovery-drawing";
 
 export type CanvasFailure = "initialization" | "drawing" | "context-lost";
+export type CameraGesture = { kind: "pan"; x: number; y: number } | { kind: "zoom"; factor: number } | { kind: "reset" };
+export interface CanvasOptions {
+  readonly scheduler?: FrameBatch;
+  readonly cache?: CameraProjectionCache;
+  readonly source?: SnapshotConsumer;
+  readonly gesture?: (action: CameraGesture) => void;
+}
 
 export class CanvasRenderer implements SceneRenderer {
   #context: CanvasRenderingContext2D | null = null;
   #observer: ResizeObserver | null = null;
-  #scene = new SnapshotConsumer();
+  #scene: SnapshotConsumer;
+  #unsubscribe: (() => void) | null = null;
   #size: Size = { width: 0, height: 0 };
   #dpr = 1;
   #camera: Camera = initialCamera;
+  #plan: CameraPlan | null = null;
+  #maxPixels = Infinity;
   #settings: RenderSettings = { view: "top", quality: "standard", theme: "dark", hiddenLayers: [] };
   #selected: string | null = null;
   #labels: DisplayLabels | null = null;
@@ -46,7 +60,10 @@ export class CanvasRenderer implements SceneRenderer {
   #lastDraw = -Infinity;
   #drag: { id: number; x: number; y: number } | null = null;
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly onFailure: (reason: CanvasFailure) => void) {}
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly onFailure: (reason: CanvasFailure) => void,
+    private readonly options: CanvasOptions = {}) {
+    this.#scene = options.source ?? new SnapshotConsumer();
+  }
 
   initialize(): boolean {
     if (this.#context) return true;
@@ -63,6 +80,7 @@ export class CanvasRenderer implements SceneRenderer {
       this.canvas.addEventListener("pointerup", this.#up);
       this.canvas.addEventListener("pointercancel", this.#up);
       this.canvas.addEventListener("lostpointercapture", this.#up);
+      if (this.options.source) this.#unsubscribe = this.options.source.subscribe(this.#notify);
       this.#measure();
       return true;
     } catch {
@@ -102,6 +120,20 @@ export class CanvasRenderer implements SceneRenderer {
     }
     this.#settings = { ...settings, hiddenLayers: [...settings.hiddenLayers] };
     this.#invalidate();
+  }
+
+  setCameraPlan(plan: CameraPlan | null, maxPixels = Infinity) {
+    if (plan === this.#plan && maxPixels === this.#maxPixels) return;
+    this.#plan = plan;
+    this.#maxPixels = maxPixels;
+    if (this.canvas.width * this.canvas.height > maxPixels) this.canvas.width = this.canvas.height = 0;
+    this.#invalidate();
+  }
+
+  cameraOffset() {
+    const visible = this.#displayCamera();
+    return { view: this.#settings.view, zoom: visible.zoom / this.#camera.zoom,
+      pan: [visible.x - this.#camera.x, visible.y - this.#camera.y] as const };
   }
 
   setLabels(labels: DisplayLabels) {
@@ -188,16 +220,19 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   pan(x: number, y: number) {
+    if (this.options.gesture) { this.options.gesture({ kind: "pan", x, y }); return; }
     this.#camera = move(this.#camera, x, y);
     this.#invalidate();
   }
 
   zoom(factor: number) {
+    if (this.options.gesture) { this.options.gesture({ kind: "zoom", factor }); return; }
     this.#camera = zoom(this.#camera, factor);
     this.#invalidate();
   }
 
   restoreView() {
+    if (this.options.gesture) { this.options.gesture({ kind: "reset" }); return; }
     this.#camera = initialCamera;
     this.#fitRequested = this.#viewSettings.mode === "component" || this.#launchDisplay !== null;
     this.#invalidate();
@@ -229,7 +264,7 @@ export class CanvasRenderer implements SceneRenderer {
   draw() {
     const ctx = this.#context;
     if (!ctx || document.hidden) return;
-    const buffer = bufferSize(this.#size, this.#dpr, this.#settings.quality);
+    const buffer = bufferSize(this.#size, this.#dpr, this.#settings.quality, this.#maxPixels);
     try {
       // Shrink one axis before increasing the other to bound intermediate allocations.
       if (buffer.width < this.canvas.width) this.canvas.width = buffer.width;
@@ -238,24 +273,26 @@ export class CanvasRenderer implements SceneRenderer {
       if (!buffer.width || !buffer.height) return;
       ctx.setTransform(buffer.width / this.#size.width, 0, 0, buffer.height / this.#size.height, 0, 0);
       const view = this.#assembly ? this.#display() : null;
-      const assembly = view && { view, projected: this.#assemblyDrawing(view), selected: this.#part,
+      if (view && this.#fitRequested) this.#fitSelection(view);
+      const camera = this.#displayCamera();
+      const assembly = view && { view, projected: this.#assemblyDrawing(view, camera.zoom), selected: this.#part,
         ...(this.#parts ? { selectedParts: this.#parts } : {}),
         ...(this.#assemblyGrid === null ? {} : { gridStep: this.#assemblyGrid }), labels: this.#assemblyLabels };
-      const anchor = this.#launchDisplay && project(this.#launchAnchor, this.#settings.view, this.#size, this.#camera);
+      const anchor = this.#launchDisplay && project(this.#launchAnchor, this.#settings.view, this.#size, camera);
       const recovery = this.#launchDisplay?.moment.recovery;
       const target = recovery?.capture?.facility;
       const site = anchor && this.#launchDisplay?.spaceport && !this.#launchDisplay.moment.flight &&
         (!recovery || (target && !recovery.reentry))
-        ? this.#spaceportDrawing(this.#launchDisplay.spaceport, anchor, this.#launchDisplay.facilities, target) : null;
+        ? this.#spaceportDrawing(this.#launchDisplay.spaceport, anchor, this.#launchDisplay.facilities, camera.zoom, target) : null;
       const launch = this.#launchDisplay && anchor ? { display: this.#launchDisplay, anchor, ...(site && { site }) } : undefined;
-      drawScene(ctx, this.#size, this.#camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly, launch);
+      drawScene(ctx, this.#size, camera, this.#settings, this.#scene, this.#selected, this.#labels, assembly, launch);
     } catch {
       this.#fail("drawing");
     }
   }
 
   reset() {
-    this.#scene.reset();
+    if (!this.options.source) this.#scene.reset();
     this.#selected = null;
     this.#assembly = null;
     this.#clearAssemblyView();
@@ -279,7 +316,9 @@ export class CanvasRenderer implements SceneRenderer {
     if (this.#drag && this.canvas.hasPointerCapture(this.#drag.id)) this.canvas.releasePointerCapture(this.#drag.id);
     this.#drag = null;
     this.#context = null;
-    this.#scene.reset();
+    this.#unsubscribe?.();
+    this.#unsubscribe = null;
+    if (!this.options.source) this.#scene.reset();
     this.#selected = null;
     this.#assembly = null;
     this.#clearAssemblyView();
@@ -289,6 +328,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.#assemblyGrid = null;
     this.#assemblyLabels = null;
     this.#lastDraw = -Infinity;
+    this.#plan = null;
     this.canvas.width = this.canvas.height = 0;
   }
 
@@ -314,23 +354,69 @@ export class CanvasRenderer implements SceneRenderer {
       this.#parts ?? new Set(this.#part === null ? [] : [this.#part]));
   }
 
-  #assemblyDrawing(display: VehiclePresentation) {
+  #displayCamera(): Camera {
+    const plan = this.#plan;
+    const base = this.#camera;
+    if (!plan) return base;
+    const { width, height } = this.#size;
+    const view = this.#settings.view;
+    const pan = { x: plan.pan[0], y: plan.pan[1] };
+    if (plan.fit?.length) {
+      const [u, v] = viewAxes[view];
+      const horizontal = plan.fit.map(point => point[u]);
+      const vertical = plan.fit.map(point => point[v]);
+      const left = Math.min(...horizontal), right = Math.max(...horizontal);
+      const bottom = Math.min(...vertical), top = Math.max(...vertical);
+      const scale = Math.min(width * 0.7 / Math.max(1e-9, right - left), height * 0.7 / Math.max(1e-9, top - bottom));
+      const level = zoom({ ...base, zoom: scale }, plan.zoom).zoom;
+      return { zoom: level, x: pan.x - (left + right) * level / 2, y: pan.y + (bottom + top) * level / 2 };
+    }
+    const level = zoom(base, plan.zoom).zoom;
+    const target = plan.anchor;
+    if (!target) return { zoom: level, x: base.x + pan.x, y: base.y + pan.y };
+    const display = this.#launchDisplay;
+    const reduced = display?.effects === "reduced";
+    let position = target.kind === "body" ? this.#scene.latest?.bodies.find(body => body.id === target.id)?.position ?? target.position
+      : target.position;
+    let shift: Point = { x: 0, y: 0 };
+    if (display && target.kind === "facility") {
+      const reference = display.moment.recovery?.capture?.facility?.anchor ?? display.spaceport?.pad ?? [0, 0, 0];
+      position = [position[0] + this.#launchAnchor[0] - reference[0], position[1] + this.#launchAnchor[1] - reference[1],
+        position[2] + this.#launchAnchor[2] - reference[2]];
+      if (display.moment.recovery?.scenario === "transport" && display.moment.recovery.capture?.facility?.id === target.id) {
+        shift = recoveryOffset(this.#size, display.moment.recovery, reduced);
+      }
+    } else if (display) {
+      if (display.moment.recovery) shift = recoveryOffset(this.#size, display.moment.recovery, reduced);
+      else {
+        const part = target.partKind && display.moment.flight
+          ? flightPartOffset(this.#size, display.moment.flight, target.partKind, reduced) : null;
+        shift = { x: part?.x ?? 0, y: (part?.y ?? 0) - display.moment.lift * height * 0.42 };
+      }
+    }
+    const point = project(position, view, this.#size, { x: 0, y: 0, zoom: level });
+    return point ? { zoom: level, x: width / 2 - point.x - shift.x + pan.x, y: height / 2 - point.y - shift.y + pan.y }
+      : { ...base, zoom: level };
+  }
+
+  #assemblyDrawing(display: VehiclePresentation, displayZoom?: number) {
     const { view } = this.#settings;
     const size = this.#size;
     if (this.#fitRequested && size.width > 0 && size.height > 0) this.#fitSelection(display);
-    const zoom = this.#camera.zoom;
+    const zoom = displayZoom ?? this.#camera.zoom;
     const cached = this.#projected;
     if (cached?.view === view && cached.size === size && cached.zoom === zoom) return cached.drawing;
-    const drawing = projectAssembly(display, view, size, { x: 0, y: 0, zoom });
+    const create = () => projectAssembly(display, view, size, { x: 0, y: 0, zoom });
+    const drawing = this.options.cache && this.#launchDisplay && this.#assembly && this.#viewSettings === defaultVehicleView && !this.#part
+      ? this.options.cache.get(this.#assembly, [view, size.width, size.height, zoom].join("/"), create) : create();
     this.#projected = { view, size, zoom, drawing };
     return drawing;
   }
 
-  #spaceportDrawing(source: SpaceportCapture, anchor: Point, facilities: boolean,
+  #spaceportDrawing(source: SpaceportCapture, anchor: Point, facilities: boolean, zoom: number,
     target?: { readonly id: string; readonly anchor: VisualVector }): SpaceportDrawing {
     const size = this.#size;
     const { view } = this.#settings;
-    const zoom = this.#camera.zoom;
     const origin = { x: 0, y: 0, zoom };
     let cached = this.#siteCache;
     if (!cached || cached.source !== source || cached.size !== size || cached.view !== view || cached.targetId !== target?.id ||
@@ -341,8 +427,10 @@ export class CanvasRenderer implements SceneRenderer {
         scene = { ...scene, parts: scene.parts.filter(part => pads.has(part.id)) };
       }
       const presentation = presentationFor(scene, defaultVehicleView, new Set());
+      const create = () => projectAssembly(presentation, view, size, origin);
+      const drawing = this.options.cache?.get(source, [view, size.width, size.height, zoom, facilities, target?.id].join("/"), create) ?? create();
       cached = { source, size, zoom, view, facilities, ...(target && { targetId: target.id }),
-        presentation, drawing: projectAssembly(presentation, view, size, origin) };
+        presentation, drawing };
       this.#siteCache = cached;
     }
     const pad = project(target?.anchor ?? source.pad ?? [0, 0, 0], view, size, origin)!;
@@ -393,12 +481,17 @@ export class CanvasRenderer implements SceneRenderer {
 
   #invalidate() {
     if (this.#context && this.#pending === null && !document.hidden) {
-      this.#pending = requestAnimationFrame(this.#frame);
+      this.#pending = this.options.scheduler?.request(this.#frame) ?? requestAnimationFrame(this.#frame);
     }
   }
 
+  #notify = () => this.#invalidate();
+
   #cancelFrame() {
-    if (this.#pending !== null) cancelAnimationFrame(this.#pending);
+    if (this.#pending !== null) {
+      if (this.options.scheduler) this.options.scheduler.cancel(this.#pending);
+      else cancelAnimationFrame(this.#pending);
+    }
     this.#pending = null;
   }
 
