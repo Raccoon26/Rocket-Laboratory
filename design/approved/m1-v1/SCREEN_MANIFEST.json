@@ -1,0 +1,182 @@
+[
+  {
+    "number": 1,
+    "slug": "01-home",
+    "title": "홈",
+    "description": "나만의 우주과학 작업 공간",
+    "nav": 1,
+    "action": "새 프로젝트",
+    "mobile": "프로젝트 목록"
+  },
+  {
+    "number": 2,
+    "slug": "02-projects",
+    "title": "내 프로젝트",
+    "description": "기기에서 저장한 프로젝트와 실험 기록을 관리합니다.",
+    "nav": 2,
+    "action": "새 프로젝트",
+    "mobile": "프로젝트 상세"
+  },
+  {
+    "number": 3,
+    "slug": "03-vehicle",
+    "title": "로켓 만들기",
+    "description": "가상 기체 외형을 조립하고 관찰합니다.",
+    "nav": 3,
+    "action": "외형 확정",
+    "mobile": "부품 · 속성"
+  },
+  {
+    "number": 4,
+    "slug": "04-parts",
+    "title": "부품 및 외형 편집",
+    "description": "선택한 가상 부품의 형태와 표면을 편집합니다.",
+    "nav": 3,
+    "action": "변경 적용",
+    "mobile": "외형 속성"
+  },
+  {
+    "number": 5,
+    "slug": "05-section",
+    "title": "단면 및 분해도",
+    "description": "가상 기체의 구조를 서로 다른 관찰 방식으로 살펴봅니다.",
+    "nav": 3,
+    "action": "외형으로 돌아가기",
+    "mobile": "관찰 설정"
+  },
+  {
+    "number": 6,
+    "slug": "06-physics",
+    "title": "물리 실험 설정",
+    "description": "가상 외형과 분리된 독립 교육 모델의 조건을 확인합니다.",
+    "nav": 6,
+    "action": "입력값 확인",
+    "mobile": "모델 정보"
+  },
+  {
+    "number": 7,
+    "slug": "07-environment",
+    "title": "환경 설정",
+    "description": "기준 환경과 가상 환경을 구분하여 학습합니다.",
+    "nav": 7,
+    "action": "환경 조회",
+    "mobile": "환경 상세"
+  },
+  {
+    "number": 8,
+    "slug": "08-spaceport",
+    "title": "우주발사장 만들기",
+    "description": "가상 발사장과 회수 시설을 배치합니다.",
+    "nav": 8,
+    "action": "시설 확정",
+    "mobile": "시설 · 속성"
+  },
+  {
+    "number": 9,
+    "slug": "09-control",
+    "title": "가상 관제",
+    "description": "확정된 기체와 시설의 가상 장면을 관찰합니다.",
+    "nav": 9,
+    "action": "장면 준비",
+    "mobile": "관제 · 사건"
+  },
+  {
+    "number": 10,
+    "slug": "10-cameras",
+    "title": "다중 카메라",
+    "description": "같은 장면 상태를 여러 관찰 시점으로 봅니다.",
+    "nav": 9,
+    "action": "관제 화면",
+    "mobile": "카메라 설정"
+  },
+  {
+    "number": 11,
+    "slug": "11-space",
+    "title": "우주 공간 관찰",
+    "description": "가상 분리와 탑재체 전개 장면을 확인합니다.",
+    "nav": 9,
+    "action": "카메라 선택",
+    "mobile": "대상 · 사건"
+  },
+  {
+    "number": 12,
+    "slug": "12-recovery",
+    "title": "귀환 및 회수 관제",
+    "description": "가상 귀환·회수 시나리오를 관찰합니다.",
+    "nav": 9,
+    "action": "장면 준비",
+    "mobile": "회수 · 사건"
+  },
+  {
+    "number": 13,
+    "slug": "13-history",
+    "title": "기체 및 임무 이력",
+    "description": "기체별 기록과 당시 외형 변경 번호를 확인합니다.",
+    "nav": 3,
+    "action": "점검 기록",
+    "mobile": "임무 상세"
+  },
+  {
+    "number": 14,
+    "slug": "14-experiment",
+    "title": "독립 물리 실험",
+    "description": "승인된 교육 모델의 상태를 관찰합니다.",
+    "nav": 6,
+    "action": "실험 시작",
+    "mobile": "실험 결과"
+  },
+  {
+    "number": 15,
+    "slug": "15-analysis",
+    "title": "과학 데이터 분석",
+    "description": "독립 교육 실험의 실제 기록을 그래프와 표로 살펴봅니다.",
+    "nav": 15,
+    "action": "비교 실험 선택",
+    "mobile": "표시 · 근거"
+  },
+  {
+    "number": 16,
+    "slug": "16-compare",
+    "title": "실험 결과 비교",
+    "description": "호환되는 기록을 같은 기준에서 비교합니다.",
+    "nav": 15,
+    "action": "비교 보고서",
+    "mobile": "비교 기준"
+  },
+  {
+    "number": 17,
+    "slug": "17-replay",
+    "title": "기록 재생",
+    "description": "저장된 가상 기록 또는 독립 과학 표본을 다시 관찰합니다.",
+    "nav": 15,
+    "action": "내보내기",
+    "mobile": "재생 설정"
+  },
+  {
+    "number": 18,
+    "slug": "18-export",
+    "title": "영상 및 파일 내보내기",
+    "description": "기기에서 기록과 결과 파일을 생성합니다.",
+    "nav": 15,
+    "action": "내보내기",
+    "mobile": "출력 설정"
+  },
+  {
+    "number": 19,
+    "slug": "19-library",
+    "title": "과학 자료실",
+    "description": "모델의 개념, 출처, 적용 범위와 검증 상태를 확인합니다.",
+    "nav": 19,
+    "action": "자료 검색",
+    "mobile": "모델 상세"
+  },
+  {
+    "number": 20,
+    "slug": "20-settings",
+    "title": "환경설정 및 오프라인",
+    "description": "앱의 표시, 저장, 오프라인 및 업데이트를 관리합니다.",
+    "nav": 20,
+    "action": "설정 확인",
+    "mobile": "저장 · 지원 상태"
+  }
+]

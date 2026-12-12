@@ -11,7 +11,8 @@
 | 브라우저·접근성 | [호환성 표](BROWSER_COMPATIBILITY.md) 참조. 실제 모바일/보조 기술과 운영 설치 범위 확인 대기 |
 | 보안·라이선스 | 제어 전 이전 북마크의 쿼리 노출 경계와 정적 호스트 보안 헤더 검토. 공개 번들의 고지 및 재배포 범위 확정 대기. [보안](SECURITY_PRIVACY.md) · [라이선스](LICENSES.md) |
 | 실제 배포 | 공개 저장소에서 Pages 비활성. 승인된 URL에서 HTTPS, CSP 및 프레이밍, Referrer, MIME, Worker·SW scope, 직접 진입·리로드, 원복을 확인한다. [배포](DEPLOYMENT.md) |
-| 최종 디자인 승인 | 사용자 별도 승인 대기. [실행 화면](M1_DESIGN_REVIEW.md) |
+| M1 v1 디자인 승인 | APPROVED. [공식 승인 기록](../design/approved/m1-v1/DESIGN_APPROVAL.md) |
+| 최종 구현 확인 | 승인 디자인과 실제 UI를 비교한 뒤 사용자 확인 대기. [검토 기록](M1_DESIGN_REVIEW.md) |
 | 공개 승인 | 별도 사용자 승인 대기. 태그·GitHub Release·공개 배포 및 DEV-18은 공개 게이트에 따른다. |
 
 [남은 검증 및 제한](M1_KNOWN_LIMITATIONS.md)
