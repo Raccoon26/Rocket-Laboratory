@@ -1,6 +1,6 @@
 # DEV-14 검증 보고서
 
-로컬 검증과 측정 내역이다. 병합과 저장 공간 정리 결과는 아래에 실제 내역을 기록한다.
+**판정 PASS.** DEV-14를 main에 병합하고 로컬 동기화와 생성물 정리를 확인했다. DEV-15는 별도 범위로 착수할 수 있다.
 
 ## 구현과 검토 방법
 
@@ -43,4 +43,19 @@ DEV-13의 그래프 갱신 p95 52.96 ms 대비 DEV-14는 51.88 ms였다. 종료 
 
 ## GitHub와 저장 공간
 
-구현 PR, 필수 CI와 삭제한 생성물의 측정 결과는 실제 완료 후 기록한다.
+구현 커밋 `cf2762563d1e8460c1d769f309c774b59029cda7`, 최종 검증한 PR head `5a6ce9faad4d83a25f10a8167d62b41466837a13`, 병합 커밋 `7b20cc8cb9264010d78bd1a1134542351e77d422`를 확인했다. Foundation checks가 통과했다. 적용 규칙과 필수 승인 및 CI Artifact는 0건이었다. 같은 head를 확인하고 일반 PR 병합으로 main에 반영했다. [구현 PR #44](https://github.com/Raccoon26/Rocket-Laboratory/pull/44) · [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48963524409)
+
+로컬 main을 fast-forward한 뒤 Cargo와 WASM의 프로젝트 타깃을 확인하고 `cargo clean`을 실행했다. 브라우저 프로필과 테스트 데이터는 Playwright의 이 실행 전용 경로에서 생성·해제했다. 같은 범위에서 정리 직전과 직후 파일 수 및 바이트를 확인했다.
+
+| 경로 | 정리 전 파일 | 정리 전 B | 정리 후 파일 | 정리 후 B |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,898,023 | 0 | 0 |
+| `dist` | 120 | 2,906,534 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 2,913 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 88 | 2,066,390 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 전체 | 2,886 | 672,465,606 | 0 | 0 |
+
+생성물 2,886개, **672,465,606 B**를 정리했다. Rust 빌드 캐시와 증분 데이터의 잔존량은 **0 B**다. 소스·테스트·fixture·과학 기준·문서·lockfile과 설치 의존성 및 도구체인을 보존했다. 사용자 브라우저 프로필·실제 저장소·백업·로고와 다른 프로젝트는 정리 대상에서 제외했다. 정리 후 로컬 재빌드나 재시험 없이 확인했다.
