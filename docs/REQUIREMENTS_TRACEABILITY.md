@@ -120,8 +120,8 @@ DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-13-UX | DEV-00, DEV-07, DEV-08, DEV-09E, DEV-17 | 와이어프레임·단위 가독성 검토 | 주 화면이 핵심 조작과 관찰을 우선한다. DEV-09E는 기본·고급 모드, 키보드 전환, 360px 및 다섯 언어를 검증했다. [증거](DEV-09E_COMPLETION.md) |
-| RL-13-RESPONSIVE | DEV-00, DEV-08, DEV-16, DEV-17 | 대비·리플로우·보조 기기 및 기기 검토 | 오프라인과 자료실의 키보드·리플로우를 기존 화면과 함께 검증한다. [DEV-16](DEV-16_COMPLETION.md) |
+| RL-13-UX | DEV-00, DEV-07, DEV-08, DEV-09E, DEV-17 | 와이어프레임·단위 가독성 검토 | 주 화면이 핵심 조작과 관찰을 우선한다. DEV-09E는 기본·고급 모드, 키보드 전환, 360px 및 다섯 언어를 검증했다. [증거](DEV-09E_COMPLETION.md) · [DEV-17B 제품 화면](DEV-17B_COMPLETION.md) |
+| RL-13-RESPONSIVE | DEV-00, DEV-08, DEV-16, DEV-17 | 대비·리플로우·보조 기기 및 기기 검토 | 오프라인과 자료실의 키보드·리플로우를 기존 화면과 함께 검증한다. [DEV-16](DEV-16_COMPLETION.md) · [DEV-17B 제품 화면](DEV-17B_COMPLETION.md) |
 | RL-13-VISUAL-RESTRAINT | DEV-00, DEV-17, DEV-25 | 화면 디자인·효과·표 데이터 검토 | 실험에 필요한 정보와 출처가 보이는 상태를 유지한다 |
 | RL-13-WIREFRAMES | DEV-00, DEV-01 | 8개 화면·토큰과 검토 시점 대조 | 사용자가 실제 UI 구현 전에 방향을 볼 수 있다 |
 
@@ -348,11 +348,11 @@ DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 
 | RL-V4-LAB-MODELS | web·desktop | DEV-26~DEV-30 | DEV-05·DEV-06·M2 | 모델별 ID·버전·SI·출처·가정·유효 범위·독립 참조·오차·보존량·검증 상태를 연결한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
 | RL-V4-LAB-EFFECTS | web·desktop | DEV-30 | DEV-26~DEV-29 | 검증된 개별 또는 결합 범위만 실행하며 가상 조건의 표현과 기준 대비 차이를 확인한다. | 계획 · [설계](PHYSICS_ENGINE.md) |
 | RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 웹 기술 검토 · [DEV-13 증거](DEV-13_COMPLETION.md) |
-| RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 웹 CSV·JSON·인쇄 경로 · [DEV-15 검증](DEV-15_COMPLETION.md) |
+| RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 웹 CSV·JSON·인쇄 경로 · [DEV-15 검증](DEV-15_COMPLETION.md) · [DEV-17B 제품 화면](DEV-17B_COMPLETION.md) |
 | RL-V4-SCIENCE-LIBRARY | web·desktop | DEV-16·DEV-31 | DEV-13·DEV-15 | 자료 링크·버전과 다국어·오프라인 제공, 등록부와 사용 상태 일치를 검증한다. | 웹 자료실 · [DEV-16](DEV-16_COMPLETION.md) · [자료실](SCIENCE_LIBRARY.md) |
 | RL-V4-CAMERA-PRESETS | web·desktop | DEV-12 | DEV-08·DEV-11A | 카메라 변경 전후 동일 과학 상태·시간·기록과 키보드 조작을 확인한다. | 웹 · DEV-12 직교 카메라와 키보드·과학 상태 독립성 검증. Desktop 검증 대기. [증거](DEV-12_COMPLETION.md) |
 | RL-V4-CAMERA-MULTI | web·desktop | DEV-12·DEV-25·DEV-35 | DEV-12·DEV-23 | 동시성·디스플레이·입력 장치별 자원 상한과 단일 화면 대체를 확인한다. | 웹 · DEV-12 최대 4개, 총 픽셀 상한, Low와 좁은 화면 대체 검증. 실기기 성능과 별도 창은 후속 검증. [증거](DEV-12_COMPLETION.md) |
-| RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 웹 기록 재생·영상·PNG · [DEV-15 검증](DEV-15_COMPLETION.md) |
+| RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 웹 기록 재생·영상·PNG · [DEV-15 검증](DEV-15_COMPLETION.md) · [DEV-17B 제품 화면](DEV-17B_COMPLETION.md) |
 | RL-V4-RECORD-3D | web·desktop | DEV-24 | DEV-15·DEV-23 | 가용 코덱·해상도별 시험, GPU 메모리/장치 손실 및 원본 과학 기록 보존을 확인한다. | 계획 · [설계](RECORDING_EXPORT.md) |
 | RL-V4-GRAPHICS-BACKEND | web·desktop | DEV-18·DEV-23 | M1 | 기능·실기기·시각 회귀·장치 손실/복구를 확인하고 그래픽 GPU 지원을 연산 적격성과 별도로 판정한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
 | RL-V4-GRAPHICS-VEHICLE | web·desktop | DEV-19 | DEV-09E·DEV-18 | 2D/3D 버전·식별·외형 데이터 일치와 자산 예산을 검증한다. | DEV-09E 공통 관찰 계약, DEV-19 고품질 3D 검증 예정. [설계](RENDERING_ARCHITECTURE.md) · [관찰 계약](VEHICLE_VIEW_MODES.md) |

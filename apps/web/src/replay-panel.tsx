@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
-import { defaultCamera, cameraModes, cameraTargets } from "@rocket-laboratory/contracts/camera";
+import type { ComponentProps, ReactNode, RefObject } from "react";
+import { defaultCamera, cameraLimits, cameraModes, cameraTargets } from "@rocket-laboratory/contracts/camera";
 import type { CameraIntent } from "@rocket-laboratory/contracts/camera";
 import { playback, playbackReducer, replayRates, setCameraKey, stepReplay } from "@rocket-laboratory/contracts/replay";
 import type { CameraTrack, ReplayRate } from "@rocket-laboratory/contracts/replay";
@@ -16,14 +16,23 @@ import { uiText } from "@rocket-laboratory/i18n/ui";
 import type { CanvasRenderer } from "@rocket-laboratory/render-2d";
 import { useProject, useProjectLogos } from "./project-context";
 import ReplayMedia, { paintOverlay } from "./replay-media";
-import { useProductScreen } from "./product-screen";
-import { ProductInspector } from "./product-inspector";
+import { productHref } from "./product-screen";
+import { productText } from "@rocket-laboratory/i18n/product";
+import { ProductViewTools } from "./product-view-tools";
+import { liveVideoAvailable, offlineVideoAvailable, videoLimits } from "./replay-video";
+import type { ExportFormat } from "./replay-media";
+import { ProductInspector, useProductCompact } from "./product-inspector";
 import { fromAnalysis, fromMission, replayContext, replayEvent, replayLabels, replayPicture, replayRenderer } from "./replay-scene";
 import type { ReplaySource } from "./replay-scene";
 import { ReportExports } from "./replay-report";
 import "./replay.css";
 
-type ReplayInput = { locale: Locale; theme: RenderSettings["theme"] } & (
+type ReplayMode = "replay" | "export";
+const formats = ["webm", "mp4", "png", "csv", "json", "pdf"] as const;
+const exportLabels = ["WebM", "MP4", "PNG", "CSV", "JSON", "PDF"] as const;
+const formatDetails = ["exportCheck", "exportCheck", "exportImage", "exportSamples", "exportReport"] as const;
+
+type ReplayInput = { locale: Locale; theme: RenderSettings["theme"]; mode?: ReplayMode; selector?: ReactNode } & (
   { run: AnalysisRun; other?: AnalysisRun | undefined; units?: Partial<Record<Metric, string>>;
     reportDetails?: (run: AnalysisRun, peer: AnalysisRun | undefined, locale: Locale) => ReactNode } |
   { mission: MissionRecord; journal: VehicleHistory }
@@ -88,16 +97,17 @@ function ReplayView({ source, at, camera, track, settings, locale, reduce, canva
     {show && <canvas ref={canvas} role="img" aria-label={text(source.kind) + " · " + text("camera")} hidden={!available} />}
     {!available && <p>{show && Renderer === undefined ? uiText(locale)("loading") : text(show ? "canvas" : "missing")}</p>}
     <figcaption data-replay-observation={picture.kind === "science" ? picture.status : picture.event?.kind}>
-      {compact && available ? <details><summary>{uiText(locale)("details")}</summary>{description}</details> : description}
+      {compact && available ? <details><summary>{source.kind === "fiction" ? productText(locale)("missionDetail") : uiText(locale)("details")}</summary>{description}</details> : description}
     </figcaption>
   </figure>;
 }
 
-function Controls({ source, peer, locale, settings, reports }: {
-  source: ReplaySource; peer: ReplaySource | null; locale: Locale; settings: RenderSettings; reports?: ReactNode;
+function Controls({ source, peer, locale, settings, reports, mode, selector }: {
+  source: ReplaySource; peer: ReplaySource | null; locale: Locale; settings: RenderSettings;
+  reports?: ComponentProps<typeof ReportExports> | undefined; mode: ReplayMode | undefined; selector?: ReactNode;
 }) {
   const full = source.record.range!;
-  const screen = useProductScreen();
+  const product = productText(locale);
   const text = replayText(locale), ui = uiText(locale), words = cameraText(locale), analysis = analysisText(locale);
   const project = useProject();
   const logos = useProjectLogos();
@@ -110,6 +120,15 @@ function Controls({ source, peer, locale, settings, reports }: {
   const [useTrack, setUseTrack] = useState(true);
   const [trackLimit, setTrackLimit] = useState(false);
   const [compare, setCompare] = useState(false);
+  const [picked, pick] = useState<ExportFormat>("webm");
+  const [exportBusy, setExportBusy] = useState(false);
+  const [unsupported, setUnsupported] = useState<ReadonlySet<ExportFormat>>(() => new Set());
+  const compact = useProductCompact();
+  const [desktopAction, setDesktopAction] = useState<HTMLElement | null>(null);
+  const [mobileAction, setMobileAction] = useState<HTMLElement | null>(null);
+  const [feedback, setFeedback] = useState<HTMLElement | null>(null);
+  const settingsSheet = useRef<HTMLDialogElement>(null);
+  const cameraDetails = useRef<HTMLDetailsElement>(null);
   const [available, onCanvas] = useState(false);
   const [peerAvailable, onPeerCanvas] = useState(false);
   const [Renderer, setRenderer] = useState<typeof CanvasRenderer | null>();
@@ -181,10 +200,17 @@ function Controls({ source, peer, locale, settings, reports }: {
     dispatch({ type: "stop" });
   }
 
-  const workspace = screen === "replay" || screen === "export" ? screen : undefined;
+  const duration = end - start;
+  const supported = (format: ExportFormat) => !unsupported.has(format) && (format === "png" ? available :
+    format === "mp4" ? available && liveVideoAvailable("mp4") : format === "webm" ? available && (
+      liveVideoAvailable("webm") || duration > 0 && duration <= videoLimits.seconds && offlineVideoAvailable()) : !!reports);
+  const format = supported(picked) ? picked : formats.find(supported) ?? picked;
+  const exporting = mode === "export";
+  const action = compact ? mobileAction : desktopAction;
   const outputs = <div key="replay-output" className="replay-output">
-    <ProductInspector locale={locale} name={text("capture")} sheet={screen === "export"}>
       <ReplayMedia locale={locale} available={available} supportsLayout={!!peerVisible && peerAvailable}
+        exportSelection={exporting ? { format, action, feedback, mirrorFeedback: compact, onBusy: setExportBusy,
+          onUnsupported: value => setUnsupported(before => new Set([...before, value])) } : undefined}
         sources={all => [canvas.current, ...(all && peerVisible && peerAvailable ? [otherCanvas.current] : [])]
           .filter((item): item is HTMLCanvasElement => item !== null && !item.hidden)}
         labels={labels} offline={{ range: state.range, setup: (element, overlay) => {
@@ -198,50 +224,13 @@ function Controls({ source, peer, locale, settings, reports }: {
             if (overlay) paintOverlay(element, replayLabels(source, position, locale, shown));
           }, dispose: renderer.dispose };
         } }} />
-      {workspace === "export" && reports}
-    </ProductInspector>
+      {exporting && reports && <ReportExports {...reports} selection={{ format, target: action, feedback }} />}
   </div>;
 
-  return <section className="replay-player" aria-label={text(source.kind)} data-replay-state={state.status} data-replay-at={at}
-    data-replay-layout={workspace}>
-    <div className="replay-overview">
-      <p>{text(source.kind)} · {text("recordTime")} · {source.record.createdAt === null ? analysis("missing") :
-        new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "medium" }).format(source.record.createdAt)}</p>
-      {full[0] === full[1] && <p>{text(source.kind === "science" ? "still" : "stillFiction")}</p>}
-      {source.kind === "science" && source.run.limited && <p>{text("limited")}</p>}
-    </div>
-    <div className="replay-stage">
-      <div className="replay-views" data-compare={compare}>
-        <ReplayView source={source} at={at} camera={camera} track={activeTrack} settings={settings} locale={locale} compact={!!workspace}
-          reduce={reduce} canvas={canvas} onCanvas={onCanvas} Renderer={Renderer} />
-        {peerVisible ? <ReplayView source={peer} at={peerTime} camera={peerCamera} track={noTrack} settings={settings} locale={locale} compact={!!workspace}
-          reduce={reduce} canvas={otherCanvas} onCanvas={onPeerCanvas} Renderer={Renderer} /> : compare && <p>{text("gap")}</p>}
-      </div>
-      <div className="replay-buttons">
-        <button type="button" disabled={end <= start} onClick={() => dispatch({ type: "start" })}>{text("play")}</button>
-        <button type="button" disabled={end <= start} onClick={() => dispatch({ type: state.status === "playing" ? "pause" : "resume" })}>
-          {text(state.status === "playing" ? "pause" : "resume")}</button>
-        <button type="button" onClick={() => dispatch({ type: "stop" })}>{text("stop")}</button>
-        <button type="button" onClick={rewind}>{text("rewind")}</button>
-        {([-1, 1] as const).map(direction => <button key={direction} type="button" disabled={end <= start} onClick={() =>
-          seek(source.kind === "science" ? stepReplay(source.record.samples, at, direction) : stepReplay(source.record.events, at, direction))}>
-          {text(direction < 0 ? "previous" : "next")}</button>)}
-      </div>
-      <p role="status">{text(state.status)}</p>
-      <label className="replay-timeline">{text("seek")} · {text("playTime")} · {num.format(relative)} s
-        <input type="range" min={start} max={end} step={rangeStep > 0 ? "any" : 1} value={at} disabled={end <= start}
-          aria-valuetext={num.format(relative) + " s"}
-          onKeyDown={event => {
-            const key = event.key;
-            if (["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"].includes(key)) {
-              event.preventDefault();
-              seek(at + (key === "ArrowLeft" || key === "ArrowDown" ? -1 : 1) * rangeStep);
-            }
-          }}
-          onChange={event => seek(event.currentTarget.valueAsNumber)} /></label>
-    </div>
-    {workspace === "export" && outputs}
-    <div className="replay-settings">
+  const stepButtons = ([-1, 1] as const).map(direction => <button key={direction} type="button" aria-label={text(direction < 0 ? "previous" : "next")} disabled={end <= start}
+    onClick={() => seek(source.kind === "science" ? stepReplay(source.record.samples, at, direction) : stepReplay(source.record.events, at, direction))}>
+    {mode ? product(direction < 0 ? "previousShort" : "nextShort") : text(direction < 0 ? "previous" : "next")}</button>);
+  const settingsPanel = <div className="replay-settings">
       <div className="replay-fields">
         {[0, 1].map(i => <label key={i}>{text(i === 0 ? "start" : "end")}
           <input type="number" min={full[0]} max={full[1]} step="any" value={bounds[i]} aria-describedby={invalid ? id : undefined}
@@ -250,10 +239,10 @@ function Controls({ source, peer, locale, settings, reports }: {
               setBounds(before => i === 0 ? [value, before[1]] : [before[0], value]);
               setInvalid(false);
             }} onBlur={applyBounds} onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} /></label>)}
-        <label>{text("rate")}<select aria-label={text("rate")} value={state.rate}
+        {!mode && <label>{text("rate")}<select aria-label={text("rate")} value={state.rate}
           onChange={event => dispatch({ type: "rate", rate: Number(event.currentTarget.value) as ReplayRate })}>
           {replayRates.map(rate => <option key={rate} value={rate}>{num.format(rate)}×</option>)}
-        </select></label>
+        </select></label>}
         {events.length > 0 && <label>{text("events")}<select name="replay-event" aria-label={text("events")} value="" onChange={event => {
           const marker = events.find(item => String(item.seq) === event.currentTarget.value);
           if (!marker) return;
@@ -269,7 +258,7 @@ function Controls({ source, peer, locale, settings, reports }: {
       </div>
       {invalid && <p id={id} role="alert">{text("bound")}</p>}
       <label><input type="checkbox" checked={state.repeat} onChange={event => dispatch({ type: "repeat", repeat: event.currentTarget.checked })} /> {text("repeat")}</label>
-      <details open={workspace === "replay" || undefined}>
+      <details ref={cameraDetails}>
         <summary>{text("camera")}</summary>
         <div className="replay-fields">
           <label>{words("presetMode")}<select aria-label={words("presetMode")} value={camera.mode} onChange={event => {
@@ -310,11 +299,100 @@ function Controls({ source, peer, locale, settings, reports }: {
             ui(point.value.mode) : words(point.value.mode)}
         </button></li>)}</ol>}
       </details>
+      {mode === "replay" && <button type="button" onClick={rewind}>{text("rewind")}</button>}
+      {mode === "replay" && outputs}
       {peerRange && <label><input type="checkbox" checked={compare} onChange={event => setCompare(event.currentTarget.checked)} /> {text("compare")}</label>}
       {compare && <p>{text("compareHelp")}</p>}
+    </div>;
+
+  return <section className="replay-player" aria-label={text(source.kind)} data-replay-state={state.status} data-replay-at={at}
+    data-replay-layout={mode}>
+    {!mode && <div className="replay-overview">
+      <p>{text(source.kind)} · {text("recordTime")} · {source.record.createdAt === null ? analysis("missing") :
+        new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "medium" }).format(source.record.createdAt)}</p>
+      {full[0] === full[1] && <p>{text(source.kind === "science" ? "still" : "stillFiction")}</p>}
+      {source.kind === "science" && source.run.limited && <p>{text("limited")}</p>}
+    </div>}
+    {mode && <div className="replay-quick">
+      {selector}
+      {mode === "replay" && <>
+      {peerRange && <button type="button" aria-pressed={compare} onClick={() => setCompare(!compare)}>{text("compare")}</button>}
+      <button type="button" onClick={() => {
+        if (settingsSheet.current && !settingsSheet.current.open) settingsSheet.current.showModal();
+        if (cameraDetails.current) { cameraDetails.current.open = true; cameraDetails.current.querySelector("summary")?.focus(); }
+      }} aria-label={text("track")}>{product("trackShort")}</button>
+      </>}
+    </div>}
+    <div className="replay-stage">
+      {mode && <div className="product-panel-title"><strong>{product(exporting ? "exportPreview" : "recordPreview")}</strong><span>{text(source.kind)}</span></div>}
+      <div className="replay-views" data-compare={compare}>
+        <ReplayView source={source} at={at} camera={camera} track={activeTrack} settings={settings} locale={locale} compact={!!mode}
+          reduce={reduce} canvas={canvas} onCanvas={onCanvas} Renderer={Renderer} />
+        {peerVisible ? <ReplayView source={peer} at={peerTime} camera={peerCamera} track={noTrack} settings={settings} locale={locale} compact={!!mode}
+          reduce={reduce} canvas={otherCanvas} onCanvas={onPeerCanvas} Renderer={Renderer} /> : compare && <p>{text("gap")}</p>}
+      </div>
+      {mode === "replay" && <ProductViewTools locale={locale} view={camera.view} enabled={available}
+        direction={view => { setUseTrack(false); setCamera(value => ({ ...value, view, mode: "free", target: null })); }}
+        zoom={factor => {
+          setUseTrack(false);
+          setCamera(value => ({ ...value, zoom: Math.max(cameraLimits.minZoom, Math.min(cameraLimits.maxZoom, value.zoom * factor)) }));
+        }}
+        reset={() => { setUseTrack(false); setCamera(defaultCamera(camera.id, camera.view, source.frame)); }} />}
+      <div className="replay-transport" hidden={exporting}>
+      <div className="replay-buttons">
+        <button type="button" aria-label={text("play")} disabled={end <= start} onClick={() => dispatch({ type: "start" })}>{mode ? product("playShort") : text("play")}</button>
+        <button type="button" aria-label={text(state.status === "paused" || (!mode && state.status !== "playing") ? "resume" : "pause")} disabled={end <= start || (mode === "replay" && state.status === "stopped")} onClick={() => dispatch({ type: state.status === "playing" ? "pause" : "resume" })}>
+          {mode ? product(state.status === "paused" ? "resumeShort" : "pauseShort") : text(state.status === "playing" ? "pause" : "resume")}</button>
+        <button type="button" aria-label={text("stop")} onClick={() => dispatch({ type: "stop" })}>{mode ? product("stopShort") : text("stop")}</button>
+        {!mode && <button type="button" onClick={rewind}>{text("rewind")}</button>}
+        {!mode && stepButtons}
+      </div>
+      <p role="status" className="replay-status">{text(state.status)}</p>
+      <label className="replay-timeline">{text("seek")} · {text("playTime")} · {num.format(relative)} s
+        <input type="range" min={start} max={end} step={rangeStep > 0 ? "any" : 1} value={at} disabled={end <= start}
+          aria-valuetext={num.format(relative) + " s"}
+          onKeyDown={event => {
+            const key = event.key;
+            if (["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"].includes(key)) {
+              event.preventDefault();
+              seek(at + (key === "ArrowLeft" || key === "ArrowDown" ? -1 : 1) * rangeStep);
+            }
+          }}
+          onChange={event => seek(event.currentTarget.valueAsNumber)} /></label>
+      </div>
+      {mode === "replay" && <div className="replay-buttons replay-step">{stepButtons}
+        <select aria-label={text("rate")} value={state.rate}
+          onChange={event => dispatch({ type: "rate", rate: Number(event.currentTarget.value) as ReplayRate })}>
+          {replayRates.map(rate => <option key={rate} value={rate}>{num.format(rate)}×</option>)}
+        </select>
+        <button type="button" aria-pressed={state.repeat} onClick={() => dispatch({ type: "repeat", repeat: !state.repeat })}>{text("repeat")}</button>
+      </div>}
     </div>
-    {workspace !== "export" && outputs}
-    {workspace !== "export" && reports && <div className="replay-record-exports">{reports}</div>}
+    {exporting && <section className="replay-formats" aria-labelledby={id + "-formats"}>
+      <h2 id={id + "-formats"}>{product("formats")}</h2>
+      <div role="group" aria-label={text("outputs")} className="replay-format-grid">
+        {formats.map((value, i) => <button type="button" key={value} data-export-format={value} aria-pressed={value === format}
+          disabled={exportBusy || !supported(value)} onClick={() => pick(value)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+            {i < 2 ? <path d="M3 6h12v12H3z M15 10l6-4v12l-6-4" /> : value === "png" ?
+              <path d="M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M15 8h2" /> :
+              <path d="M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8 M8 17h8" />}
+          </svg>
+          <strong>{exportLabels[i]}</strong><small>{!supported(value) ? product("exportUnavailable")
+            : value === "pdf" ? text("print") : product(formatDetails[i]!)}</small>
+        </button>)}
+      </div>
+      <div ref={setFeedback} className="export-feedback" />
+    </section>}
+    {mode ? <div className="replay-inspector">
+      <ProductInspector locale={locale} name={exporting ? product("exportSettings") : product("replaySettings")}
+        sheet dialogRef={settingsSheet} actions={exporting ? <span className="replay-export-action" ref={setMobileAction}>
+          {!supported(format) && <button type="button" className="primary" disabled>{product("exportAction")}</button>}
+        </span> : <a className="replay-export-link" href={productHref("export")}>{product("exportAction")}</a>}>
+        {exporting ? <>{!compact && <h2>{product("exportSettings")}</h2>}{outputs}
+          <div className="replay-export-action replay-desktop-action" ref={setDesktopAction} /></> : settingsPanel}
+      </ProductInspector>
+    </div> : <>{settingsPanel}{outputs}{reports && <ReportExports {...reports} />}</>}
   </section>;
 }
 
@@ -329,10 +407,10 @@ export default function ReplayPanel(props: ReplayInput) {
   const [source] = useState(() => "run" in props ? fromAnalysis(props.run) : fromMission(props.mission, props.journal, settings));
   const other = "run" in props ? props.other : undefined;
   const peer = useMemo(() => other ? fromAnalysis(other) : null, [other]);
-  const reports = "run" in props && source.kind === "science" && <ReportExports locale={locale}
-    title={experimentText(locale, source.run.input.profile)} run={source.run} peer={other} units={props.units} details={props.reportDetails} />;
+  const reports = "run" in props && source.kind === "science" ? { locale,
+    title: experimentText(locale, source.run.input.profile), run: source.run, peer: other, units: props.units, details: props.reportDetails } : undefined;
   return <>
-    {source.record.range ? <Controls source={source} peer={peer} settings={settings} locale={locale} reports={reports} /> :
-      <><p>{replayText(locale)("empty")}</p>{reports}</>}
+    {source.record.range ? <Controls source={source} peer={peer} settings={settings} locale={locale} reports={reports} mode={props.mode} selector={props.selector} /> :
+      <>{props.selector}<p>{replayText(locale)("empty")}</p>{reports && <ReportExports {...reports} />}</>}
   </>;
 }

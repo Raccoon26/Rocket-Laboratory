@@ -216,6 +216,7 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
   const { mode, opacity } = display.view.settings;
   const { shapes, sectionX } = display.projected;
   const selectedPaths: Path2D[] = [];
+  const showSelection = (selectedParts ? selectedParts.size > 0 : selected !== null) && visible("selection");
   const selectionBounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
   const onScreen = ({ bounds }: ProjectedPart, offset: Point) => bounds.right + pan.x + offset.x >= 0
     && bounds.left + pan.x + offset.x <= size.width && bounds.bottom + pan.y + offset.y >= 0
@@ -261,7 +262,7 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
       drawSurface(ctx, shape, display.logos);
     }
     if (shifted) ctx.restore();
-    if (visible("selection") && (selectedParts
+    if (showSelection && (selectedParts
       ? selectedParts.has(part.id) || part.ancestors.some(id => selectedParts.has(id))
       : selected && (part.id === selected || part.ancestors.includes(selected)))) {
       if (!shifted) selectedPaths.push(outline);

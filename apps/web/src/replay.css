@@ -47,3 +47,78 @@
   .replay-print thead { display: table-header-group; }
   .replay-print tr { break-inside: avoid; }
 }
+
+/* Replay and export use the same record viewer and separate task controls. */
+.record-workspace,
+.replay-player[data-replay-layout] { display: grid; gap: 12px; min-width: 0; }
+.record-selector { max-width: 100%; min-width: 0; display: flex; align-items: center; gap: 6px 12px; }
+.record-selector select { width: min(100%, 30rem); max-width: 100%; }
+.record-analysis, .record-experiment { margin-block: 12px; }
+[data-product-screen] main .replay-player[data-replay-layout] {
+  padding: 0; margin: 0; border: 0; background: transparent;
+  grid-template-areas: "quick" "stage" "formats" "settings";
+}
+.replay-player[data-replay-layout] .replay-stage,
+.replay-player[data-replay-layout] .replay-inspector,
+.replay-player[data-replay-layout] .replay-formats { min-width: 0; }
+.replay-player[data-replay-layout] .replay-stage {
+  grid-area: stage;
+  border: 1px solid var(--rl-line);
+  background: var(--rl-panel);
+  border-radius: var(--rl-panel-radius);
+  overflow: hidden;
+}
+.replay-quick { grid-area: quick; display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
+.replay-quick .record-selector { flex: 1 1 180px; }
+.replay-player[data-replay-layout] .replay-view { margin: 0; }
+.replay-player[data-replay-layout] .replay-view figcaption { border: 0; padding: 2px 8px; }
+.replay-player[data-replay-layout] .replay-view canvas { height: clamp(190px, 38dvh, 500px); }
+.replay-player[data-replay-layout] .replay-transport { border-top: 1px solid var(--rl-line); padding: 0 8px 6px; }
+.replay-player[data-replay-layout] :is(.replay-timeline,.replay-status) { margin-block: 2px; }
+.replay-player[data-replay-layout] .replay-status { color: var(--rl-muted); font-size: 13px; }
+.replay-player[data-replay-layout] .replay-buttons { gap: 5px; margin-block: 6px; }
+.replay-player[data-replay-layout] .replay-step { border-top: 1px solid var(--rl-line); padding: 6px 8px 0; }
+.replay-inspector { grid-area: settings; }
+.replay-inspector .inspector[open] { padding: 12px; }
+.replay-formats {
+  grid-area: formats; padding: 12px; border: 1px solid var(--rl-line);
+  border-radius: var(--rl-panel-radius); background: var(--rl-panel);
+}
+.replay-formats h2, .replay-inspector h2 { margin: 0 0 8px; font-size: 16px; }
+.replay-format-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.replay-format-grid button { display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 80px; min-width: 0; }
+.replay-format-grid svg { color: var(--rl-accent); }
+.replay-format-grid small { font-size: 11px; overflow-wrap: anywhere; }
+.replay-export-action, .replay-export-action > button { width: 100%; }
+[data-product-screen] .replay-export-link {
+  display: grid; place-items: center; border-radius: var(--rl-radius); color: var(--rl-accent-text);
+  background: var(--rl-accent); font-weight: 700; text-decoration: none; min-height: 44px;
+}
+.export-feedback > :empty { display: none; }
+@media (min-width: 1000px) {
+  [data-product-screen] main .replay-player[data-replay-layout="replay"] {
+    grid-template-columns: minmax(0,1fr) var(--rl-inspector);
+    grid-template-areas: "quick settings" "stage settings";
+    align-items: start;
+  }
+  [data-product-screen] main .replay-player[data-replay-layout="export"] {
+    grid-template-columns: minmax(0,1fr) var(--rl-inspector);
+    grid-template-areas: "quick settings" "stage settings" "formats settings";
+    align-items: start;
+  }
+}
+@media (max-width: 640px) {
+  .record-workspace { gap: 8px; }
+  .record-selector { display: grid; gap: 3px; }
+  .replay-quick .record-selector { flex-basis: 145px; }
+  .replay-player[data-replay-layout] .replay-view details > summary { min-height: 25px; line-height: 1.25; padding-block: 2px; }
+  .record-selector select { width: 100%; }
+  [data-product-screen] main .replay-player[data-replay-layout] { gap: 8px; }
+  .replay-player[data-replay-layout] .replay-view canvas { height: clamp(155px, 24dvh, 225px); }
+  .replay-player[data-replay-layout="export"] .replay-view canvas { height: clamp(130px, 20dvh, 180px); }
+  .replay-format-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .replay-format-grid button { min-height: 64px; padding: 4px; }
+  .replay-player[data-replay-layout="replay"] .replay-transport .replay-buttons { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .replay-formats { padding: 8px; }
+  .replay-desktop-action { display: none; }
+}

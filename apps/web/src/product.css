@@ -327,30 +327,7 @@ dialog.product-sheet {
     border-radius: var(--rl-panel-radius);
     padding: 12px;
   }
-  [data-product-screen] .replay-player[data-replay-layout] {
-    display: grid;
-    gap: var(--rl-gap);
-    grid-template-columns: minmax(0,1fr) var(--rl-inspector);
-    grid-template-areas: "overview overview" "stage settings" "stage output";
-    grid-template-rows: auto auto 1fr;
-    align-items: start;
-    padding: 12px;
-  }
-  [data-product-screen] .replay-player[data-replay-layout="export"] {
-    grid-template-areas: "overview overview" "stage output" "stage settings";
-  }
-  .replay-player[data-replay-layout] .replay-overview { grid-area: overview; }
-  .replay-player[data-replay-layout] .replay-stage { grid-area: stage; }
-  .replay-player[data-replay-layout] .replay-settings { grid-area: settings; }
-  .replay-player[data-replay-layout] .replay-output { grid-area: output; }
-  .replay-record-exports { grid-column: 1 / -1; }
-  .replay-player[data-replay-layout] :is(.replay-stage,.replay-settings,.replay-output) { min-width: 0; }
-  .replay-player[data-replay-layout] .replay-settings {
-    border: 1px solid var(--rl-line);
-    border-radius: var(--rl-panel-radius);
-    padding: 12px;
-    background: var(--rl-panel);
-  }
+
 }
 
 @media (min-width: 1440px) {

@@ -246,14 +246,15 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
   const product = productText(locale);
   const [cameraSettings, setCameraSettings] = useState<HTMLElement | null>(null);
   const observation = workspace && screen === "experiment";
-  const replayWorkspace = screen === "replay" || screen === "export";
+  const replayWorkspace = workspace && (screen === "replay" || screen === "export");
+  useEffect(() => {
+    if (replayWorkspace) window.scrollTo(0, 0);
+  }, [screen, replayWorkspace]);
   const collection = <label key="collect" className="check"><input type="checkbox" checked={collect} disabled={running}
     onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>;
-  return <Root className={linked ? "linked-observation" : "review experiment-review"} data-theme={settings.theme}
-    data-analysis-workspace={focusedAnalysis} data-product-experiment={observation || undefined}>
-    {!linked && <header className="page-header">
+  const header = !linked && <header className="page-header">
       <div>{!workspace && <a href="./">{productName}</a>}<h1>{focusedAnalysis ? product(screen) : workspace ? product("experiment") : text("renderTitle")}</h1>
-        <p className="intro">{text("renderIntro")}</p>
+        <p className="intro">{replayWorkspace ? product(screen === "replay" ? "replayIntro" : "exportIntro") : screen === "compare" && workspace ? product("compareIntro") : screen === "analysis" && workspace ? analysis("intro") : text("renderIntro")}</p>
       </div>
       {!workspace && <div className="page-preferences">
       {choose && <LanguageSelect locale={locale} choose={choose} />}
@@ -262,7 +263,8 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
         <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
       </select></label>
       </div>}
-    </header>}
+    </header>;
+  const experimentPanel = <>
     {linked && <h3>{shared("results")}</h3>}
     <section className="experiment-panel" aria-label={text("experiment")}>
       <div className="experiment-controls">
@@ -313,11 +315,17 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
         {observation && <section ref={setCameraSettings} />}
       </ProductInspector>
     </div>
-    <div className="analysis-entry">
-      {!replayWorkspace && collection}
-      <AnalysisDetails locale={locale} theme={settings.theme} opened={focusedAnalysis} />
-      {replayWorkspace && collection}
-    </div>
+  </>;
+  return <Root className={linked ? "linked-observation" : "review experiment-review"} data-theme={settings.theme}
+    data-analysis-workspace={focusedAnalysis && !replayWorkspace} data-product-experiment={observation || undefined}>
+    {header}
+    {replayWorkspace ? <>
+      <AnalysisDetails locale={locale} theme={settings.theme} standalone {...(project && { journal: project.read().history })} />
+      <details className="record-experiment"><summary>{product("experiment")}</summary>{experimentPanel}{collection}</details>
+    </> : <>
+      {experimentPanel}
+      <div className="analysis-entry">{collection}<AnalysisDetails locale={locale} theme={settings.theme} opened={focusedAnalysis} /></div>
+    </>}
     {!linked && <ProjectLibrary locale={locale} />}
   </Root>;
 }

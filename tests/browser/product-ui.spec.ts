@@ -4,6 +4,7 @@ import { replayText } from "@rocket-laboratory/i18n/replay";
 import { uiText } from "@rocket-laboratory/i18n/ui";
 import { launchText } from "@rocket-laboratory/i18n/launch";
 import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
+import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import { projectText } from "@rocket-laboratory/i18n/project";
 
 const text = productText("en");
@@ -51,26 +52,113 @@ test("keeps an edited rocket while switching theme and opening its mobile inspec
   }
 });
 
-test("makes the real record available at the top of replay and export", async ({ page }) => {
+async function startsAboveWorkbar(locator: import("@playwright/test").Locator, bar: import("@playwright/test").Locator) {
+  await expect(locator).toBeVisible();
+  const rect = await locator.boundingBox();
+  const workbar = await bar.boundingBox();
+  expect(rect).not.toBeNull();
+  expect(rect!.y).toBeGreaterThanOrEqual(0);
+  expect(rect!.y + rect!.height).toBeLessThanOrEqual(workbar!.y);
+}
+
+test("exposes replay and real export controls on the first mobile screen", async ({ page }) => {
   const replay = replayText("en");
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto("/render-check.html#screen=replay");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/render-check.html#screen=experiment");
   await page.getByRole("button", { name: uiText("en")("run"), exact: true }).click();
+  await expect(page.locator(".experiment-panel [role=status]")).toContainText(/complete/i);
+  await page.evaluate(() => { location.hash = "screen=replay"; });
   const player = page.locator(".replay-player");
   await expect(player).toHaveAttribute("data-replay-layout", "replay");
-  const timeline = player.getByRole("slider", { name: new RegExp(replay("seek")) });
-  await expect(timeline).toBeInViewport();
-  await timeline.press("ArrowRight");
+  const bar = player.locator(".product-workbar");
+  const preview = player.locator(".replay-view canvas:visible");
+  for (const control of [
+    page.getByLabel(text("recordSelect"), { exact: true }), preview,
+    player.getByRole("button", { name: replay("play"), exact: true }),
+    player.getByRole("button", { name: replay("pause"), exact: true }),
+    player.getByRole("button", { name: replay("stop"), exact: true }),
+    player.getByRole("slider", { name: new RegExp(replay("seek")) }),
+  ]) await startsAboveWorkbar(control, bar);
+  await player.getByRole("button", { name: replay("play"), exact: true }).click();
+  await player.getByRole("button", { name: replay("pause"), exact: true }).click();
+  await expect(player).toHaveAttribute("data-replay-state", "paused");
+  await player.getByRole("slider").press("ArrowRight");
   const position = await player.getAttribute("data-replay-at");
-  await page.evaluate(() => { location.hash = "screen=export"; });
+  await bar.getByRole("link", { name: text("exportAction") }).click();
   await expect(player).toHaveAttribute("data-replay-layout", "export");
   await expect(player).toHaveAttribute("data-replay-at", position!);
-  await page.setViewportSize({ width: 390, height: 844 });
-  const capture = player.getByRole("button", { name: replay("capture"), exact: true });
-  await capture.click();
-  await expect(page.getByRole("dialog", { name: replay("capture") })).toBeVisible();
+  const exportBar = player.locator(".product-workbar");
+  for (const control of [page.getByLabel(text("exportTarget"), { exact: true }), preview, player.locator(".replay-format-grid")])
+    await startsAboveWorkbar(control, exportBar);
+  await expect(player.locator("[data-export-format]")).toHaveCount(6);
+  const settings = exportBar.getByRole("button", { name: text("exportSettings") });
+  await settings.click();
+  await expect(page.getByRole("dialog", { name: text("exportSettings") })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(capture).toBeFocused();
+  await expect(settings).toBeFocused();
+  for (const extension of ["png", "csv"]) {
+    const download = page.waitForEvent("download");
+    await player.locator(`[data-export-format="${extension}"]`).click();
+    await exportBar.getByRole("button", { name: text("exportAction") }).click();
+    expect((await download).suggestedFilename()).toMatch(new RegExp(`\\.${extension}$`));
+  }
+});
+
+test("shares one vehicle between the two desktop inspection views and releases the second view", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/vehicle-check.html#screen=section");
+  const pair = page.locator("[data-matched-views]");
+  const explosion = pair.locator(".exploded-view canvas");
+  await expect(pair.locator('canvas:visible')).toHaveCount(2);
+  await expect.poll(() => explosion.evaluate(canvas => (canvas as HTMLCanvasElement).width)).toBeGreaterThan(0);
+  const removed = await explosion.elementHandle();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(pair).toHaveCount(0);
+  await expect.poll(() => removed!.evaluate(canvas => (canvas as HTMLCanvasElement).width)).toBe(0);
+  await expect(page.locator(".vehicle-view-pair canvas:visible")).toHaveCount(1);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(pair.locator("canvas:visible")).toHaveCount(2);
+  await page.locator(".vehicle-review summary").getByText(uiText("en")("display"), { exact: true }).click();
+  await page.locator(".vehicle-review").getByRole("combobox", { name: uiText("en")("quality"), exact: true }).selectOption("low");
+  await expect(pair).toHaveCount(0);
+  await expect(page.locator(".vehicle-view-pair canvas:visible")).toHaveCount(1);
+});
+
+test("opens a recorded mission from the product history table and keeps its saved revision", async ({ page }) => {
+  const history = vehicleHistoryText("en");
+  const launch = launchText("en");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await page.goto("/vehicle-check.html#screen=history");
+  const pane = page.locator(".product-history");
+  await expect(pane.getByText(text("noMissions"))).toBeVisible();
+  await expect(pane.getByRole("table")).toHaveCount(0);
+  await page.evaluate(() => { location.hash = ""; });
+  await page.getByRole("button", { name: launch("open"), exact: true }).click();
+  const scene = page.locator(".launch-review");
+  await scene.getByRole("button", { name: launch("prepare"), exact: true }).click();
+  await scene.getByRole("button", { name: launch("start"), exact: true }).click();
+  await page.clock.runFor(8500);
+  await scene.getByRole("button", { name: history("record"), exact: true }).click();
+  await scene.getByRole("button", { name: launch("back"), exact: true }).click();
+  await page.evaluate(() => { location.hash = "screen=history"; });
+  const row = pane.getByRole("table").locator("[data-mission-id]");
+  await expect(row).toHaveCount(1);
+  const revision = await row.getAttribute("data-mission-revision");
+  const entry = row.getByRole("button");
+  await entry.click();
+  const details = page.getByRole("dialog", { name: text("missionDetail"), exact: true });
+  await details.getByText(text("shapePreview"), { exact: true }).click();
+  await expect(details.locator(".project-preview canvas")).toBeVisible();
+  await details.getByText(replayText("en")("replay"), { exact: true }).click();
+  await expect(details.locator(".replay-player")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(entry).toBeFocused();
+  await expect(row).toHaveAttribute("data-mission-revision", revision!);
+  await pane.getByText(text("recordService"), { exact: true }).click();
+  await pane.getByLabel(history("memo")).fill("Checked the display");
+  await pane.getByRole("button", { name: history("save"), exact: true }).click();
+  await expect(pane.locator('[data-service-kind="inspection"]')).toHaveAttribute("data-service-after", revision!);
 });
 
 test("keeps mission controls above the mobile work bar and preserves the running scene in its sheet", async ({ page }) => {

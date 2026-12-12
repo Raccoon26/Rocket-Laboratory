@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { lazy, Suspense, useId, useMemo, useState } from "react";
 import { alignedDifferences, comparisonLimit, displayQuantity, historicalAnalysis, matchesAnalysis, metrics, points, quantity,
   runSamples, telemetryLimits } from "@rocket-laboratory/contracts/telemetry";
 import type { Alignment, AnalysisRun, Metric, PlotPoint } from "@rocket-laboratory/contracts/telemetry";
@@ -18,10 +18,13 @@ import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { AnalysisPlot } from "./analysis-plot";
 import { useAnalysisRecords } from "./analysis-session";
 import { ReplayDetails } from "./replay-details";
-import { useProductScreen, useWorkspaceHeader } from "./product-screen";
+import { productHref, useProductScreen, useWorkspaceHeader } from "./product-screen";
 import { productText } from "@rocket-laboratory/i18n/product";
 import { ProductInspector } from "./product-inspector";
+import { fragmentParams } from "./local-address";
 import "./analysis.css";
+
+const RecordPlayer = lazy(() => import("./replay-panel"));
 
 export type AnalysisTheme = "dark" | "light";
 type Body = "primary" | "companion";
@@ -150,7 +153,7 @@ function SampleTable({ run, rows, secondary, metric, body, component, unit, loca
   </>;
 }
 
-function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; other?: AnalysisRun | undefined; locale: Locale; theme: AnalysisTheme }) {
+function ObservationAnalysis({ run, other, locale, theme, withReplay = true }: { run: AnalysisRun; other?: AnalysisRun | undefined; locale: Locale; theme: AnalysisTheme; withReplay?: boolean }) {
   const screen = useProductScreen();
   const workspace = useWorkspaceHeader();
   const text = analysisText(locale), ui = uiText(locale);
@@ -178,12 +181,10 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
     const start = Math.max(full[0], Math.min(low + span * direction, full[1] - span));
     setBounds([start, start + span]);
   };
-  const prioritizeReplay = screen === "replay" || screen === "export";
   const propertiesSheet = workspace && (screen === "analysis" || screen === "compare");
   const replay = <ReplayDetails key="record-replay" run={run} other={other} locale={locale} theme={theme} units={{ [metric]: unit }}
     reportDetails={(saved, comparison, language) => <RecordDetails run={saved} peer={comparison} locale={language} report />} />;
   return <>
-    {prioritizeReplay && replay}
     {run.limited && <p>{text("partial")}</p>}
     {run.last && run.samples.length <= 1 && run.terminal && runSamples(run).length <= 1 && <p>{text("lastOnly")}</p>}
     {limits && <p role="status">{text(limits)}</p>}
@@ -244,13 +245,13 @@ function ObservationAnalysis({ run, other, locale, theme }: { run: AnalysisRun; 
         </div>
     </div>
     </div>
-    {!prioritizeReplay && replay}
+    {withReplay && replay}
   </>;
 }
 
-export default function AnalysisPanel({ locale, theme, journal, records = noHistory, selectedRun, selectMission }: {
+export default function AnalysisPanel({ locale, theme, journal, records = noHistory, selectedRun, selectMission, standalone = false }: {
   locale: Locale; theme: AnalysisTheme; journal?: VehicleHistory; records?: readonly LinkedRun[];
-  selectedRun?: string; selectMission?: (id: string) => void;
+  selectedRun?: string; selectMission?: (id: string) => void; standalone?: boolean;
 }) {
   const screen = useProductScreen();
   const workspace = useWorkspaceHeader();
@@ -259,6 +260,8 @@ export default function AnalysisPanel({ locale, theme, journal, records = noHist
   const id = useId();
   const [query, search] = useState("");
   const [chosen, choose] = useState("");
+  const [inspect, setInspect] = useState(false);
+  const [record, selectRecord] = useState(() => standalone ? fragmentParams().get("record") ?? "" : "");
   const [secondary, compare] = useState("");
   const [model, setModel] = useState("");
   const [status, setStatus] = useState("");
@@ -298,8 +301,7 @@ export default function AnalysisPanel({ locale, theme, journal, records = noHist
   const run = active && options.includes(active) ? active : options.at(-1);
   const other = secondary ? options.find(item => item.id === secondary && item !== run) : undefined;
   const name = (item: AnalysisRun) => experimentText(locale, item.input.profile) + " · " + item.id.slice(-8);
-  return <section className="analysis-content" aria-label={text("title")}>
-    <details className="analysis-filters" open={!workspace}>
+  const filters = <details className="analysis-filters" open={!workspace}>
       <summary>{text("search")}</summary>
       <p>{text("intro")}</p>
       <label className="analysis-search">{text("search")}<input aria-describedby={id} type="search" value={query}
@@ -321,7 +323,49 @@ export default function AnalysisPanel({ locale, theme, journal, records = noHist
         </select></label>
         <label>{text("date")} (UTC)<input type="date" value={date} onChange={event => setDate(event.currentTarget.value)} /></label>
       </div>
-    </details>
+    </details>;
+  const choosePeer = <label>{text("other")}<select value={other?.id ?? ""} onChange={event => compare(event.currentTarget.value)}>
+    <option value="">{text("none")}</option>
+    {options.filter(item => item !== run).map(item => <option key={item.id} value={item.id}>{name(item)}</option>)}
+  </select></label>;
+  if (standalone && (screen === "replay" || screen === "export")) {
+    const product = productText(locale), replay = replayText(locale);
+    const missionId = record.startsWith("mission:") ? record.slice(8) : null;
+    const mission = matchingMissions.find(entry => entry.mission.id === missionId)?.mission ?? (!record && !run ? matchingMissions[0]?.mission : undefined);
+    const selected = options.find(item => "science:" + item.id === record) ?? run;
+    const key = mission ? "mission:" + mission.id : selected ? "science:" + selected.id : "";
+    const selector = <div className="record-selector">
+        <label htmlFor={id + "-record"}>{product(screen === "export" ? "exportTarget" : "recordSelect")}</label>
+        <select id={id + "-record"} value={key} disabled={!selected && !matchingMissions.length}
+          onChange={event => selectRecord(event.currentTarget.value)}>
+          {!key && <option value="">{text("none")}</option>}
+          {options.length > 0 && <optgroup label={replay("science")}>
+            {options.map(item => <option key={item.id} value={"science:" + item.id}>{name(item)}</option>)}
+          </optgroup>}
+          {matchingMissions.length > 0 && <optgroup label={replay("fiction")}>
+            {matchingMissions.map(({ vehicle, mission }) => <option key={mission.id} value={"mission:" + mission.id}>
+              {vehicle.name} · {new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(mission.createdAt)} · {mission.id.slice(-8)}
+            </option>)}
+          </optgroup>}
+        </select>
+      </div>;
+    const player = <Suspense fallback={<p role="status">{ui("loading")}</p>}>
+      {mission && journal ? <RecordPlayer key={key} mission={mission} journal={journal} locale={locale} theme={theme} mode={screen} selector={selector} /> :
+        selected ? <RecordPlayer key={key} run={selected} other={other === selected ? undefined : other} locale={locale} theme={theme} mode={screen} selector={selector}
+          reportDetails={(saved, comparison, language) => <RecordDetails run={saved} peer={comparison} locale={language} report />} /> : null}
+    </Suspense>;
+    return <section className="record-workspace" aria-label={product(screen)} data-record-workspace={screen}>
+      {key ? player : <>{selector}<p className="panel">{product("emptyRecords")} <a href={productHref("projects")}>{product("projects")}</a></p></>}
+      {data.refused && <p role="status">{text("capacity")}</p>}
+      <details className="record-analysis" onToggle={event => setInspect(event.currentTarget.open)}><summary>{product("analysis")} · {text("search")}</summary>
+        {filters}
+        {inspect && selected && !mission && <>{choosePeer}<ObservationAnalysis key={selected.id} run={selected} other={other === selected ? undefined : other}
+          locale={locale} theme={theme} withReplay={false} /></>}
+      </details>
+    </section>;
+  }
+  return <section className="analysis-content" aria-label={text("title")}>
+    {filters}
     {data.refused && <p role="status">{text("capacity")}</p>}
     {matchingMissions.length > 0 && <details><summary>{text("fiction")}</summary><ul>
       {matchingMissions.slice(page * telemetryLimits.pageRows, (page + 1) * telemetryLimits.pageRows).map(({ mission }) => <li key={mission.id}>

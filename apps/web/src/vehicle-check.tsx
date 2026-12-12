@@ -4,7 +4,7 @@ import { setProductTheme, useDisplayTheme } from "./product-theme";
 import { ProductInspector } from "./product-inspector";
 import { ProductViewTools } from "./product-view-tools";
 import { fragmentParams } from "./local-address";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { assemblyHistorySize, branchIds, editAssembly, emptyAssembly, recordAssembly, recordEngineSetting, recordScienceLink, siblingOrder, startAssemblyHistory, topSelection,
@@ -24,6 +24,7 @@ import type { PhysicsProfile, VehicleDesign, VehicleIssue, VisualPose, VisualVec
 import { componentRegistry } from "@rocket-laboratory/contracts/component-shapes";
 import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
 import type { VehicleExample } from "@rocket-laboratory/contracts/vehicle-fixtures";
+import { cameraPixels } from "@rocket-laboratory/contracts/camera";
 import { buildAssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
 import { defaultVehicleView, presentationFor, vehicleViewModes } from "@rocket-laboratory/contracts/vehicle-view";
 import type { QuantityView, VehicleViewMode } from "@rocket-laboratory/contracts/vehicle-view";
@@ -62,6 +63,12 @@ const ScienceLinkPanel = lazy(async () => ({ default: (await import("./science-l
 const LaunchReview = lazy(async () => ({ default: (await import("./launch-review")).LaunchReview }));
 const VehicleHistoryPanel = lazy(async () => ({ default: (await import("./vehicle-history-panel")).VehicleHistoryPanel }));
 const views = ["side", "front", "top"] as const;
+const pairedViewport = matchMedia("(min-width: 1200px)");
+const subscribePaired = (change: () => void) => {
+  pairedViewport.addEventListener("change", change);
+  return () => pairedViewport.removeEventListener("change", change);
+};
+const noGesture = () => {};
 const axes = { side: [0, 2], front: [1, 2], top: [0, 1] } as const;
 const qualities = ["low", "standard", "high"] as const;
 const initialSettings: RenderSettings = { view: "side", quality: "standard", theme: "dark", hiddenLayers: [] };
@@ -144,10 +151,17 @@ function VehicleReview() {
   const [confirmed, setConfirmed] = useState<VehicleDesign | null>(null);
   const [shapeSection, setShapeSection] = useState<"shape" | "surface" | "logo" | "connections">("shape");
   const [view, setView] = useState(defaultVehicleView);
+  const [wantPair, setWantPair] = useState(true);
+  const wide = useSyncExternalStore(subscribePaired, () => pairedViewport.matches);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const historyWorkspace = productAssembly && screen === "history";
+  const canPair = productAssembly && screen === "section" && wide && settings.quality !== "low";
+
   const [advanced, setAdvanced] = useState(false);
   const [launchOpened, setLaunchOpened] = useState(false);
   const [launchActive, setLaunchActive] = useState(false);
   const [startInDesigner, setStartInDesigner] = useState(false);
+  const paired = canPair && wantPair && view.mode === "cutaway" && !launchActive;
   const [placementMode, setPlacementMode] = useState(false);
   const [snap, setSnap] = useState(false);
   const [step, setStep] = useState(0.25);
@@ -216,10 +230,12 @@ function VehicleReview() {
   }, [locale, parts, root.id]);
 
   const canvasInput = useMemo(() => ({ scene, labels, settings, view, ids: selected, primary: sourcePart?.id ?? null,
-    placementMode: movingOnCanvas, gridStep: snap ? step : null, logos }),
-  [scene, labels, settings, view, selected, sourcePart?.id, movingOnCanvas, snap, step, logos]);
+    placementMode: movingOnCanvas, gridStep: snap ? step : null, logos, ...(paired && { budget: cameraPixels(settings.quality, 2) }) }),
+  [scene, labels, settings, view, selected, sourcePart?.id, movingOnCanvas, snap, step, logos, paired]);
+  const explodedInput = useMemo(() => ({ ...canvasInput, view: { ...view, mode: "exploded" as const }, placementMode: false }), [canvasInput, view]);
+  const exploded = useAssemblyCanvas(explodedInput, noGesture, paired, { fitAssembly: true });
   const cancelCanvas = useCallback(() => cancelGestures.current(), []);
-  const { canvas, renderer, status } = useAssemblyCanvas(canvasInput, cancelCanvas, true, {
+  const { canvas, renderer, status } = useAssemblyCanvas(canvasInput, cancelCanvas, !historyWorkspace || editorOpen, {
     fitAssembly: fragmentParams().has("screen"),
   });
   const gestures = useAssemblyGestures({ design, scene, baseScene, renderer, canvas, placementMode: movingOnCanvas, dirty, multi,
@@ -572,7 +588,8 @@ function VehicleReview() {
   </select></label>;
   const inspectionModes = <div className="product-view-tools assembly-modes" role="group" aria-label={viewText("mode")}>
     {(["exterior", ...(screen === "section" ? ["transparent"] as const : []), "cutaway", "exploded", "wireframe"] as const).map(mode =>
-      <button key={mode} type="button" aria-pressed={view.mode === mode} onClick={() => changeView(mode)}>{viewText(mode)}</button>)}
+      <button key={mode} type="button" aria-pressed={view.mode === mode} onClick={() => { setWantPair(false); changeView(mode); }}>{viewText(mode)}</button>)}
+    {canPair && <button type="button" aria-pressed={paired} onClick={() => { setWantPair(!paired); changeView("cutaway"); }}>{product("compareViews")}</button>}
   </div>;
   const confirmExterior = <button type="button" className="primary" disabled={project?.status === "saving"} onClick={() => {
     if (screen === "section") { changeView("exterior"); return; }
@@ -617,12 +634,16 @@ function VehicleReview() {
           return ok;
         }} cancel={closeEditor} onDirty={setDirty} />}
     </section>;
+  const journalPanel = <Suspense fallback={<p role="status">{text("loading")}</p>}>
+    <VehicleHistoryPanel locale={locale} design={design} name={labelRocket(tab)} journal={journal.value} records={scienceRecords}
+      labelPart={labels.part} submit={service} restore={restoreExterior} theme={settings.theme} />
+  </Suspense>;
   return <><main className="review vehicle-review" data-workspace={screen ?? "vehicle"} data-product-assembly={productAssembly || undefined}
     hidden={launchActive} data-theme={settings.theme} data-editor-mode={advanced ? "advanced" : "basic"} onKeyDown={keyboard}
     onDragOver={event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); event.dataTransfer.dropEffect = "none"; } }}
     onDrop={event => { if (event.dataTransfer.files.length) event.preventDefault(); }}>
     <header className="page-header">
-      <div>{!productAssembly && <a href="./">{productName}</a>}<h1>{screen === "parts" || screen === "history" || screen === "section" ? product(screen) : text("vehicleTitle")}</h1><p className="intro">{assembly("intro")}</p></div>
+      <div>{!productAssembly && <a href="./">{productName}</a>}<h1>{screen === "parts" || screen === "history" || screen === "section" ? product(screen) : text("vehicleTitle")}</h1><p className="intro">{historyWorkspace ? product("historyIntro") : productAssembly && screen === "section" ? product("sectionIntro") : assembly("intro")}</p></div>
       {!productAssembly && <div className="page-preferences">
         <LanguageSelect locale={locale} choose={choose} />
         <label>{text("theme")}<select value={settings.theme}
@@ -631,7 +652,7 @@ function VehicleReview() {
         </select></label>
         {displayMode}
       </div>}
-      {productAssembly && <div className="assembly-header-action">{confirmExterior}</div>}
+      {productAssembly && !historyWorkspace && <div className="assembly-header-action">{confirmExterior}</div>}
     </header>
     {reportedIssue && <p role="alert" className="assembly-error">{reportedIssue}</p>}
     {!productAssembly && rocketActions}
@@ -656,7 +677,9 @@ function VehicleReview() {
         }}>{label}</button>)}
     </div>}
     {productAssembly && confirmed === design && <p className="product-confirmed" role="status">{product("exteriorConfirmed")}</p>}
-    <div className="workspace">
+    {historyWorkspace && <label className="history-editor-toggle"><input type="checkbox" checked={editorOpen}
+      onChange={event => setEditorOpen(event.currentTarget.checked)} /> {product("vehicle")}</label>}
+    <div className="workspace" hidden={historyWorkspace && !editorOpen}>
       <section className="viewport-panel" aria-label={text("observation")}>
         {productAssembly && <div className="product-panel-title">
           <strong>{product(screen === "parts" ? "shapePreview" : "rocketView")}</strong><span>{product("relativeView")}</span>
@@ -678,7 +701,9 @@ function VehicleReview() {
             }}>{assembly("moveParts")}</button>
           </div>
         </div>}
-        <div className="viewport" role="region" aria-label={text("viewport")} tabIndex={ready && visualMode ? 0 : undefined}
+        <div className="vehicle-view-pair" data-matched-views={paired || undefined} data-view-design={paired ? scene.designId : undefined}>
+        {paired && <strong className="section-view-title">{viewText("cutaway")}</strong>}
+        <div className="viewport" role="region" aria-label={paired ? viewText("cutaway") : text("viewport")} tabIndex={ready && visualMode ? 0 : undefined}
           data-view={view.mode} data-placement={movingOnCanvas || undefined} data-drop={gestures.marker === "canvas" || undefined}
           aria-describedby={ready && visualMode ? "vehicle-keys" : undefined} onKeyDown={visualMode ? viewKeyboard : undefined}
           onDragOver={canvasPlacement ? gestures.canvasDragOver : undefined} onDrop={canvasPlacement ? gestures.canvasDrop : undefined}
@@ -692,8 +717,18 @@ function VehicleReview() {
           {!visualMode && <VehicleQuantityView mode={view.mode as QuantityView} locale={locale}
             link={history.science.current} openExperiment={goToExperiments} />}
         </div>
+        {paired && <>
+          <strong className="exploded-view-title">{viewText("exploded")}</strong>
+          <div className="viewport exploded-view" role="region" aria-label={viewText("exploded")} data-view="exploded">
+            <canvas ref={exploded.canvas} aria-hidden="true" hidden={exploded.status === "unavailable"} />
+            {exploded.status !== "ready" && <p className="viewport-message" role="status">
+              {exploded.status === "loading" ? text("loading") : vehicle("noCanvas")}</p>}
+          </div>
+        </>}
+        </div>
         {productAssembly ? <ProductViewTools locale={locale} view={settings.view} enabled={ready && visualMode} direction={changeDirection}
-          zoom={factor => renderer.current?.zoom(factor)} reset={() => renderer.current?.restoreView()} />
+          zoom={factor => { renderer.current?.zoom(factor); exploded.renderer.current?.zoom(factor); }}
+          reset={() => { renderer.current?.restoreView(); exploded.renderer.current?.restoreView(); }} />
           : <VehicleViewControls locale={locale} view={view} setView={setView} exterior={() => changeView("exterior")} />}
         {productAssembly && screen === "vehicle" && inspectionModes}
         <p className="help vehicle-view-status" aria-live="polite">{view.mode === "cutaway" ? viewText("cutHelp")
@@ -835,13 +870,10 @@ function VehicleReview() {
         </div>
       </ProductInspector>
     </div>
-    <details className="experiment-panel vehicle-journal" open={screen === "history" || undefined} onToggle={event => { if (event.currentTarget.open) setShowJournal(true); }}>
-      <summary>{historyText("history")}</summary>
-      {showJournal && <Suspense fallback={<p role="status">{text("loading")}</p>}>
-        <VehicleHistoryPanel locale={locale} design={design} name={labelRocket(tab)} journal={journal.value} records={scienceRecords}
-          labelPart={labels.part} submit={service} restore={restoreExterior} theme={settings.theme} />
-      </Suspense>}
-    </details>
+    {historyWorkspace ? <section className="vehicle-journal">{journalPanel}</section>
+      : <details className="experiment-panel vehicle-journal" onToggle={event => { if (event.currentTarget.open) setShowJournal(true); }}>
+        <summary>{historyText("history")}</summary>{showJournal && journalPanel}
+      </details>}
     {scienceRequest && <div id="vehicle-experiments"><Suspense fallback={<p className="experiment-panel">{text("loading")}</p>}>
       <ScienceLinkPanel key={design.designId + "/" + (scienceRequest.origin?.partId ?? "") + "/" + (scienceRequest.profile ?? "")}
         locale={locale} theme={settings.theme} request={scienceSource ? scienceRequest : {

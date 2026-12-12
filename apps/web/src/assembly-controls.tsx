@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { DragEvent, FormEvent, ReactNode } from "react";
 import { axisRotation, branchIds, connectableSlots, defaultPlacement } from "@rocket-laboratory/contracts/assembly-editor";
 import type { AssemblyEdit } from "@rocket-laboratory/contracts/assembly-editor";
-import { componentKinds } from "@rocket-laboratory/contracts/component-shapes";
+import { componentKinds, componentRegistry } from "@rocket-laboratory/contracts/component-shapes";
 import { decimalFor, parseNumber } from "@rocket-laboratory/contracts/inputs";
 import { vehicleLimits } from "@rocket-laboratory/contracts/vehicle";
 import type { PartKind, VehicleDesign, VehiclePart, VisualPose, VisualVector } from "@rocket-laboratory/contracts/vehicle";
@@ -12,6 +12,7 @@ import { assemblyText } from "@rocket-laboratory/i18n/assembly";
 import { componentText } from "@rocket-laboratory/i18n/components";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { vehicleText } from "@rocket-laboratory/i18n/vehicle";
+import { productText } from "@rocket-laboratory/i18n/product";
 
 export type NameOfPart = (id: string, name: string) => string;
 export type EditAssembly = (edit: AssemblyEdit) => void;
@@ -38,6 +39,9 @@ export function AssemblyConfirm({ children, cancel, accept, onCancel, onAccept }
   </dialog>;
 }
 
+const partCategories = ["structure", "attachment", "recovery", "payload", "decoration"] as const;
+const categoryLabels = ["catalogStructure", "catalogAttachment", "catalogRecovery", "catalogPayload", "catalogDecoration"] as const;
+
 export function PartLibrary({ locale, groups, destination, onDestination, name, edit, dragStart, dragEnd, initiallyOpen }: {
   locale: Locale; groups: readonly VehiclePart[]; destination: string; onDestination: (id: string) => void;
   name: NameOfPart; edit: EditAssembly; dragStart: (event: DragEvent, value: AssemblyDrag) => void; dragEnd: () => void;
@@ -47,17 +51,33 @@ export function PartLibrary({ locale, groups, destination, onDestination, name, 
   const component = componentText(locale);
   const [kind, setKind] = useState<PartKind>("body");
   const [open, setOpen] = useState(initiallyOpen);
+  const [query, search] = useState("");
+  const [category, chooseCategory] = useState<(typeof partCategories)[number] | "">("");
+  const product = productText(locale);
+  const term = query.normalize("NFKC").toLocaleLowerCase(locale).trim();
+  const matches = officialKinds.filter(item => (!category || componentRegistry[item].category === category) &&
+    component(`part.${item}`).normalize("NFKC").toLocaleLowerCase(locale).includes(term));
+  const current = matches.some(item => item === kind) ? kind : matches[0];
   return <details className="part-library" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{text("catalog")}</summary>
+    {initiallyOpen && <div className="catalog-filters">
+      <label>{product("catalogSearch")}<input type="search" value={query} onChange={event => search(event.currentTarget.value)} /></label>
+      <label>{product("catalogCategory")}<select value={category} onChange={event => chooseCategory(event.currentTarget.value as typeof category)}>
+        <option value="">{product("catalogAll")}</option>
+        {partCategories.map((value, i) => <option key={value} value={value}>{product(categoryLabels[i]!)}</option>)}
+      </select></label>
+    </div>}
     <div className="assembly-fields">
-      <label>{text("type")}<select value={kind} onChange={event => setKind(event.target.value as PartKind)}>
-        {officialKinds.map(item => <option key={item} value={item}>{component(`part.${item}`)}</option>)}
+      <label>{text("type")}<select value={current ?? ""} disabled={!current} onChange={event => setKind(event.target.value as PartKind)}>
+        {!current && <option value="">{product("catalogEmpty")}</option>}
+        {matches.map(item => <option key={item} value={item}>{component(`part.${item}`)}</option>)}
       </select></label>
       <label>{text("destination")}<select value={destination} onChange={event => onDestination(event.target.value)}>
         {groups.map(group => <option key={group.id} value={group.id}>{name(group.id, group.name)}</option>)}
       </select></label>
-      <button type="button" className="primary" draggable onDragStart={event => dragStart(event, { kind })} onDragEnd={dragEnd}
-        onClick={() => edit({ type: "add", parent: destination, kind })}>{text("addPart")}</button>
+      <button type="button" className="primary" draggable={!!current} disabled={!current}
+        onDragStart={event => { if (current) dragStart(event, { kind: current }); }} onDragEnd={dragEnd}
+        onClick={() => { if (current) edit({ type: "add", parent: destination, kind: current }); }}>{text("addPart")}</button>
     </div>
     <p className="help">{text("dragLibrary")}</p>
   </details>;

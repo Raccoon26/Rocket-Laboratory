@@ -8,6 +8,7 @@ import type { AnalysisRun, Metric } from "@rocket-laboratory/contracts/telemetry
 import { analysisText } from "@rocket-laboratory/i18n/analysis";
 import { experimentText } from "@rocket-laboratory/i18n/experiments";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
+import { productText } from "@rocket-laboratory/i18n/product";
 import { replayText } from "@rocket-laboratory/i18n/replay";
 import { paintAnalysisPlot } from "./analysis-plot";
 import { downloadReplayFile } from "./replay-download";
@@ -77,9 +78,10 @@ function ScienceReport({ run, title, chart, peer, locale, details, image }: {
   </article>;
 }
 
-export function ReportExports({ run, title, peer, locale, units, details }: {
+export function ReportExports({ run, title, peer, locale, units, details, selection }: {
   run: AnalysisRun; title: string; peer: AnalysisRun | undefined; locale: Locale;
   units: Partial<Record<Metric, string>> | undefined; details: Details | undefined;
+  selection?: { format: string; target: HTMLElement | null; feedback: HTMLElement | null } | undefined;
 }) {
   const text = replayText(locale);
   const [error, setError] = useState(false);
@@ -128,7 +130,12 @@ export function ReportExports({ run, title, peer, locale, units, details }: {
       <button type="button" disabled={!!print} onClick={() => void printReport()}>{text("print")}</button>
     </div>
     <p>{text("printHelp")}</p>
-    {error && <p role="alert">{text("exportError")}</p>}
+    {selection?.target && (selection.format === "csv" || selection.format === "json" || selection.format === "pdf") &&
+      createPortal(<button type="button" className="primary" disabled={!!print} onClick={() => {
+        if (selection.format === "pdf") void printReport();
+        else download(selection.format as "csv" | "json");
+      }}>{selection.format === "pdf" ? text("print") : productText(locale)("exportAction")}</button>, selection.target)}
+    {error && (selection?.feedback ? createPortal(<p role="alert">{text("exportError")}</p>, selection.feedback) : <p role="alert">{text("exportError")}</p>)}
     {print && createPortal(<ScienceReport run={run} title={title} chart={print.chart} locale={locale} peer={peer} details={details} image={image} />, document.body)}
   </section>;
 }

@@ -35,7 +35,7 @@ function previewFor(data: ProjectData): Preview | null {
   return null;
 }
 
-function PreviewCanvas({ value, locale }: { value: Extract<Preview, { scene: AssemblyScene }>; locale: Locale }) {
+export function PreviewCanvas({ value, locale }: { value: Extract<Preview, { scene: AssemblyScene }>; locale: Locale }) {
   const theme = useProductTheme();
   const preview = useAssemblyCanvas({ scene: value.scene, labels,
     settings: { view: value.view, quality: "low", theme, hiddenLayers: [] }, view: defaultVehicleView,
