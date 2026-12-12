@@ -1,5 +1,7 @@
 # DEV-11A 검증 보고서
 
+**판정 PASS.** DEV-11A를 `main`에 병합했고 로컬 동기화 및 산출물 정리를 확인했다. DEV-11B는 별도 범위로 착수할 수 있다.
+
 ## 기술 검토 화면
 
 `npm run dev` 실행 후 [가상 관제 화면](http://127.0.0.1:5173/launch-check.html)을 연다. **장면 시나리오**에서 대기권 재진입, 육상 수직 착륙, 해상 플랫폼 착함, 해상 착수, 활주로 착륙, 타워 포획, 낙하산 회수 또는 회수 후 운송을 선택한다. 시설이 필요한 장면에는 **우주발사장 만들기**에서 시설을 추가하고 **장면 준비 → 귀환·회수 장면 시작**을 누른다. 별도 가상 접촉 실패도 선택할 수 있다. [장면별 시설과 조작](RECOVERY_AND_REUSE.md)
@@ -34,3 +36,22 @@ Rust Workspace, Cargo fmt·Clippy, wasm32 검사, TypeScript, ESLint, Vitest, WA
 기본 418건이 통과했다. 기존 404건에 계약 11건과 브라우저 3건을 추가했다. Rust 68건, Vitest 257건, Edge Playwright 93건을 통과했고 선택 성능 시험은 기본 집계에서 따로 실행해 통과했다.
 
 GitHub Chromium에서 관제 화면에 돌아온 직후 Canvas의 첫 프레임이 아직 그려지지 않은 경우를 확인했다. 운송 시험에서 첫 유효 프레임을 기다린 뒤 화면 변화 여부를 비교하고, 변경된 시나리오를 Edge와 Chrome에서 다시 확인했다.
+
+## GitHub와 저장 공간
+
+구현 PR의 최종 커밋은 `ddd3453c37acad89cf8d24528fe1fb9dd1473837`, 병합 커밋은 `057033489f3b4c549d181506577c4b68bcf67ac3`다. 첫 GitHub 실행은 테스트 브라우저의 Ubuntu 패키지 저장소에서 HTTP 403을 반환했다. 재시도에서 설치를 통과하고 화면 재진입 직후의 첫 프레임 문제를 확인했다. 테스트가 첫 프레임을 기다리게 수정한 커밋에서 필수 검사를 통과했다. 필수 승인과 CI Artifact는 각각 0개였다. 자동 병합 옵션의 활성화가 제공되지 않아 일반 PR 병합을 사용했다. [구현 PR #36](https://github.com/Raccoon26/Rocket-Laboratory/pull/36) · [최종 Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48948253972)
+
+병합 후 로컬 `main`을 fast-forward했다. Cargo 메타데이터와 WASM 빌드가 같은 프로젝트 타깃을 사용하는지 확인하고 `cargo clean`을 실행했다. 동일한 경로에서 정리 전후 파일 수와 바이트를 재었다.
+
+| 경로 | 정리 전 파일 | 정리 전 B | 정리 후 파일 | 정리 후 B |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,914,386 | 0 | 0 |
+| `dist` | 106 | 2,608,614 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 2,472 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 75 | 1,600,353 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 전체 | 2,859 | 671,717,571 | 0 | 0 |
+
+생성물 2,859개를 제거해 671,717,571 B를 확보했다. Rust 빌드 캐시와 증분 데이터는 **0 B**다. 소스·필수 테스트와 fixture·과학 검증 데이터·문서·lockfile·설치 의존성과 개발 도구, 사용자 파일 및 다른 프로젝트는 보존했다. 정리 후 로컬 재빌드나 재시험 없이 파일 인벤토리로 확인했다.
