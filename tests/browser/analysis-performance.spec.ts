@@ -7,7 +7,9 @@ const text = analysisText("en"), ui = uiText("en");
 
 function stats(values: readonly number[]) {
   const sorted = values.toSorted((a, b) => a - b);
-  return { mean: values.reduce((sum, x) => sum + x, 0) / values.length, p95: sorted[Math.ceil(sorted.length * 0.95) - 1] };
+  const n = sorted.length;
+  return { n, mean: values.reduce((sum, x) => sum + x, 0) / n, median: (sorted[Math.floor((n - 1) / 2)]! + sorted[Math.floor(n / 2)]!) / 2,
+    p95: sorted[Math.ceil(n * 0.95) - 1], max: sorted.at(-1) };
 }
 
 test("measures bounded analysis from a real education snapshot and the GPU-disabled review page", async ({ page, browser, context }) => {

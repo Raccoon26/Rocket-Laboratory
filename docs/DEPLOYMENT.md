@@ -24,3 +24,11 @@ Vite의 root와 pages 산출물을 동일한 로컬 정적 서버에서 /와 /Ro
 ## DEV-16 빌드 발행 단위
 
 루트와 Pages 변형마다 `rl-sw.js`, `offline-release.json`, 해시 자산, 웹 manifest와 PNG 아이콘을 한 배포 단위로 제공한다. 브라우저가 현재·이전 앱을 로컬에 보유하고 다음 페이지부터 검증한 버전을 선택한다. 업데이트 목록과 Service Worker는 네트워크에서 변경을 확인한다. 공개 GitHub Pages와 운영 응답 헤더는 DEV-17 검증이다. [오프라인 아키텍처](OFFLINE_ARCHITECTURE.md)
+
+## DEV-17 M1 운영 및 비용 확인
+
+저장소는 공개이며 `main`이 기본 브랜치다. 권한을 확인한 저장소 응답에서 Pages가 비활성이고 Pages 설정 API와 기본 사이트는 HTTP 404였다. 검증 전용 GitHub Actions workflow가 존재한다. 공개 승인 전에 설정·Visibility 변경, 태그, GitHub Release 및 배포를 실행하지 않는다. 루트와 저장소 아래 경로의 로컬 정적 산출물에서 Worker·WASM MIME, Service Worker scope, HTTPS에 해당하는 localhost 보안 컨텍스트, 직접 진입·리로드·오프라인·이전 캐시 원복을 확인했다. 실제 HTTPS, 도메인 응답, 운영 헤더 및 발행 원복은 미검증이다.
+
+2026-12-12 GitHub 공식 조건 기준 공개 저장소는 GitHub Free의 Pages 대상이다. 발행 사이트 상한 1 GB, 대역폭 월 100 GB 소프트 한도, 일반 빌드 시간당 10회 소프트 한도 및 배포 10분 제한이 적용된다. 표준 GitHub-hosted 공개 CI와 Pages 실행은 무료 조건에 해당한다. GitHub Free의 포함 스토리지는 Artifact 500 MB와 저장소별 캐시 10 GB이며 초과·상위 실행기·별도 서비스의 조건을 구분한다. 공개 저장소 표준 경로에 원격 계산, 영상 렌더링, 계정·DB, 원격 저장·필수 API 또는 유료 도메인이 필요하지 않다. 실제 청구, 트래픽 소진 및 계정 한도는 미검증이다. [GitHub Pages 한도](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [GitHub Actions 과금](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+운영 전 CSP script/worker/connect 및 HTTP 프레이밍·Referrer 정책을 실제 응답과 비교한다. 필수 헤더를 적용할 수 있는 승인된 정적 호스트나 배포 구성을 평가하고 비용 조건을 함께 확인한다. [공개 체크리스트](M1_RELEASE_CHECKLIST.md)

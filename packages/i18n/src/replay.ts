@@ -69,7 +69,7 @@ export const replayMessages = {
   complete: ["Video ready to download","動画をダウンロードできます","영상을 다운로드할 수 있습니다","视频已可下载","影片已可下載"],
   cancelled: ["Video job cancelled.","動画の処理を取り消しました。","영상 작업을 취소했습니다.","视频任务已取消。","已取消影片作業。"],
   capacity: ["The output limit was reached. Choose a shorter range, lower bitrate or smaller size.","出力の上限に達しました。範囲を短くするか、ビットレートやサイズを下げてください。","출력 한도에 도달했습니다. 구간을 줄이거나 비트레이트 또는 크기를 낮추세요.","输出已达上限，请缩短区间、降低码率或缩小尺寸。","輸出已達上限。請縮短區間、降低位元率或縮小尺寸。"],
-  unsupported: ["This format or setting could not be encoded and played here. Try WebM or save a PNG.","この形式・設定は圧縮と再生を確認できませんでした。WebM または PNG をお試しください。","이 환경에서 선택한 형식이나 설정의 인코딩과 재생을 확인할 수 없습니다. WebM을 시도하거나 PNG를 저장하세요.","此环境无法验证所选设置的编码和播放。请尝试 WebM 或保存 PNG。","此環境無法確認所選設定的編碼與播放。請試用 WebM 或儲存 PNG。"],
+  unsupported: ["This browser could not create a playable video with these settings. You can still save a PNG image.","この設定では、このブラウザーで再生できる動画を作成できませんでした。PNG 画像は保存できます。","이 설정으로는 현재 브라우저에서 재생할 수 있는 영상을 만들지 못했습니다. PNG 이미지는 저장할 수 있습니다.","当前浏览器无法按这些设置生成可播放的视频。你仍可保存 PNG 图片。","目前的瀏覽器無法依照這些設定產生可播放的影片。你仍可儲存 PNG 圖片。"],
   encode: ["The video could not be finished. Try again or save a PNG.","動画を作成できませんでした。やり直すか、PNG を保存してください。","영상을 완성할 수 없습니다. 다시 시도하거나 PNG를 저장하세요.","无法完成视频，请重试或保存 PNG。","無法完成影片。請重試或儲存 PNG。"],
   storage: ["There is not enough space. Free up space or reduce the output size.","空き容量が不足しています。空き容量を増やすか出力サイズを下げてください。","공간이 부족합니다. 공간을 확보하거나 출력 크기를 줄이세요.","空间不足，请释放空间或减小输出尺寸。","空間不足。請釋出空間或縮小輸出尺寸。"],
   busy: ["Another video job is active. Finish or cancel it first.","別の動画を処理中です。先に終了するか取り消してください。","다른 영상 작업이 진행 중입니다. 먼저 끝내거나 취소하세요.","请先完成或取消正在运行的视频任务。","請先完成或取消進行中的影片作業。"],

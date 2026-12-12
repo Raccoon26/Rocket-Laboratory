@@ -63,8 +63,11 @@ test("measures one to four shared views of 128 parts and 48 facilities", async (
     const Batch = Function("return (" + batch + ")")() as typeof FrameBatch;
     const Cache = Function("return (" + cache + ")")() as typeof CameraProjectionCache;
     function stats(values: readonly number[]) {
-      return { mean: values.reduce((sum, item) => sum + item, 0) / Math.max(1, values.length),
-        p95: values.toSorted((a, b) => a - b)[Math.ceil(values.length * 0.95) - 1] ?? 0 };
+      const sorted = values.toSorted((a, b) => a - b);
+      const n = sorted.length;
+      return { n, mean: values.reduce((sum, item) => sum + item, 0) / Math.max(1, n),
+        median: ((sorted[Math.floor((n - 1) / 2)] ?? 0) + (sorted[Math.floor(n / 2)] ?? 0)) / 2,
+        p95: sorted[Math.ceil(n * 0.95) - 1] ?? 0, max: sorted.at(-1) ?? 0 };
     }
     const cases = [];
     for (const count of [1, 2, 3, 4]) {
