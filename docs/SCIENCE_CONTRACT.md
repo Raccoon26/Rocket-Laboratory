@@ -58,3 +58,7 @@ v1 이전과 이후 버전은 지원하지 않는 버전으로 거부한다. DEV
 ## 승인된 입력 참조
 
 독립 링크의 PhysicsProfile은 CPU v2 Worker가 수락한 InputSnapshot v1의 불변 사본을 보유한다. 연결 실험은 실행 직전에 같은 Worker로 다시 검증한다. ScienceState와 수치 계산 결과는 기존 CPU f64 계약을 사용한다. [실험 연결 계약](SCIENCE_INPUT_LINK.md) · [검증 기록](DEV-09D_COMPLETION.md)
+
+## DEV-13 읽기 전용 분석
+
+CPU v2의 승인 입력이 있는 교육 실행에서는 기존 `snapshot` 응답을 실행 중에도 선택적으로 받는다. 작업 묶음의 크기, 적분기, 공차, 결과와 ScienceState 원본은 동일하다. 분석 데이터는 단위를 표시용으로 변환하고 호환성이 확인된 원본 과학 시간으로 비교한다. 카메라 좌표 및 가상 사건 시각은 별도 표시 자료다. [계약과 비교 범위](TELEMETRY_ANALYSIS.md)

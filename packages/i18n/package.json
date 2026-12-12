@@ -19,6 +19,7 @@
     "./launch": "./src/launch.ts",
     "./vehicle-history": "./src/vehicle-history.ts",
     "./camera": "./src/camera.ts",
+    "./analysis": "./src/analysis.ts",
     "./spaceport": "./src/spaceport.ts"
   }
 }

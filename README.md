@@ -90,3 +90,7 @@ DEV-07의 Physics·Environment 입력 검토는 로컬 개발 서버의 `/input-
 ## DEV-12 카메라와 여러 화면
 
 가상 관제의 `/launch-check.html` 또는 독립 실험의 `/render-check.html`에서 **카메라 → 화면 수**를 선택합니다. 카메라마다 옆·앞·위 보기, 확대, 이동을 따로 설정할 수 있습니다. 가상 장면에는 기체·시설 추적과 자동 전환이 있고, 독립 실험의 케플러 예제에는 천체·궤도 보기가 있습니다. [사용 방법과 지원 범위](docs/CAMERA_SYSTEM.md) · [검증 기록](docs/DEV-12_COMPLETION.md)
+
+## DEV-13 독립 교육 실험 분석
+
+`npm run dev` 후 `/render-check.html`에서 실험을 실행하고 **실험 분석**을 엽니다. 표본 그래프와 표에서 단위·시간 구간을 선택할 수 있습니다. 과거 가상 임무와 관련 독립 실험은 **기체 이력**에서 열 수 있습니다. [분석 사용 방법](docs/TELEMETRY_ANALYSIS.md)

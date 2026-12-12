@@ -1,0 +1,19 @@
+.analysis-section { min-width: 0; overflow-wrap: anywhere; }
+.analysis-section > summary { cursor: pointer; }
+.analysis-content { padding: 12px; min-width: 0; border: 1px solid var(--edge, #64748b); }
+.analysis-content :is(input, select, button) { max-width: 100%; min-width: 0; }
+.analysis-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-block: 8px; }
+.analysis-controls label { display: grid; gap: 4px; max-width: 100%; }
+.analysis-plot canvas { width: 100%; height: 240px; display: block; }
+.analysis-plot canvas[hidden] { display: none; }
+.analysis-plot { background: var(--page, transparent); }
+.analysis-table-wrap { overflow-x: auto; max-width: 100%; }
+.analysis-table { border-collapse: collapse; width: 100%; }
+.analysis-table :is(th, td) { border-bottom: 1px solid var(--edge, #64748b); padding: 4px 8px; text-align: start; }
+.analysis-table caption { text-align: start; font-weight: 600; }
+.analysis-records { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.analysis-records > * { min-width: 0; border: 1px solid var(--edge, #64748b); padding: 8px; }
+.analysis-records dd { margin: 0 0 5px; }
+.analysis-records dt { font-weight: 600; }
+.analysis-search { margin: 8px 0; }
+.analysis-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }

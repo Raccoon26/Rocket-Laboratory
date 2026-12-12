@@ -15,7 +15,7 @@
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-02-PURPOSE | DEV-00, DEV-11, DEV-13 | 명세 대조 및 사용자 동선 검증 | 가상 입력에서 과학 분석까지 이어진다 |
+| RL-02-PURPOSE | DEV-00, DEV-11, DEV-13 | 명세 대조 및 사용자 동선 검증 | 가상 임무와 독립 교육 분석 각각의 동선을 검증한다. [DEV-13](DEV-13_COMPLETION.md) |
 | RL-02-SCOPE | DEV-00, DEV-31 | 공개 기능·UI 감사 | 민간 교육 용도 안에서만 제공한다 |
 
 ## 3. 절대 준수 사항
@@ -27,7 +27,7 @@
 | RL-03-OFFLINE | DEV-16 | 연결 차단 후 새 탭과 재시작 시험 | 필수 2D 자산 및 로컬 기록이 오프라인에서 동작한다 |
 | RL-03-2D-FIRST | DEV-17, DEV-18, DEV-23 | 마일스톤 의존성·통합 검증 | M1 단독 2D와 M2 공통 상태 전환이 각각 통과한다 |
 | RL-03-HARDWARE | DEV-04, DEV-04D, DEV-17, DEV-25 | CPU-only 및 GPU 실기기 시험 | GPU 안정성과 무관하게 핵심 CPU 실행 가능 |
-| RL-03-ACCURACY | DEV-03, DEV-17, DEV-25 | 표시 품질 변경 전후 비교 | 적분·기록·검증 기준이 유지된다 |
+| RL-03-ACCURACY | DEV-03, DEV-17, DEV-25 | 표시 품질 변경 전후 비교 | DEV-13 수집 활성화 전후 승인 입력·결과 동등성을 검증했다. [DEV-13](DEV-13_COMPLETION.md) |
 | RL-03-PRIVACY | DEV-14, DEV-16, DEV-17 | 오프라인 및 요청 검사 | 사용자 값이 요청에 포함되지 않는다 |
 | RL-03-CLAIMS | DEV-03, DEV-05, DEV-31 | 버전과 검증 근거 감사 | 미검증 범위가 명시되고 검증 완료로 표시되지 않는다 |
 
@@ -109,8 +109,8 @@
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
-| RL-12-TELEMETRY | DEV-13 | 그래프·표·이벤트의 데이터 대조 | 표시가 기록한 유효 상태와 일치한다 |
-| RL-12-COMPARE | DEV-13, DEV-14, DEV-30 | 버전 고정 실험·기준·변환 분석 | 변환·비교에 기록의 범위와 불확실성이 드러난다 |
+| RL-12-TELEMETRY | DEV-13 | 그래프·표·이벤트의 데이터 대조 | 웹 교육 표본과 표·그래프를 검증했다. [DEV-13](DEV-13_COMPLETION.md) |
+| RL-12-COMPARE | DEV-13, DEV-14, DEV-30 | 버전 고정 실험·기준·변환 분석 | 단위·시간 정합성과 과학 기록 비교를 검증했다. 영속 기록과 확장 검증은 후속 단계다. [DEV-13](DEV-13_COMPLETION.md) |
 | RL-12-FORMATS | DEV-14, DEV-15, DEV-24 | 포맷별 왕복 또는 후보 평가 | 지원 가능 여부·버전·대체 형식이 기록된다 |
 | RL-12-STORAGE | DEV-14 | 장시간·오류·용량·다중 writer 시험 | 부분 실패에도 마지막 확정 데이터와 복구 경로가 유지된다 |
 
@@ -345,7 +345,7 @@
 | RL-V4-RECOVERY-HISTORY | web·desktop | DEV-11B | DEV-11A | 과거 임무 입력·결과의 불변성 및 기체 revision 보존을 확인한다. 영구 저장은 DEV-14에서 검증한다. | 웹 세션의 기체 ID·임무·재사용 집계·점검·정비·교체·독립 실험 참조와 한도를 검증한다. [설계](RECOVERY_AND_REUSE.md) · [증거](DEV-11B_COMPLETION.md) |
 | RL-V4-LAB-MODELS | web·desktop | DEV-26~DEV-30 | DEV-05·DEV-06·M2 | 모델별 ID·버전·SI·출처·가정·유효 범위·독립 참조·오차·보존량·검증 상태를 연결한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
 | RL-V4-LAB-EFFECTS | web·desktop | DEV-30 | DEV-26~DEV-29 | 검증된 개별 또는 결합 범위만 실행하며 가상 조건의 표현과 기준 대비 차이를 확인한다. | 계획 · [설계](PHYSICS_ENGINE.md) |
-| RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 계획 · [설계](DATA_ARCHITECTURE.md) |
+| RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 웹 기술 검토 · [DEV-13 증거](DEV-13_COMPLETION.md) |
 | RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 계획 · [설계](RECORDING_EXPORT.md) |
 | RL-V4-SCIENCE-LIBRARY | web·desktop | DEV-16·DEV-31 | DEV-13·DEV-15 | 자료 링크·버전과 다국어·오프라인 제공, 등록부와 사용 상태 일치를 검증한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
 | RL-V4-CAMERA-PRESETS | web·desktop | DEV-12 | DEV-08·DEV-11A | 카메라 변경 전후 동일 과학 상태·시간·기록과 키보드 조작을 확인한다. | 웹 · DEV-12 직교 카메라와 키보드·과학 상태 독립성 검증. Desktop 검증 대기. [증거](DEV-12_COMPLETION.md) |

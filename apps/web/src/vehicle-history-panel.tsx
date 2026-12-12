@@ -10,6 +10,8 @@ import { launchScenarioText, launchText } from "@rocket-laboratory/i18n/launch";
 import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
+import { AnalysisDetails } from "./analysis-details";
+import type { AnalysisTheme } from "./analysis-panel";
 import "./vehicle-history.css";
 
 export function historyIssue(locale: Locale, issue: VehicleIssue) {
@@ -34,14 +36,15 @@ function RawSnapshot({ title, value }: { title: string; value: unknown }) {
     {open && <pre tabIndex={0} aria-label={title}>{JSON.stringify(value, null, 2)}</pre>}</details>;
 }
 
-function ExperimentDetails({ locale, journal, id }: { locale: Locale; journal: VehicleHistory; id: string | null }) {
+function ExperimentDetails({ locale, journal, id, theme }: { locale: Locale; journal: VehicleHistory; id: string | null; theme: AnalysisTheme }) {
   const text = vehicleHistoryText(locale);
   const run = journal.experiments.find(item => item.id === id);
   return run ? <><p>{text("experiment")} · {run.record.input.modelId} v{run.record.input.modelVersion}</p>
-    <RawSnapshot title={text("experimentData")} value={run.record} /></> : <p className="help">{text("noExperiment")}</p>;
+    <RawSnapshot title={text("experimentData")} value={run.record} />
+    <AnalysisDetails journal={journal} selectedRun={run.id} locale={locale} theme={theme} /></> : <p className="help">{text("noExperiment")}</p>;
 }
 
-function MissionDetails({ mission, journal, locale }: { mission: MissionRecord; journal: VehicleHistory; locale: Locale }) {
+function MissionDetails({ mission, journal, locale, theme }: { mission: MissionRecord; journal: VehicleHistory; locale: Locale; theme: AnalysisTheme }) {
   const text = vehicleHistoryText(locale);
   const port = spaceportText(locale);
   const launch = launchText(locale);
@@ -70,7 +73,7 @@ function MissionDetails({ mission, journal, locale }: { mission: MissionRecord; 
     </ol>
     {exterior && <RawSnapshot title={text("exterior")} value={exterior} />}
     {facility && <RawSnapshot title={text("environment")} value={facility} />}
-    <ExperimentDetails locale={locale} journal={journal} id={mission.experimentId} />
+    <ExperimentDetails locale={locale} journal={journal} id={mission.experimentId} theme={theme} />
   </>;
 }
 
@@ -121,7 +124,8 @@ function ServiceForm({ locale, design, labelPart, runs, missions, submit }: {
   </form>;
 }
 
-export function VehicleHistoryPanel({ locale, design, name, journal, records = [], submit, labelPart, restore }: {
+export function VehicleHistoryPanel({ locale, design, name, journal, records = [], submit, labelPart, restore, theme }: {
+  theme: AnalysisTheme;
   locale: Locale; design: VehicleDesign; name: string; journal: VehicleHistory; records?: readonly LinkedRun[];
   submit?: (request: ServiceRequest) => VehicleIssue | null; labelPart?: (id: string, name: string) => string;
   restore?: (missionId: string) => VehicleIssue | null;
@@ -163,6 +167,9 @@ export function VehicleHistoryPanel({ locale, design, name, journal, records = [
       <dt>{text("recoveries")}</dt><dd data-history-total="recoveries">{number.format(counts.recoveries)}</dd>
       <dt>{text("reuses")}</dt><dd data-history-total="reuses">{number.format(counts.reuses)}</dd>
     </dl>
+    <AnalysisDetails locale={locale} theme={theme} journal={journal} records={records}
+      selectMission={item => { const owner = journal.vehicles.find(vehicle => vehicle.missions.some(mission => mission.id === item));
+        if (owner) { setSelection(owner.designId === design.designId ? null : owner.designId); setOpenMission(item); } }} />
     {missions.length > 0 && <ul className="vehicle-history-list">{missions.toReversed().map(item => <li key={item.id}
       data-mission-id={item.id} data-mission-revision={item.vehicle.visualRevision}>
       <button className="history-details-button" type="button" aria-expanded={openMission === item.id}
@@ -170,7 +177,7 @@ export function VehicleHistoryPanel({ locale, design, name, journal, records = [
         {launchScenarioText(locale, item.scenario)} · {result(item)} · {date.format(item.createdAt)}
       </button>
       {openMission === item.id && <>
-        <MissionDetails mission={item} journal={journal} locale={locale} />
+        <MissionDetails mission={item} journal={journal} locale={locale} theme={theme} />
         {active && restore && <button type="button" onClick={() => setRestoration({ id: item.id, issue: restore(item.id) })}>
           {text("restore")}</button>}
         {restoration?.id === item.id && (restoration.issue
@@ -189,7 +196,7 @@ export function VehicleHistoryPanel({ locale, design, name, journal, records = [
             <dt>{text("after")}</dt><dd>{number.format(item.afterRevision)} {item.replacementId ?? ""}</dd>
             {item.missionId && <><dt>{text("relatedMission")}</dt><dd>{item.missionId}</dd></>}
           </dl>
-          {item.experimentId && <ExperimentDetails locale={locale} journal={journal} id={item.experimentId} />}
+          {item.experimentId && <ExperimentDetails locale={locale} journal={journal} id={item.experimentId} theme={theme} />}
         </details>
       </li>)}</ul> : <p className="help">{text("none")}</p>}
   </section>;

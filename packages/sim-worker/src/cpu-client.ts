@@ -9,7 +9,7 @@ type Pending = {
   accept(body: ResponseBody): void;
   reject(error: CpuRuntimeError): void;
 };
-type Active = { id: string; resolve(result: Terminal): void };
+type Active = { id: string; resolve(result: Terminal): void; observe?: ((snapshot: Snapshot) => void) | undefined };
 export type BatchResult = Omit<Reply<"batch">, "kind" | "output"> & { values: Float64Array };
 export type EnvironmentResult = Omit<Reply<"environment">, "kind">;
 export type InputResult = Omit<Reply<"input">, "kind">;
@@ -70,14 +70,14 @@ export class CpuWorker {
     }
   }
 
-  async run(config: RunConfig): Promise<Terminal> {
+  async run(config: RunConfig, observe?: (snapshot: Snapshot) => void): Promise<Terminal> {
     if (this.#active || this.#state !== "READY") {
       throw new CpuRuntimeError(cpuFault("InvalidTransition", "INVALID_PAYLOAD", "state"));
     }
     const id = "c" + (this.#sent + 1);
-    const finished = this.#track(id);
+    const finished = this.#track(id, observe);
     try {
-      await this.#request({ kind: "run", config }, "ack");
+      await this.#request({ kind: "run", config, ...(observe && { observe: true as const }) }, "ack");
     } catch (error) {
       // A dead Worker has already completed the active promise with a forced report.
       if (this.#untrack(id)) throw error;
@@ -85,8 +85,8 @@ export class CpuWorker {
     return finished;
   }
 
-  #track(id: string): Promise<Terminal> {
-    return new Promise((resolve) => { this.#active = { id, resolve }; });
+  #track(id: string, observe?: (snapshot: Snapshot) => void): Promise<Terminal> {
+    return new Promise((resolve) => { this.#active = { id, resolve, observe }; });
   }
 
   #untrack(id: string): boolean {
@@ -211,6 +211,11 @@ export class CpuWorker {
       this.#active.resolve(body.result);
       this.#active = null;
       this.#armWatchdog();
+      return;
+    }
+    if (body.kind === "snapshot" && body.state === "RUNNING" && body.last && this.#active?.id === commandId && this.#active.observe) {
+      this.#last = body.last;
+      this.#active.observe(body.last);
       return;
     }
     const pending = this.#pending.get(commandId);
