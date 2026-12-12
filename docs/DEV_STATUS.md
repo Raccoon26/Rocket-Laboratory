@@ -26,7 +26,7 @@
 | DEV-11 | PASS · 웹 대기권·우주 장면과 분리·전개 사건 | [완료 보고서](DEV-11_COMPLETION.md) |
 | DEV-11A | PASS · 웹 가상 귀환·착륙·회수·운송 장면 | [완료 보고서](DEV-11A_COMPLETION.md) |
 | DEV-11B | PASS · 웹 기체·임무·점검·정비·교체 이력 | [완료 보고서](DEV-11B_COMPLETION.md) |
-| DEV-12 | 웹 기술 검토 · 단일 장면을 공유하는 다중 2D 카메라 | [완료 보고서](DEV-12_COMPLETION.md) |
+| DEV-12 | PASS · 웹 다중 2D 카메라 및 추적·자동 시점 | [완료 보고서](DEV-12_COMPLETION.md) |
 | DEV-13~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
 | M1·M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
