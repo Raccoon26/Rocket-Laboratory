@@ -1,6 +1,6 @@
 # DEV-12 검증 보고서
 
-로컬 구현 및 필수 검증을 완료했다. GitHub 검증·병합과 저장 공간 정리는 아래에 확정 결과를 기록한다.
+**판정 PASS.** DEV-12 구현을 main에 정상 병합했다. 로컬 main 동기화와 생성물 정리를 확인했다. DEV-13은 별도 범위로 착수할 수 있다.
 
 ## 검토 방법과 범위
 
@@ -53,4 +53,19 @@ Low에서는 한 화면 1,472,000 B를 관측했다. 합산 예산은 Low 921,60
 
 ## GitHub와 저장 공간
 
-구현 PR, 필수 CI, 정리 결과는 실제 완료 후 기록한다.
+구현 커밋은 `737da334a783a5c7908438487c65f0735357c5e9`, 최종 검증한 PR head는 `1b8e7bc3ffeff95704cf70cb237a7842877b3f8c`, 병합 커밋은 `2a108c790520d6e08bce37ede6aa1e021297f26f`다. Foundation checks가 통과했고 main의 적용 규칙, 필수 승인 및 CI Artifact가 각각 0건인 것을 확인했다. 환경에서 자동 병합 활성화를 사용할 수 없어 같은 head를 확인하고 일반 PR 병합을 수행했다. [구현 PR #40](https://github.com/Raccoon26/Rocket-Laboratory/pull/40) · [Foundation checks](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/48955636399)
+
+병합 후 로컬 main을 fast-forward했다. Cargo와 WASM의 프로젝트 타깃을 대조한 뒤 `cargo clean`을 실행했다. 동일 경로에서 정리 전후 파일 수와 바이트를 측정했다.
+
+| 경로 | 정리 전 파일 | 정리 전 B | 정리 후 파일 | 정리 후 B |
+| --- | ---: | ---: | ---: | ---: |
+| `target` | 2,673 | 666,881,632 | 0 | 0 |
+| `dist` | 114 | 2,713,912 | 0 | 0 |
+| `packages/sim-worker/src/generated` | 3 | 591,746 | 0 | 0 |
+| `node_modules/.vite` | 2 | 2,677 | 0 | 0 |
+| `node_modules/.vite-temp` | 0 | 0 | 0 | 0 |
+| `node_modules/.vitest-cache` | 82 | 1,783,862 | 0 | 0 |
+| `.tmp` | 0 | 0 | 0 | 0 |
+| 전체 | 2,874 | 671,973,829 | 0 | 0 |
+
+생성물 2,874개를 제거하여 671,973,829 B를 확보했다. **Rust 빌드 캐시 및 증분 데이터는 0 B**다. 소스, 필수 테스트와 fixture, 과학 데이터, 문서, lockfile, 설치 의존성 및 도구체인, 사용자 파일과 다른 프로젝트를 보존했다. 정리 후 로컬 재빌드와 재시험을 실행하지 않았다.
