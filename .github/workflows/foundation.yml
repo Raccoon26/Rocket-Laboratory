@@ -59,7 +59,9 @@ jobs:
       - name: Install headless Chromium only
         run: npx --no-install playwright install --with-deps --only-shell chromium
       - name: Browser smoke
-        run: npm run test:browser
+        run: |
+          npm run test:browser -- --shard=1/2
+          npm run test:browser -- --shard=2/2
       - name: Git diff check
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

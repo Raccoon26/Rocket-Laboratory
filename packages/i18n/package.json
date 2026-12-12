@@ -20,6 +20,7 @@
     "./vehicle-history": "./src/vehicle-history.ts",
     "./camera": "./src/camera.ts",
     "./analysis": "./src/analysis.ts",
+    "./project": "./src/project.ts",
     "./spaceport": "./src/spaceport.ts"
   }
 }

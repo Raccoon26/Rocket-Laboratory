@@ -5,14 +5,17 @@ import type { AssemblyHistory } from "@rocket-laboratory/contracts/assembly-edit
 import type { LaunchSession } from "@rocket-laboratory/contracts/launch";
 import type { LinkedRun } from "@rocket-laboratory/contracts/science-link";
 import type { VehicleDesign, VehicleIssue } from "@rocket-laboratory/contracts/vehicle";
+import { useProject } from "./project-context";
 
 export function useVehicleHistory() {
-  const [value, setValue] = useState(emptyVehicleHistory);
+  const project = useProject();
+  const [value, setValue] = useState(() => project?.initial?.history ?? emptyVehicleHistory());
   const current = useRef(value);
   function publish(next: VehicleHistory) {
     if (next === current.current) return;
     current.current = next;
     setValue(next);
+    project?.update({ history: next });
   }
 
   return {

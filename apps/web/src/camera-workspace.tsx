@@ -16,6 +16,7 @@ import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { uiText } from "@rocket-laboratory/i18n/ui";
 import { useAssemblyCanvas } from "./use-assembly-canvas";
+import { useProject, useProjectLogos } from "./project-context";
 import { operateView } from "./view-keyboard";
 import "./camera-workspace.css";
 
@@ -58,10 +59,11 @@ function CameraPane({ slot, current, intent, locale, settings, context, input, s
   const ui = uiText(locale);
   const text = cameraText(locale);
   const plan = useMemo(() => resolveCamera(intent, context), [context, intent]);
-  const params = useMemo(() => ({ scene: input.launch?.scene ?? null, settings: { ...settings, view: plan.view }, view: defaultVehicleView,
+  const logos = useProjectLogos();
+  const params = useMemo(() => ({ scene: input.launch?.scene ?? null, settings: { ...settings, view: plan.view }, view: defaultVehicleView, logos,
     labels: assemblyLabels, ids: noSelection, primary: null, placementMode: false, gridStep: null, plan, budget,
     ...(input.launch && { launch: input.launch.display }), ...(input.science && { scienceLabels: input.science.labels }) }),
-  [input, settings, plan, budget]);
+  [input, settings, plan, budget, logos]);
   const options = useMemo(() => ({ scheduler, cache, gesture: (action: CameraGesture) => changed(slot, action),
     ...(input.science && { source: input.science.source }) }), [scheduler, cache, changed, slot, input.science]);
   const { canvas, renderer, status, failure, generationKey, retry } = useAssemblyCanvas(params, ignore, true, options);
@@ -109,6 +111,10 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
 }) {
   const text = cameraText(locale);
   const ui = uiText(locale);
+  const project = useProject();
+  const initialState = project?.initial?.cameras[input.launch ? "launch" : "science"];
+  const projectRead = project?.read, projectUpdate = project?.update;
+  const cameraKey = input.launch ? "launch" : "science";
   const helpId = useId();
   const number = new Intl.NumberFormat(locale);
   const compact = useMedia(compactQuery);
@@ -116,13 +122,16 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
   const environment = useMemo(() => ({ ...context, reducedMotion: reduce }), [context, reduce]);
   const [scheduler] = useState(() => new FrameBatch());
   const [cache] = useState(() => new CameraProjectionCache());
-  const [intents, setIntents] = useState(() => Array.from({ length: cameraLimits.views }, (_, i) =>
+  const [intents, setIntents] = useState<readonly CameraIntent[]>(() => initialState?.intents ?? Array.from({ length: cameraLimits.views }, (_, i) =>
     defaultCamera("camera-" + (i + 1), i === 0 ? settings.view : views[(i - 1) % views.length]!, context.frame)));
-  const [count, setCount] = useState(1);
+  const [count, setCount] = useState(() => initialState?.count ?? 1);
   const [active, setActive] = useState(0);
   const [statuses, setStatuses] = useState<readonly Status[]>(Array<Status>(cameraLimits.views).fill("loading"));
   const renderers = useRef<(CanvasRenderer | null)[]>(Array<CanvasRenderer | null>(cameraLimits.views).fill(null));
-  const [presets, setPresets] = useState<readonly CameraPreset[]>([]);
+  const [presets, setPresets] = useState<readonly CameraPreset[]>(() => initialState?.presets ?? []);
+  useEffect(() => {
+    if (projectRead && projectUpdate) projectUpdate({ cameras: { ...projectRead().cameras, [cameraKey]: { intents, presets, count } } });
+  }, [cameraKey, count, intents, presets, projectRead, projectUpdate]);
   const [chosen, setChosen] = useState("");
   const [name, setName] = useState("");
   const [notice, setNotice] = useState<"saved" | "presetFull" | "badPreset" | null>(null);

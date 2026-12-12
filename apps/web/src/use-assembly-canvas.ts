@@ -19,6 +19,7 @@ interface CanvasInputs {
   plan?: CameraPlan;
   budget?: number;
   scienceLabels?: Parameters<CanvasRenderer["setLabels"]>[0];
+  logos?: ReadonlyMap<string, CanvasImageSource>;
 }
 
 function sync(instance: CanvasRenderer, input: CanvasInputs) {
@@ -27,6 +28,7 @@ function sync(instance: CanvasRenderer, input: CanvasInputs) {
   if (input.scienceLabels) instance.setLabels(input.scienceLabels);
   instance.setAssembly(input.scene);
   instance.setAssemblyLabels(input.labels);
+  instance.setAssemblyLogos(input.logos);
   instance.selectAssemblyParts(input.ids, input.primary);
   instance.setAssemblyView(input.view);
   instance.setLaunchDisplay(input.launch ?? null);

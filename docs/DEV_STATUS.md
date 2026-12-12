@@ -28,7 +28,8 @@
 | DEV-11B | PASS · 웹 기체·임무·점검·정비·교체 이력 | [완료 보고서](DEV-11B_COMPLETION.md) |
 | DEV-12 | PASS · 웹 다중 2D 카메라 및 추적·자동 시점 | [완료 보고서](DEV-12_COMPLETION.md) |
 | DEV-13 | PASS · 웹 교육 실험 분석과 기록 비교 | [완료 보고서](DEV-13_COMPLETION.md) |
-| DEV-14~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
+| DEV-14 | 웹 프로젝트 저장과 복구 | [완료 보고서](DEV-14_COMPLETION.md) |
+| DEV-15~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
 | M1·M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
 | 기기·브라우저·코덱·성능 | 설계 목표 및 후보 | [호환성](BROWSER_COMPATIBILITY.md) · [성능 예산](PERFORMANCE_BUDGET.md) |

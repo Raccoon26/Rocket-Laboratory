@@ -18,6 +18,7 @@ import { spaceportMessages } from "./spaceport";
 import { vehicleHistoryMessages } from "./vehicle-history";
 import { cameraMessages } from "./camera";
 import { analysisMessages } from "./analysis";
+import { projectMessages } from "./project";
 
 it("supplies five nonempty variants and the same placeholders for every message", () => {
   const writingSystem = { en: /[a-z]/i, ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,
@@ -25,7 +26,7 @@ it("supplies five nonempty variants and the same placeholders for every message"
   const sources: Record<string, Readonly<Record<string, Translation>>> = {
     homeMessages, inputWords, inputIssues, fieldNames, experimentNames, modelScopes, fieldDefinitions, experimentHints, uiMessages,
     vehicleMessages, componentMessages, assemblyMessages, propulsionMessages, propulsionLessonMessages, scienceLinkMessages,
-    vehicleViewMessages, launchMessages, spaceportMessages, vehicleHistoryMessages, cameraMessages, analysisMessages,
+    vehicleViewMessages, launchMessages, spaceportMessages, vehicleHistoryMessages, cameraMessages, analysisMessages, projectMessages,
   };
   for (const [tableName, table] of Object.entries(sources)) {
     for (const [key, entries] of Object.entries(table)) {
