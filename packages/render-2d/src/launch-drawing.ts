@@ -5,6 +5,7 @@ import type { Layer, RenderSettings } from "@rocket-laboratory/contracts/render"
 import { drawAssembly } from "./assembly-drawing";
 import type { AssemblyDisplay } from "./assembly-drawing";
 import { hidePayload, stageFlight } from "./flight-drawing";
+import { drawRecovery } from "./recovery-drawing";
 import type { Camera, Point, Size } from "./projection";
 
 const palettes = {
@@ -40,6 +41,10 @@ export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Ca
   if (display.moment.flight) {
     const placement = stageFlight(ctx, size, settings, assembly, display, display.moment.flight, { x, y: y - lift });
     drawAssembly(ctx, assembly, size, rocketPan, colors.accent, label, visible, placement);
+    return;
+  }
+  if (display.moment.recovery) {
+    drawRecovery(ctx, size, camera, settings, assembly, display, display.moment.recovery, anchor, label, visible, site);
     return;
   }
   const ground = y + 43 * scale;
