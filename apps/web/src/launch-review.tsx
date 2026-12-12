@@ -21,6 +21,10 @@ import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import { LanguageSelect } from "./site-language";
 import { useLaunchPlayback } from "./use-launch-playback";
 import { CameraWorkspace } from "./camera-workspace";
+import { useProject, useProjectChange, useProjectView } from "./project-context";
+import { ProjectLibrary } from "./project-library";
+import { emptyEngineEducation } from "@rocket-laboratory/contracts/engine-education";
+import { emptyScienceLinks } from "@rocket-laboratory/contracts/science-link";
 import { launchCameraContext } from "./camera-targets";
 import { SpaceportEditor } from "./spaceport-editor";
 import { ExperimentSelector, historyIssue, VehicleHistoryPanel } from "./vehicle-history-panel";
@@ -66,15 +70,19 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const text = launchText(locale);
   const portText = spaceportText(locale);
   const journalText = vehicleHistoryText(locale);
+  const project = useProject();
+  const restored = project?.initial?.rockets.find(item => item.design.designId === project.initial?.activeVehicle);
   const [showJournal, setShowJournal] = useState(false);
   const [example, setExample] = useState<VehicleExample>("single");
   const [scenario, setScenario] = useState<LaunchScenario>("ascent");
-  const [settings, setSettings] = useState(initial);
+  const [settings, setSettings] = useState(() => project?.initial?.views.launch ?? initial);
   const [effects, setEffects] = useState<EffectLevel>(() => matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full");
   const [facilities, setFacilities] = useState(true);
   const [problem, setProblem] = useState<"empty" | "invalid" | "noPad" | "missingRecoveryFacility" | null>(null);
   const [editing, setEditing] = useState(startInDesigner);
-  const [history, setHistory] = useState(() => startSpaceportHistory(createSpaceport(portText("sample"), "plain")));
+  const [history, setHistory] = useState(() => startSpaceportHistory(project?.initial?.port ?? createSpaceport(portText("sample"), "plain")));
+  useProjectView("launch", settings);
+  useProjectChange(useMemo(() => ({ port: history.current }), [history.current]));
   const missionActive = active && !editing;
   const heading = useRef<HTMLHeadingElement>(null);
   const prepareButton = useRef<HTMLButtonElement>(null);
@@ -87,7 +95,10 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const scenarioId = useId();
   const eventId = useId();
   const { session, previous, draw, replace, command, reset } = useLaunchPlayback(missionActive);
-  const design = useMemo(() => vehicle ?? vehicleFixture(example), [vehicle, example]);
+  const design = useMemo(() => vehicle ?? restored?.design ?? vehicleFixture(example), [vehicle, restored, example]);
+  useProjectChange(useMemo(() => vehicle || restored ? {} : {
+    rockets: [{ design, education: emptyEngineEducation(design), science: emptyScienceLinks(design) }], activeVehicle: design.designId,
+  }, [vehicle, restored, design]));
   const candidate = useMemo(() => active ? captureLaunchVehicle(design) : null, [active, design]);
   const blank = useMemo(() => ({ designId: design.designId, visualRevision: design.visualRevision, parts: [] }), [design]);
   const scene = session?.vehicle.scene ?? (candidate?.ok ? candidate.value.scene : blank);
@@ -305,6 +316,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
         </details>
       </aside>
     </div>
+    <ProjectLibrary locale={locale} />
   </main><SpaceportEditor history={history} update={setHistory} available={historyAvailable} active={active && editing}
     locale={locale} choose={choose} control={() => {
       setProblem(null);

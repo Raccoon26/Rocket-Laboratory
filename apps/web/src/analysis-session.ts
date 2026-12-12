@@ -16,6 +16,16 @@ function publish(next: State) {
   for (const subscriber of subscribers) subscriber();
 }
 export function useAnalysisRecords() { return useSyncExternalStore(subscribe, read); }
+export function restoreAnalysisRecords(runs: readonly AnalysisRun[]) {
+  publish({ runs, refused: false, bytes: runs.reduce((total, run) => total + run.bytes, 0) });
+}
+
+export function loadAnalysisRecord(run: AnalysisRun) {
+  if (state.runs.some(item => item.id === run.id || item.runId !== null && item.runId === run.runId)) return false;
+  if (state.runs.length >= telemetryLimits.runs || state.bytes + run.bytes > telemetryLimits.bytes) return false;
+  publish({ ...state, runs: [...state.runs, run], bytes: state.bytes + run.bytes });
+  return true;
+}
 
 export function openAnalysisRun(run: AnalysisRun) {
   if (state.runs.length >= telemetryLimits.runs || state.bytes + run.bytes > telemetryLimits.bytes) {

@@ -11,7 +11,9 @@ import type { PropulsionClass } from "@rocket-laboratory/contracts/propulsion-ca
 import type { ExperimentProfile } from "@rocket-laboratory/contracts/inputs";
 import { retainLinkedRun } from "@rocket-laboratory/contracts/science-link";
 import type { LinkedRun, ScienceOrigin } from "@rocket-laboratory/contracts/science-link";
-import { cloneVehicle, decodeVehicle, encodeVehicle } from "@rocket-laboratory/contracts/vehicle";
+import { cloneVehicle, decodeVehicle, encodeVehicle, reviseVehicle, vehicleLimits } from "@rocket-laboratory/contracts/vehicle";
+import { storageLimits } from "@rocket-laboratory/contracts/project";
+import type { ProjectImage } from "@rocket-laboratory/contracts/project";
 import type { PhysicsProfile, VehicleDesign, VehicleIssue, VisualPose, VisualVector } from "@rocket-laboratory/contracts/vehicle";
 import { componentRegistry } from "@rocket-laboratory/contracts/component-shapes";
 import { vehicleExamples, vehicleFixture } from "@rocket-laboratory/contracts/vehicle-fixtures";
@@ -43,6 +45,8 @@ import { moveTarget, useAssemblyGestures } from "./use-assembly-gestures";
 import type { ScienceRequest } from "./science-link-panel";
 import { VehicleQuantityView, VehicleViewChooser, VehicleViewControls } from "./vehicle-observation";
 import { useVehicleHistory } from "./use-vehicle-history";
+import { ProjectProvider, useProject, useProjectChange, useProjectLogos } from "./project-context";
+import { ProjectLibrary } from "./project-library";
 import "./render-check.css";
 import "./vehicle-check.css";
 
@@ -90,10 +94,14 @@ function VehicleReview() {
   const portText = spaceportText(locale);
   const viewText = vehicleViewText(locale);
   const historyText = vehicleHistoryText(locale);
+  const project = useProject();
+  const initialProject = project?.initial;
+  const setDraftBlocked = project?.setDraftBlocked;
   const journal = useVehicleHistory();
   const [showJournal, setShowJournal] = useState(false);
-  const [rockets, setRockets] = useState(initialRockets);
-  const [active, setActive] = useState(() => rockets[0]!.history.present.designId);
+  const [rockets, setRockets] = useState<OpenRocket[]>(() => initialProject ? initialProject.rockets.map(rocket =>
+    ({ history: { ...startAssemblyHistory(rocket.design, rocket.education), science: rocket.science } })) : initialRockets());
+  const [active, setActive] = useState(() => initialProject?.activeVehicle ?? rockets[0]!.history.present.designId);
   const tab = rockets.find(item => item.history.present.designId === active)!;
   const { history, example } = tab;
   const design = history.present;
@@ -117,9 +125,9 @@ function VehicleReview() {
     && design.visual.parts.some(part => part.id === scienceOrigin.partId && part.kind === "engine")
     && (!scienceOrigin.settingId || history.education.engines.some(setting => setting.id === scienceOrigin.settingId
       && setting.partId === scienceOrigin.partId && setting.lesson.id === scienceOrigin.lessonId));
-  const [scienceRecords, setScienceRecords] = useState<readonly LinkedRun[]>([]);
+  const [scienceRecords, setScienceRecords] = useState<readonly LinkedRun[]>(() => initialProject?.records ?? []);
   const scienceOpener = useRef<HTMLButtonElement>(null);
-  const [settings, setSettings] = useState(initialSettings);
+  const [settings, setSettings] = useState(() => initialProject?.views.assembly ?? initialSettings);
   const [view, setView] = useState(defaultVehicleView);
   const [advanced, setAdvanced] = useState(false);
   const [launchOpened, setLaunchOpened] = useState(false);
@@ -128,6 +136,14 @@ function VehicleReview() {
   const [placementMode, setPlacementMode] = useState(false);
   const [snap, setSnap] = useState(false);
   const [step, setStep] = useState(0.25);
+  const projectRockets = useMemo(() => rockets.map(({ history }) => ({ design: history.present, education: history.education, science: history.science })), [rockets]);
+  const assemblySettings = useMemo(() => ({ assembly: settings }), [settings]);
+  useProjectChange(useMemo(() => ({ rockets: projectRockets, activeVehicle: active, records: scienceRecords }), [projectRockets, active, scienceRecords]));
+  const projectUpdate = project?.update;
+  const projectRead = project?.read;
+  useEffect(() => { if (projectUpdate && projectRead) projectUpdate({ views: { ...projectRead().views, ...assemblySettings } }); }, [assemblySettings, projectUpdate, projectRead]);
+  useEffect(() => { setDraftBlocked?.(dirty); return () => setDraftBlocked?.(false); }, [dirty, setDraftBlocked]);
+  const logos = useProjectLogos();
   const openedExamples = useRef(new Set<VehicleExample>(["single"]));
   const cancelGestures = useRef<() => void>(() => {});
   const engineButton = useRef<HTMLButtonElement>(null);
@@ -177,8 +193,8 @@ function VehicleReview() {
   }, [locale, parts, root.id]);
 
   const canvasInput = useMemo(() => ({ scene, labels, settings, view, ids: selected, primary: sourcePart?.id ?? null,
-    placementMode: movingOnCanvas, gridStep: snap ? step : null }),
-  [scene, labels, settings, view, selected, sourcePart?.id, movingOnCanvas, snap, step]);
+    placementMode: movingOnCanvas, gridStep: snap ? step : null, logos }),
+  [scene, labels, settings, view, selected, sourcePart?.id, movingOnCanvas, snap, step, logos]);
   const cancelCanvas = useCallback(() => cancelGestures.current(), []);
   const { canvas, renderer, status } = useAssemblyCanvas(canvasInput, cancelCanvas);
   const gestures = useAssemblyGestures({ design, scene, baseScene, renderer, canvas, placementMode: movingOnCanvas, dirty, multi,
@@ -376,6 +392,20 @@ function VehicleReview() {
     if (!commit(value)) return;
     closeEditor();
     setApplied(true);
+  }
+
+  function saveLogo(image: ProjectImage) {
+    if (!project || dirty) return false;
+    const assets = project.read().assets;
+    const alreadyStored = assets.some(item => item.id === image.id);
+    if ((!alreadyStored && assets.length >= storageLimits.images) || design.visual.assets.length >= vehicleLimits.assets) return false;
+    if (!design.visual.assets.some(item => item.id === image.id)) {
+      const next = reviseVehicle(design, { visual: { ...design.visual,
+        assets: [...design.visual.assets, { id: image.id, catalogKey: image.id, kind: "logo" }] } });
+      if (!next.ok || !commit(next.value)) return false;
+    }
+    if (!alreadyStored) project.update({ assets: [...assets, image] });
+    return true;
   }
 
   function openScience(profile: ExperimentProfile, lessonId: PropulsionClass) {
@@ -721,6 +751,7 @@ function VehicleReview() {
           requestAnimationFrame(() => scienceOpener.current?.focus());
         }} />
     </Suspense></div>}
+    <ProjectLibrary locale={locale} onLogo={saveLogo} />
     {confirm && <AssemblyConfirm cancel={assembly(confirm.action === "discard" ? "stay" : "cancel")}
       accept={assembly(confirm.action === "discard" ? "discard" : confirm.action === "close" ? "closeRocket" : "remove")}
       onCancel={() => setConfirm(null)} onAccept={acceptConfirmation}>
@@ -740,4 +771,4 @@ function VehicleReview() {
   </>;
 }
 
-createRoot(document.getElementById("vehicle-review")!).render(<VehicleReview />);
+createRoot(document.getElementById("vehicle-review")!).render(<ProjectProvider><VehicleReview /></ProjectProvider>);

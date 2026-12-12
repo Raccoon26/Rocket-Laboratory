@@ -9,6 +9,7 @@
     "./render": "./src/render.ts",
     "./camera": "./src/camera.ts",
     "./telemetry": "./src/telemetry.ts",
+    "./project": "./src/project.ts",
     "./vehicle": "./src/vehicle.ts",
     "./component-shapes": "./src/component-shapes.ts",
     "./vehicle-scene": "./src/vehicle-scene.ts",

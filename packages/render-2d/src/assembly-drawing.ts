@@ -33,6 +33,7 @@ export interface AssemblyDisplay {
   readonly selectedParts?: ReadonlySet<string>;
   readonly gridStep?: number;
   readonly labels: AssemblyLabels | null;
+  readonly logos?: ReadonlyMap<string, CanvasImageSource>;
 }
 
 const depthAxis: Record<View, 0 | 1 | 2> = { side: 1, front: 0, top: 2 };
@@ -153,7 +154,7 @@ export function pickAssembly(projected: ProjectedAssembly, target: Point) {
   return null;
 }
 
-function drawSurface(ctx: CanvasRenderingContext2D, shape: ProjectedPart) {
+function drawSurface(ctx: CanvasRenderingContext2D, shape: ProjectedPart, logos?: AssemblyDisplay["logos"]) {
   const appearance = shape.item.source.appearance!;
   const { left, right } = shape.bounds;
   ctx.fillStyle = appearance.color;
@@ -171,6 +172,18 @@ function drawSurface(ctx: CanvasRenderingContext2D, shape: ProjectedPart) {
   }
   if (appearance.logoId) {
     const { x, y } = shape.center;
+    const image = logos?.get(appearance.logoId);
+    if (image instanceof ImageBitmap && image.width > 0) {
+      const side = Math.max(4, Math.min(40, (shape.bounds.right - shape.bounds.left) * 0.6,
+        (shape.bounds.bottom - shape.bounds.top) * 0.6));
+      const scale = side / Math.max(image.width, image.height);
+      const width = image.width * scale, height = image.height * scale;
+      ctx.save();
+      ctx.clip(shape.outline);
+      ctx.drawImage(image, x - width / 2, y - height / 2, width, height);
+      ctx.restore();
+      return;
+    }
     ctx.fillStyle = "#182234";
     ctx.fillRect(x - 4, y - 4, 8, 8);
     ctx.strokeStyle = "#F3F6FC";
@@ -231,7 +244,7 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
         ctx.beginPath();
         ctx.rect(-pan.x, -pan.y, Math.max(0, sectionX + pan.x), size.height);
         ctx.clip();
-        drawSurface(ctx, shape);
+        drawSurface(ctx, shape, display.logos);
         ctx.restore();
       }
       ctx.save();
@@ -241,12 +254,12 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
       ctx.restore();
     } else if (mode === "transparent" && item.affected) {
       ctx.globalAlpha = opacity / 100;
-      drawSurface(ctx, shape);
+      drawSurface(ctx, shape, display.logos);
       ctx.globalAlpha = 1;
       ctx.strokeStyle = accent;
       ctx.stroke(outline);
     } else {
-      drawSurface(ctx, shape);
+      drawSurface(ctx, shape, display.logos);
     }
     if (shifted) ctx.restore();
     if (selectedParts

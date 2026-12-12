@@ -20,6 +20,8 @@ import { CameraWorkspace } from "./camera-workspace";
 import { analysisText } from "@rocket-laboratory/i18n/analysis";
 import { AnalysisDetails } from "./analysis-details";
 import { closeAnalysisRun, observeAnalysisSample, openAnalysisRun } from "./analysis-session";
+import { useProject, useProjectView } from "./project-context";
+import { ProjectLibrary } from "./project-library";
 import "./render-check.css";
 
 const qualities = ["low", "standard", "high"] as const;
@@ -104,9 +106,11 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
   const [standalone, select] = useState<Experiment>("constant-force");
   const linkedProfile = linked?.context?.association.profile.approved.snapshot.profile;
   const selected = isExperimentProfile(linkedProfile) ? linkedProfile : standalone;
-  const [localSettings, setSettings] = useState(initialSettings);
+  const project = useProject();
+  const [localSettings, setSettings] = useState(() => project?.initial?.views.science ?? initialSettings);
   const linkedTheme = linked?.theme;
   const settings = useMemo(() => linkedTheme ? { ...localSettings, theme: linkedTheme } : localSettings, [localSettings, linkedTheme]);
+  useProjectView("science", settings);
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<{ key: "running" | "completed" | "ended" | "interrupted" | "paused" | "cancelled"; example?: Experiment } | null>(null);
@@ -287,5 +291,6 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
         onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>
       <AnalysisDetails locale={locale} theme={settings.theme} />
     </div>
+    {!linked && <ProjectLibrary locale={locale} />}
   </Root>;
 }

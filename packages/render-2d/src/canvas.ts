@@ -52,6 +52,7 @@ export class CanvasRenderer implements SceneRenderer {
   #siteCache: { source: SpaceportCapture; size: Size; zoom: number; view: View; facilities: boolean; targetId?: string;
     presentation: VehiclePresentation; drawing: ProjectedAssembly } | null = null;
   #assemblyLabels: AssemblyLabels | null = null;
+  #logos: ReadonlyMap<string, CanvasImageSource> | undefined;
   #part: string | null = null;
   #parts: ReadonlySet<string> | undefined;
   #placementMode = false;
@@ -146,6 +147,12 @@ export class CanvasRenderer implements SceneRenderer {
     this.#assembly = scene;
     this.#fitRequested ||= this.#launchDisplay !== null;
     this.#invalidateAssembly();
+  }
+
+  setAssemblyLogos(logos?: ReadonlyMap<string, CanvasImageSource>) {
+    if (this.#logos === logos) return;
+    this.#logos = logos;
+    this.#invalidate();
   }
 
   setLaunchDisplay(display: LaunchDisplay | null) {
@@ -276,6 +283,7 @@ export class CanvasRenderer implements SceneRenderer {
       if (view && this.#fitRequested) this.#fitSelection(view);
       const camera = this.#displayCamera();
       const assembly = view && { view, projected: this.#assemblyDrawing(view, camera.zoom), selected: this.#part,
+        ...(this.#logos && { logos: this.#logos }),
         ...(this.#parts ? { selectedParts: this.#parts } : {}),
         ...(this.#assemblyGrid === null ? {} : { gridStep: this.#assemblyGrid }), labels: this.#assemblyLabels };
       const anchor = this.#launchDisplay && project(this.#launchAnchor, this.#settings.view, this.#size, camera);
@@ -336,6 +344,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.#viewSettings = defaultVehicleView;
     this.#presentation = null;
     this.#projected = null;
+    this.#logos = undefined;
     this.#overviewCamera = null;
     this.#fitRequested = false;
     this.#launchDisplay = null;

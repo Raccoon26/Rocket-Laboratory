@@ -28,7 +28,7 @@
 | RL-03-2D-FIRST | DEV-17, DEV-18, DEV-23 | 마일스톤 의존성·통합 검증 | M1 단독 2D와 M2 공통 상태 전환이 각각 통과한다 |
 | RL-03-HARDWARE | DEV-04, DEV-04D, DEV-17, DEV-25 | CPU-only 및 GPU 실기기 시험 | GPU 안정성과 무관하게 핵심 CPU 실행 가능 |
 | RL-03-ACCURACY | DEV-03, DEV-17, DEV-25 | 표시 품질 변경 전후 비교 | DEV-13 수집 활성화 전후 승인 입력·결과 동등성을 검증했다. [DEV-13](DEV-13_COMPLETION.md) |
-| RL-03-PRIVACY | DEV-14, DEV-16, DEV-17 | 오프라인 및 요청 검사 | 사용자 값이 요청에 포함되지 않는다 |
+| RL-03-PRIVACY | DEV-14, DEV-16, DEV-17 | 오프라인 및 요청 검사 | 사용자 값이 요청에 포함되지 않는다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 | RL-03-CLAIMS | DEV-03, DEV-05, DEV-31 | 버전과 검증 근거 감사 | 미검증 범위가 명시되고 검증 완료로 표시되지 않는다 |
 
 ## 4. 물리 엔진
@@ -102,7 +102,7 @@
 | --- | --- | --- | --- |
 | RL-11-MEDIA | DEV-15, DEV-24 | 짧은 영상·PNG를 디코딩 및 사용성 확인 | 가능한 조합만 로컬 실행된다 |
 | RL-11-REPLAY | DEV-15, DEV-24 | 시간 탐색·경계·속도 시험 | 기록의 시각·이벤트가 보존된다 |
-| RL-11-RECORD-RECOVERY | DEV-14, DEV-15, DEV-24 | 강제 종료·quota·취소 주입 | 확정된 부분이 보존되고 취소 후 임시 파일 정리 |
+| RL-11-RECORD-RECOVERY | DEV-14, DEV-15, DEV-24 | 강제 종료·quota·취소 주입 | 확정된 부분이 보존되고 취소 후 임시 파일 정리 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 | RL-11-CODECS | DEV-15, DEV-24 | 크기/FPS/코덱별 probe와 출력 재생 | 480p·720p·1080p·1440p·2160p 중 확인된 조합만 활성화 |
 
 ## 12. 분석과 저장
@@ -110,9 +110,9 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-12-TELEMETRY | DEV-13 | 그래프·표·이벤트의 데이터 대조 | 웹 교육 표본과 표·그래프를 검증했다. [DEV-13](DEV-13_COMPLETION.md) |
-| RL-12-COMPARE | DEV-13, DEV-14, DEV-30 | 버전 고정 실험·기준·변환 분석 | 단위·시간 정합성과 과학 기록 비교를 검증했다. 영속 기록과 확장 검증은 후속 단계다. [DEV-13](DEV-13_COMPLETION.md) |
-| RL-12-FORMATS | DEV-14, DEV-15, DEV-24 | 포맷별 왕복 또는 후보 평가 | 지원 가능 여부·버전·대체 형식이 기록된다 |
-| RL-12-STORAGE | DEV-14 | 장시간·오류·용량·다중 writer 시험 | 부분 실패에도 마지막 확정 데이터와 복구 경로가 유지된다 |
+| RL-12-COMPARE | DEV-13, DEV-14, DEV-30 | 버전 고정 실험·기준·변환 분석 | 단위·시간 정합성과 과학 기록 비교를 검증했다. 웹 영속 기록을 검증했고 확장 검증은 후속 단계다. [DEV-13](DEV-13_COMPLETION.md) [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
+| RL-12-FORMATS | DEV-14, DEV-15, DEV-24 | 포맷별 왕복 또는 후보 평가 | 지원 가능 여부·버전·대체 형식이 기록된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
+| RL-12-STORAGE | DEV-14 | 장시간·오류·용량·다중 writer 시험 | 부분 실패에도 마지막 확정 데이터와 복구 경로가 유지된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 
 ## 13. UI/UX
 
@@ -128,16 +128,16 @@
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-14-TOOLING | DEV-01, DEV-17 | 8GB PC 네이티브 증분과 제한된 테스트 | 특수 장비 없이 개발 기본 경로가 동작한다 |
-| RL-14-RESOURCES | DEV-04, DEV-14, DEV-17, DEV-23 | 큐·상한·취소 및 네트워크·저장 시험 | 청크·동시 작업 및 자산 양이 제한된다 |
+| RL-14-RESOURCES | DEV-04, DEV-14, DEV-17, DEV-23 | 큐·상한·취소 및 네트워크·저장 시험 | 청크·동시 작업 및 자산 양이 제한된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 | RL-14-TARGETS | DEV-17, DEV-25 | 실기기와 기준 패키지 측정 | 측정 조건과 목표의 달성 여부가 기록된다 |
-| RL-14-POWER | DEV-04A, DEV-14, DEV-17, DEV-25 | 장시간·저전력·중단 시나리오 | 표시/부하 조절과 복구가 과학 기준을 지킨다 |
+| RL-14-POWER | DEV-04A, DEV-14, DEV-17, DEV-25 | 장시간·저전력·중단 시나리오 | 표시/부하 조절과 복구가 과학 기준을 지킨다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 
 ## 15. 기술 스택
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
 | --- | --- | --- | --- |
 | RL-15-STACK | DEV-00, DEV-01, DEV-17, DEV-18, DEV-24 | 후보 표 및 채택 시 버전별 점검 | 채택 근거·비용·대체 기능이 기록된다 |
-| RL-15-DEPENDENCIES | DEV-01, DEV-14, DEV-15, DEV-17 | 의존성·기능 차단 경로 검사 | 선택 기술을 제거한 환경에서도 핵심 2D가 실행된다 |
+| RL-15-DEPENDENCIES | DEV-01, DEV-14, DEV-15, DEV-17 | 의존성·기능 차단 경로 검사 | 선택 기술을 제거한 환경에서도 핵심 2D가 실행된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 
 ## 16. 현지화
 
@@ -159,8 +159,8 @@
 | --- | --- | --- | --- |
 | RL-18-SCIENCE-GATES | DEV-03, DEV-05, DEV-17, DEV-31 | V1~V3 기준 및 참조 기록 | 기준과 범위가 검토되고 결과가 통과한다 |
 | RL-18-PARITY | DEV-04D, DEV-17, DEV-23, DEV-25 | V3~V4 교차 실행 | 지원 경로별 검증 결과를 보존한다 |
-| RL-18-ROBUSTNESS | DEV-04, DEV-07, DEV-14, DEV-16, DEV-17 | V2·V5 실패 시나리오 | 부하·오류·종료가 독립 확인된다 |
-| RL-18-PERSISTENCE | DEV-14, DEV-16, DEV-17 | 구버전과 로컬 렌더·단위 시험 | 구버전 호환 및 언어별 품질 기록 |
+| RL-18-ROBUSTNESS | DEV-04, DEV-07, DEV-14, DEV-16, DEV-17 | V2·V5 실패 시나리오 | 부하·오류·종료가 독립 확인된다 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
+| RL-18-PERSISTENCE | DEV-14, DEV-16, DEV-17 | 구버전과 로컬 렌더·단위 시험 | 구버전 호환 및 언어별 품질 기록 [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 | RL-18-VALIDATION-STATE | DEV-00, DEV-03, DEV-31 | 모델 상태와 증거·기준 변경 검토 | 확인된 범위 안에서만 검증 상태를 승격한다 |
 
 ## 19. 설계 산출물
@@ -331,7 +331,7 @@
 | RL-V4-2D-REVIEW | web | DEV-08 | DEV-04·DEV-07 | Canvas 실패와 GPU API 차단, 360 px, 로컬 경로 두 가지, 외부 요청 0건을 시험한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
 | RL-V4-2D-BUDGET | web·desktop | DEV-08 | DEV-04·DEV-07 | 화질 간 과학 결과 동등성과 실제 프레임 비용, 해제 뒤 버퍼·예약 작업을 대조한다. | 구현 · [검증 기록](DEV-08_COMPLETION.md) |
 | RL-V4-VEHICLE-TREE | web·desktop | DEV-09 | DEV-08 | 외형 변경의 물리 입력 불변성, 참조·순환·길이 상한 및 버전 판별을 검사한다. | 구현 · [검증 기록](DEV-09_COMPLETION.md) |
-| RL-V4-VEHICLE-PARTS | web·desktop | DEV-09A | DEV-09 | 부품 분류의 완전성, 이름·설명·재질·색상·로고의 크기 및 파일 검증을 확인한다. | 검증 · 24개 항목, 예제 로고 참조와 키보드 편집. 파일 검증은 DEV-14. [증거](DEV-09A_COMPLETION.md) |
+| RL-V4-VEHICLE-PARTS | web·desktop | DEV-09A | DEV-09 | 부품 분류의 완전성, 이름·설명·재질·색상·로고의 크기 및 파일 검증을 확인한다. | 검증 · 24개 항목, 예제 로고 참조와 키보드 편집. 로고 파일 검증은 DEV-14에 기록했다. [증거](DEV-09A_COMPLETION.md) [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 | RL-V4-VEHICLE-SHAPE | web·desktop | DEV-09A | DEV-09 | 동일 외형의 2D/3D 스키마 및 렌더 상한과 물리 설정 불변성을 검증한다. | 검증 · 2D와 공통 외형 데이터, CPU 동등성. 3D 표시는 DEV-19. [증거](DEV-09A_COMPLETION.md) |
 | RL-V4-VEHICLE-STAGES | web·desktop | DEV-09B | DEV-09A | 드래그와 키보드 동등성, 단계별 독립 편집, 되돌리기 이력 메모리 상한을 확인한다. | 검증 · 웹 2D 트리·슬롯·배치, 키보드·드래그와 제한된 이력. 설치형 검증은 후속 단계. [증거](DEV-09B_COMPLETION.md) |
 | RL-V4-VEHICLE-PRESETS | web·desktop | DEV-09C | DEV-09B | 프리셋 별 모델 ID·버전·범위·가정·검증 상태와 가상 분류의 표시를 확인한다. | 검증 · 웹 버전형 교육 분류·출처·적용 범위와 개별 엔진 설정. [증거](DEV-09C_COMPLETION.md) |
@@ -342,7 +342,7 @@
 | RL-V4-FLIGHT-EVENTS | web·desktop | DEV-11 | DEV-10A | 가상 시나리오 사건과 모델 사건의 출처, 시각 효과의 별도 표시 및 시간 순서를 검증한다. | 웹 가상 대기권·우주, 보조 로켓·단·덮개 분리, 탑재체 및 태양광 전개 사건 v1. 재진입·회수는 DEV-11A, 공통 3D 표시는 DEV-21 범위다. [관제 계약](MISSION_CONTROL.md) · [증거](DEV-11_COMPLETION.md) |
 | RL-V4-RECOVERY-SCENES | web·desktop | DEV-11A | DEV-11 | 전개·접촉·회수와 성공·실패·중단의 장면 및 기록을 대조한다. | 웹의 재진입·육상·착함·착수·활주로·포획·낙하산·운송과 가상 실패를 검증한다. [설계](RECOVERY_AND_REUSE.md) · [증거](DEV-11A_COMPLETION.md) |
 | RL-V4-RECOVERY-PARTS | web·desktop | DEV-11A | DEV-09E·DEV-11 | 부품의 개수·위치·각도·재질·전개 변경과 과학 입력 불변을 확인한다. | 웹에서 확정 외형과 위치를 재사용하고 대표 부품과 지정 시설의 ID를 사건에 남긴다. [설계](RECOVERY_AND_REUSE.md) · [증거](DEV-11A_COMPLETION.md) |
-| RL-V4-RECOVERY-HISTORY | web·desktop | DEV-11B | DEV-11A | 과거 임무 입력·결과의 불변성 및 기체 revision 보존을 확인한다. 영구 저장은 DEV-14에서 검증한다. | 웹 세션의 기체 ID·임무·재사용 집계·점검·정비·교체·독립 실험 참조와 한도를 검증한다. [설계](RECOVERY_AND_REUSE.md) · [증거](DEV-11B_COMPLETION.md) |
+| RL-V4-RECOVERY-HISTORY | web·desktop | DEV-11B | DEV-11A | 과거 임무 입력·결과의 불변성 및 기체 revision 보존을 확인한다. 영구 저장은 DEV-14에서 검증했다. | 웹 세션의 기체 ID·임무·재사용 집계·점검·정비·교체·독립 실험 참조와 한도를 검증한다. [설계](RECOVERY_AND_REUSE.md) · [증거](DEV-11B_COMPLETION.md) [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
 | RL-V4-LAB-MODELS | web·desktop | DEV-26~DEV-30 | DEV-05·DEV-06·M2 | 모델별 ID·버전·SI·출처·가정·유효 범위·독립 참조·오차·보존량·검증 상태를 연결한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
 | RL-V4-LAB-EFFECTS | web·desktop | DEV-30 | DEV-26~DEV-29 | 검증된 개별 또는 결합 범위만 실행하며 가상 조건의 표현과 기준 대비 차이를 확인한다. | 계획 · [설계](PHYSICS_ENGINE.md) |
 | RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 웹 기술 검토 · [DEV-13 증거](DEV-13_COMPLETION.md) |

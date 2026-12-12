@@ -47,3 +47,7 @@ Windows Edge 루트·Chrome 저장소 하위 경로에서 Intel gen-12lp 비대�
 ## DEV-08 검토 경로
 
 정적 루트 및 저장소 하위 경로의 Canvas 2D와 GPU API 비사용 경로, 비지원 DOM 대체를 Chromium 계열에서 시험한다. 모바일 뷰포트와 모바일 실기기, 실제 화면 낭독기·Firefox·Safari·운영 Pages 결과는 별도로 기록한다. [검증 기록](DEV-08_COMPLETION.md)
+
+## DEV-14 로컬 프로젝트 저장
+
+IndexedDB 트랜잭션 실패는 백업 경로를 안내한다. OPFS는 API 이름과 함께 현재 사이트의 실제 쓰기와 다시 읽기를 검증한 뒤 사용한다. Web Locks 또는 OPFS 쓰기를 사용할 수 없는 환경에서는 IndexedDB의 세대 검사와 청크 저장으로 처리한다. [로컬 저장 지원과 검증](PROJECT_STORAGE.md)

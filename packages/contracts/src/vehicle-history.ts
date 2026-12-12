@@ -7,9 +7,9 @@ import type { LaunchEvent, LaunchPhase, LaunchScenario, LaunchSession } from "./
 import { isRecoveryScenario } from "./recovery";
 import { approvedPhysicsProfile, retainLinkedRun } from "./science-link";
 import type { LinkedRun } from "./science-link";
-import { encodeSpaceport } from "./spaceport";
+import { decodeSpaceport, encodeSpaceport } from "./spaceport";
 import type { SpaceportDesign } from "./spaceport";
-import { encodeVehicle, reviseVehicle, vehicleDataValidation } from "./vehicle";
+import { decodeVehicle, encodeVehicle, reviseVehicle, vehicleDataValidation } from "./vehicle";
 import type { VehicleDesign, VehicleReference, VehicleResult } from "./vehicle";
 
 export const vehicleHistoryVersion = 1;
@@ -187,7 +187,7 @@ function append(history: VehicleHistory, entry: VehicleHistoryEntry, item: Missi
     experiments: experiment ? Object.freeze([...history.experiments, experiment]) : history.experiments });
 }
 
-function validateEvents(session: LaunchSession, design: VehicleDesign, facility: SpaceportDesign) {
+function validateEvents(session: Pick<LaunchSession, "id" | "phase" | "scenario" | "events" | "elapsedMs">, design: VehicleDesign, facility: SpaceportDesign) {
   const { events } = session;
   if (events.length > launchBounds.events || jsonBytes(events) > launchBounds.eventBytes) return fail("limit", "history.events");
   if (events[0]?.kind !== "preparing" || events.at(-1)?.kind !== session.phase ||
@@ -292,5 +292,110 @@ export function recordService(history: VehicleHistory, assembly: AssemblyHistory
     const saved = append(history, { ...owner, ...identity(next.present), service: Object.freeze([...owner.service, entry]) },
       entry, [exterior, replacement].filter(value => value !== undefined), undefined, experiment);
     return { history: saved, assembly: next, entry };
+  });
+}
+
+function unwrap<T>(value: VehicleResult<T>): T {
+  return value.ok ? value.value : fail(value.issue.code, value.issue.path);
+}
+
+export function validateLinkedRun(raw: unknown): VehicleResult<LinkedRun> {
+  return checked(() => {
+    const source = record(raw, "record", ["id", "linkId", "linkRevision", "linkedVisualRevision", "record"]);
+    const captured = record(source.record, "record.data", ["vehicle", "input", "outcome"]);
+    const ref = record(captured.vehicle, "record.vehicle", ["designId", "visualRevision"]);
+    id(ref.designId, "record.vehicle.id");
+    integer(ref.visualRevision, 1, 0xffff_ffff, "record.vehicle.revision");
+    record(captured.outcome, "record.outcome", ["state", "last", "error", "forced"]);
+    const run = raw as LinkedRun;
+    return savedExperiment(emptyVehicleHistory(), run, run.record.vehicle)!;
+  });
+}
+
+export function readVehicleHistory(raw: unknown): VehicleResult<VehicleHistory> {
+  return checked(() => {
+    const path = "history";
+    const row = record(raw, path, ["version", "vehicles", "exteriors", "facilities", "experiments", "bytes"]);
+    if (row.version !== vehicleHistoryVersion) return fail("version", path);
+    const { list } = vehicleDataValidation;
+    const history = raw as VehicleHistory;
+    const exteriors = list(row.exteriors, 768, path).map(item => unwrap(decodeVehicle(JSON.stringify(item))));
+    const facilities = list(row.facilities, 128, path).map(item => unwrap(decodeSpaceport(JSON.stringify(item))));
+    const experiments = list(row.experiments, 384, path).map(item => unwrap(validateLinkedRun(item)));
+    const distinct = (keys: readonly string[]) => { if (new Set(keys).size !== keys.length) fail("duplicate", path); };
+    distinct(exteriors.map(item => item.designId + "/" + item.visualRevision));
+    distinct(facilities.map(item => item.id + "/" + item.revision));
+    distinct(experiments.map(item => item.id));
+    const payloads: unknown[] = [...exteriors, ...facilities, ...experiments];
+    const allMissionIds: string[] = [], allServiceIds: string[] = [];
+    list(row.vehicles, vehicleHistoryLimits.vehicles, path);
+    for (const vehicle of history.vehicles) {
+      record(vehicle, path, ["designId", "visualRevision", "name", "identifier", "firstUsedAt", "missions", "service"]);
+      id(vehicle.designId, path);
+      integer(vehicle.visualRevision, 1, 0xffff_ffff, path);
+      label(vehicle.name, 80, path);
+      label(vehicle.identifier, 80, path, true);
+      list(vehicle.missions, vehicleHistoryLimits.missions, path);
+      list(vehicle.service, vehicleHistoryLimits.service, path);
+      const prior = new Map<string, MissionRecord>();
+      let first: number | null = null;
+      for (const mission of vehicle.missions) {
+        record(mission, path, ["id", "sessionId", "vehicle", "facility", "scenario", "source", "outcome", "preparedAt",
+          "createdAt", "events", "experimentId", "previousMissionId", "reuseAfterId"]);
+        record(mission.vehicle, path, ["designId", "visualRevision"]);
+        record(mission.facility, path, ["id", "revision"]);
+        id(mission.id, path);
+        validTime(mission.preparedAt);
+        validTime(mission.createdAt);
+        oneOf(mission.scenario, launchScenarios, path);
+        oneOf(mission.outcome, missionOutcomes, path);
+        list(mission.events, launchBounds.events, path);
+        const design = historyExterior(history, mission.vehicle);
+        const facility = historyFacility(history, mission.facility);
+        if (!design || !facility || mission.id !== mission.sessionId || mission.source !== launchSource ||
+          design.designId !== vehicle.designId || design.visualRevision > vehicle.visualRevision ||
+          mission.previousMissionId !== ([...prior.keys()].at(-1) ?? null)) return fail("identifier", path + ".mission");
+        const reuse = mission.reuseAfterId && prior.get(mission.reuseAfterId);
+        if (mission.reuseAfterId !== null && (!reuse || !launched(mission) || !recovered(reuse) ||
+          [...prior.values()].some(item => item.reuseAfterId === mission.reuseAfterId))) return fail("identifier", path + ".reuse");
+        validateEvents({ id: mission.sessionId, phase: mission.outcome, scenario: mission.scenario, events: mission.events,
+          elapsedMs: mission.events.at(-1)?.sceneMs ?? -1 }, design, facility);
+        const experiment = experiments.find(item => item.id === mission.experimentId);
+        if (mission.experimentId !== null && (!experiment || !sameRevision(experiment.record.vehicle, design))) return fail("identifier", path + ".experiment");
+        if (hasEvent(mission.events, "countdown")) first = Math.min(first ?? mission.preparedAt, mission.preparedAt);
+        allMissionIds.push(mission.id);
+        payloads.push(mission);
+        prior.set(mission.id, mission);
+      }
+      if (vehicle.firstUsedAt !== first) return fail("shape", path + ".firstUsedAt");
+      for (const service of vehicle.service) {
+        record(service, path, ["id", "kind", "createdAt", "memo", "missionId", "experimentId", "partId", "beforeRevision",
+          "afterRevision", "replacementId"]);
+        id(service.id, path);
+        oneOf(service.kind, serviceKinds, path);
+        label(service.memo, vehicleHistoryLimits.memo, path, service.kind === "replacement");
+        validTime(service.createdAt);
+        const design = historyExterior(history, { designId: vehicle.designId, visualRevision: service.beforeRevision });
+        const replacement = historyExterior(history, { designId: vehicle.designId, visualRevision: service.afterRevision });
+        const experiment = experiments.find(item => item.id === service.experimentId);
+        if (!design || !replacement || service.afterRevision > vehicle.visualRevision ||
+          (service.missionId !== null && !prior.has(service.missionId)) ||
+          (service.experimentId !== null && (!experiment || !sameRevision(experiment.record.vehicle, design))) ||
+          (service.partId !== null && !design.visual.parts.some(part => part.id === service.partId && part.appearance))) {
+          return fail("identifier", path + ".service");
+        }
+        if (service.kind === "replacement" ? (!service.partId || service.afterRevision !== service.beforeRevision + 1 ||
+          !replacement.visual.parts.some(part => part.id === service.replacementId)) :
+          (service.replacementId !== null || service.afterRevision !== service.beforeRevision)) return fail("shape", path + ".service.revision");
+        allServiceIds.push(service.id);
+        payloads.push(service);
+      }
+    }
+    distinct(history.vehicles.map(item => item.designId));
+    distinct(allMissionIds);
+    distinct(allServiceIds);
+    const bytes = history.vehicles.length * vehicleHistoryLimits.entryBytes + payloads.reduce<number>((total, item) => total + charge(item) + 16, 0);
+    if (bytes > vehicleHistoryLimits.bytes || row.bytes !== bytes) return fail("limit", path + ".bytes");
+    return history;
   });
 }
