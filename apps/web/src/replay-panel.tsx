@@ -376,7 +376,7 @@ function Controls({ source, peer, locale, settings, reports, mode, selector }: {
       <h2 id={id + "-formats"}>{product("formats")}</h2>
       <div role="group" aria-label={text("outputs")} className="replay-format-grid">
         {formats.map((value, i) => <button type="button" key={value} data-export-format={value} aria-pressed={value === format}
-          disabled={exportBusy || !supported(value)} onClick={() => pick(value)}>
+          disabled={exportBusy || !supported(value)} title={!supported(value) ? i >= 3 && !reports ? text("science") + " · " + product("exportSamples") : text("unsupported") : undefined} onClick={() => pick(value)}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
             {i < 2 ? <path d="M3 6h12v12H3z M15 10l6-4v12l-6-4" /> : value === "png" ?
               <path d="M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M15 8h2" /> :

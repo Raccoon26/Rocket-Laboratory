@@ -2141,12 +2141,12 @@
       "scrollY": 0,
       "viewport": {
         "x": 240,
-        "y": 230.078125,
+        "y": 235.203125,
         "width": 1308,
         "height": 501.390625,
-        "top": 230.078125,
+        "top": 235.203125,
         "right": 1548,
-        "bottom": 731.46875,
+        "bottom": 736.59375,
         "left": 240
       },
       "layout": {
@@ -2172,30 +2172,30 @@
         },
         "viewport": {
           "x": 240,
-          "y": 230,
+          "y": 235,
           "width": 1308,
           "height": 501,
-          "bottom": 731,
+          "bottom": 737,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "canvas": {
           "x": 241,
-          "y": 271,
+          "y": 276,
           "width": 1306,
           "height": 410,
-          "bottom": 681,
+          "bottom": 687,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "cards": {
           "x": 253,
-          "y": 794,
+          "y": 804,
           "width": 1282,
-          "height": 90,
-          "bottom": 884,
+          "height": 75,
+          "bottom": 879,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -2237,10 +2237,10 @@
           "w": 1306,
           "h": 410,
           "x": 241,
-          "y": 271,
+          "y": 276,
           "width": 1306,
           "height": 410,
-          "bottom": 681,
+          "bottom": 687,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -2251,8 +2251,8 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 152862,
-    "rgbDelta": 4.89
+    "bytes": 149493,
+    "rgbDelta": 4.76
   },
   {
     "ref": "desktop/dark/19-library.png",
@@ -4962,10 +4962,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1079.078125,
+        "height": 1024.46875,
         "top": 57,
         "right": 390,
-        "bottom": 1136.078125,
+        "bottom": 1081.46875,
         "left": 0
       },
       "scrollY": 0,
@@ -4973,10 +4973,10 @@
         "x": 12,
         "y": 236.796875,
         "width": 366,
-        "height": 240.796875,
+        "height": 219.6875,
         "top": 236.796875,
         "right": 378,
-        "bottom": 477.59375,
+        "bottom": 456.484375,
         "left": 12
       },
       "layout": {
@@ -5014,8 +5014,8 @@
           "x": 12,
           "y": 237,
           "width": 366,
-          "height": 241,
-          "bottom": 478,
+          "height": 220,
+          "bottom": 456,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -5024,18 +5024,18 @@
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 169,
-          "bottom": 447,
+          "height": 148,
+          "bottom": 425,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "cards": {
-          "x": 21,
-          "y": 530,
-          "width": 348,
-          "height": 180,
-          "bottom": 710,
+          "x": 19,
+          "y": 505,
+          "width": 352,
+          "height": 153,
+          "bottom": 657,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -5085,12 +5085,12 @@
       "activeCanvases": [
         {
           "w": 364,
-          "h": 168,
+          "h": 147,
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 169,
-          "bottom": 447,
+          "height": 148,
+          "bottom": 425,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -5101,8 +5101,8 @@
       "theme": "rgb(17, 24, 39)",
       "dialog": null
     },
-    "bytes": 54750,
-    "rgbDelta": 8.19
+    "bytes": 52929,
+    "rgbDelta": 7.51
   },
   {
     "ref": "mobile-details/dark/18-export.png",
@@ -5116,10 +5116,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1079.078125,
+        "height": 1024.46875,
         "top": 57,
         "right": 390,
-        "bottom": 1136.078125,
+        "bottom": 1081.46875,
         "left": 0
       },
       "scrollY": 0,
@@ -5127,10 +5127,10 @@
         "x": 12,
         "y": 236.796875,
         "width": 366,
-        "height": 240.796875,
+        "height": 219.6875,
         "top": 236.796875,
         "right": 378,
-        "bottom": 477.59375,
+        "bottom": 456.484375,
         "left": 12
       },
       "layout": {
@@ -5168,8 +5168,8 @@
           "x": 12,
           "y": 237,
           "width": 366,
-          "height": 241,
-          "bottom": 478,
+          "height": 220,
+          "bottom": 456,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false
@@ -5178,18 +5178,18 @@
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 169,
-          "bottom": 447,
+          "height": 148,
+          "bottom": 425,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false
         },
         "cards": {
-          "x": 21,
-          "y": 530,
-          "width": 348,
-          "height": 180,
-          "bottom": 710,
+          "x": 19,
+          "y": 505,
+          "width": 352,
+          "height": 153,
+          "bottom": 657,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false
@@ -5239,12 +5239,12 @@
       "activeCanvases": [
         {
           "w": 364,
-          "h": 168,
+          "h": 147,
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 169,
-          "bottom": 447,
+          "height": 148,
+          "bottom": 425,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false
@@ -7541,12 +7541,12 @@
       "scrollY": 0,
       "viewport": {
         "x": 240,
-        "y": 230.078125,
+        "y": 235.203125,
         "width": 1308,
         "height": 501.390625,
-        "top": 230.078125,
+        "top": 235.203125,
         "right": 1548,
-        "bottom": 731.46875,
+        "bottom": 736.59375,
         "left": 240
       },
       "layout": {
@@ -7572,30 +7572,30 @@
         },
         "viewport": {
           "x": 240,
-          "y": 230,
+          "y": 235,
           "width": 1308,
           "height": 501,
-          "bottom": 731,
+          "bottom": 737,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "canvas": {
           "x": 241,
-          "y": 271,
+          "y": 276,
           "width": 1306,
           "height": 410,
-          "bottom": 681,
+          "bottom": 687,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "cards": {
           "x": 253,
-          "y": 794,
+          "y": 804,
           "width": 1282,
-          "height": 90,
-          "bottom": 884,
+          "height": 75,
+          "bottom": 879,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -7637,10 +7637,10 @@
           "w": 1306,
           "h": 410,
           "x": 241,
-          "y": 271,
+          "y": 276,
           "width": 1306,
           "height": 410,
-          "bottom": 681,
+          "bottom": 687,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -7651,8 +7651,8 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 155661,
-    "rgbDelta": 16.67
+    "bytes": 152856,
+    "rgbDelta": 16.49
   },
   {
     "ref": "desktop/light/19-library.png",
@@ -10362,10 +10362,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1079.078125,
+        "height": 1024.46875,
         "top": 57,
         "right": 390,
-        "bottom": 1136.078125,
+        "bottom": 1081.46875,
         "left": 0
       },
       "scrollY": 0,
@@ -10373,10 +10373,10 @@
         "x": 12,
         "y": 236.796875,
         "width": 366,
-        "height": 240.796875,
+        "height": 219.6875,
         "top": 236.796875,
         "right": 378,
-        "bottom": 477.59375,
+        "bottom": 456.484375,
         "left": 12
       },
       "layout": {
@@ -10414,8 +10414,8 @@
           "x": 12,
           "y": 237,
           "width": 366,
-          "height": 241,
-          "bottom": 478,
+          "height": 220,
+          "bottom": 456,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -10424,18 +10424,18 @@
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 169,
-          "bottom": 447,
+          "height": 148,
+          "bottom": 425,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
         },
         "cards": {
-          "x": 21,
-          "y": 530,
-          "width": 348,
-          "height": 180,
-          "bottom": 710,
+          "x": 19,
+          "y": 505,
+          "width": 352,
+          "height": 153,
+          "bottom": 657,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -10485,12 +10485,12 @@
       "activeCanvases": [
         {
           "w": 364,
-          "h": 168,
+          "h": 147,
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 169,
-          "bottom": 447,
+          "height": 148,
+          "bottom": 425,
           "fitsBeforeWorkBar": true,
           "receivesPointer": true,
           "disabled": false
@@ -10501,8 +10501,8 @@
       "theme": "rgb(242, 244, 247)",
       "dialog": null
     },
-    "bytes": 55248,
-    "rgbDelta": 15.83
+    "bytes": 53204,
+    "rgbDelta": 13.91
   },
   {
     "ref": "mobile-details/light/18-export.png",
@@ -10516,10 +10516,10 @@
         "x": 0,
         "y": 57,
         "width": 390,
-        "height": 1079.078125,
+        "height": 1024.46875,
         "top": 57,
         "right": 390,
-        "bottom": 1136.078125,
+        "bottom": 1081.46875,
         "left": 0
       },
       "scrollY": 0,
@@ -10527,10 +10527,10 @@
         "x": 12,
         "y": 236.796875,
         "width": 366,
-        "height": 240.796875,
+        "height": 219.6875,
         "top": 236.796875,
         "right": 378,
-        "bottom": 477.59375,
+        "bottom": 456.484375,
         "left": 12
       },
       "layout": {
@@ -10568,8 +10568,8 @@
           "x": 12,
           "y": 237,
           "width": 366,
-          "height": 241,
-          "bottom": 478,
+          "height": 220,
+          "bottom": 456,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false
@@ -10578,18 +10578,18 @@
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 169,
-          "bottom": 447,
+          "height": 148,
+          "bottom": 425,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false
         },
         "cards": {
-          "x": 21,
-          "y": 530,
-          "width": 348,
-          "height": 180,
-          "bottom": 710,
+          "x": 19,
+          "y": 505,
+          "width": 352,
+          "height": 153,
+          "bottom": 657,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false
@@ -10639,12 +10639,12 @@
       "activeCanvases": [
         {
           "w": 364,
-          "h": 168,
+          "h": 147,
           "x": 13,
           "y": 278,
           "width": 364,
-          "height": 169,
-          "bottom": 447,
+          "height": 148,
+          "bottom": 425,
           "fitsBeforeWorkBar": true,
           "receivesPointer": false,
           "disabled": false

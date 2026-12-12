@@ -117,11 +117,12 @@
   .record-selector select { width: 100%; }
   [data-product-screen] main .replay-player[data-replay-layout] { gap: 8px; }
   .replay-player[data-replay-layout] .replay-view canvas { height: clamp(150px, 22dvh, 210px); }
-  .replay-player[data-replay-layout="export"] .replay-view canvas { height: clamp(130px, 20dvh, 180px); }
+  .replay-player[data-replay-layout="export"] .replay-view canvas { height: clamp(125px, 17.5dvh, 165px); }
   .replay-format-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .replay-format-grid button { min-height: 64px; padding: 4px; }
+  .replay-format-grid button { min-height: 64px; padding: 4px; line-height: 1.2; }
   .replay-format-grid small { line-height: 1.25; }
   .replay-player[data-replay-layout="replay"] .replay-transport .replay-buttons { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
-  .replay-formats { padding: 8px; }
+  .replay-formats { padding: 6px; }
+  .replay-formats h2 { line-height: 1.25; margin-bottom: 6px; }
   .replay-desktop-action { display: none; }
 }
