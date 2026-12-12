@@ -30,7 +30,7 @@
 | DEV-13 | PASS · 웹 교육 실험 분석과 기록 비교 | [완료 보고서](DEV-13_COMPLETION.md) |
 | DEV-14 | PASS · 웹 프로젝트 저장과 복구 | [완료 보고서](DEV-14_COMPLETION.md) |
 | DEV-15 | PASS · 웹 기록 재생과 로컬 녹화·보고서 | [완료 보고서](DEV-15_COMPLETION.md) |
-| DEV-16 | 웹 오프라인 앱 및 과학 자료실 | [검증 보고서](DEV-16_COMPLETION.md) |
+| DEV-16 | PASS · 웹 오프라인 앱 및 과학 자료실 | [완료 보고서](DEV-16_COMPLETION.md) |
 | DEV-17~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
 | M1·M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
