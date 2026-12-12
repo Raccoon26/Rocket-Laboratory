@@ -145,7 +145,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   useEffect(() => { if (active) setEditing(startInDesigner); }, [active, startInDesigner]);
   useEffect(() => setHistory(value => trimSpaceportHistory(value, historyAvailable)), [historyAvailable]);
 
-  function focusNextAction(target: typeof prepareButton) {
+  function focusNextAction(target: { current: HTMLElement | null }) {
     const previousFocus = document.activeElement;
     requestAnimationFrame(() => {
       if (document.activeElement === previousFocus || document.activeElement === document.body) target.current?.focus();
@@ -377,7 +377,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
     locale={locale} choose={choose} control={() => {
       setProblem(null);
       setEditing(false);
-      requestAnimationFrame(() => heading.current?.focus());
+      focusNextAction(heading);
     }}
     theme={settings.theme} setTheme={setProductTheme} quality={settings.quality} /></>;
 }

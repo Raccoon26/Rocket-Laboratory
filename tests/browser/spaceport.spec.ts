@@ -91,8 +91,12 @@ test("captures the displayed revision and keeps a manual hold across page visibi
   await button(page, "editor", "Mission Control").click();
   await expect(capture).toHaveAttribute("data-launch-site-revision", "1");
   await expect(status(page)).toHaveText("Scene paused");
-  await button(page, "mission", "Continue scene").focus();
+  const resume = button(page, "mission", "Continue scene");
+  await resume.focus();
+  await page.clock.runFor(32);
+  await expect(resume).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(status(page)).not.toHaveText("Scene paused");
   await page.clock.runFor(1300);
   expect(Number(await mission(page).getByRole("progressbar").getAttribute("value"))).toBeGreaterThan(Number(time));
   await button(page, "mission", "Pause scene").click();
