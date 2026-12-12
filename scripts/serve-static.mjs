@@ -14,6 +14,9 @@ const mimeTypes = new Map([
   [".js", "text/javascript; charset=utf-8"],
   [".css", "text/css; charset=utf-8"],
   [".wasm", "application/wasm"],
+  [".json", "application/json; charset=utf-8"],
+  [".webmanifest", "application/manifest+json; charset=utf-8"],
+  [".png", "image/png"],
 ]);
 
 const server = createServer(async (request, response) => {
@@ -36,7 +39,8 @@ const server = createServer(async (request, response) => {
       return;
     }
     const bytes = await readFile(filename);
-    const headers = { "Content-Type": mimeType, "X-Content-Type-Options": "nosniff" };
+    const headers = { "Content-Type": mimeType, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
+    if (resource === "rl-sw.js" || resource === "offline-release.json") headers["Cache-Control"] = "no-cache";
     if ((resource === "cpu-check.html" || resource === "gpu-check.html") && url.searchParams.get("isolated") === "1") {
       headers["Cross-Origin-Opener-Policy"] = "same-origin";
       headers["Cross-Origin-Embedder-Policy"] = "require-corp";

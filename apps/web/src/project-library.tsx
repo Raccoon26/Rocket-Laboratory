@@ -39,6 +39,8 @@ function Confirmation({ value, close, locale }: { value: Prompt; close: () => vo
   </dialog>;
 }
 
+import { holdOfflineActivity } from "./offline-activity";
+
 export function ProjectLibrary({ locale, onLogo }: { locale: Locale; onLogo?: (asset: ProjectImage) => boolean }) {
   const project = useProject();
   const text = projectText(locale), ui = uiText(locale);
@@ -86,11 +88,12 @@ export function ProjectLibrary({ locale, onLogo }: { locale: Locale; onLogo?: (a
     else void action();
   };
   const fileTask = async (task: () => Promise<void>, error: Notice = "fileError") => {
+    const endActivity = holdOfflineActivity();
     setProcessing(true);
     showNotice(null);
     try { await task(); }
     catch { showNotice(error); }
-    finally { setProcessing(false); }
+    finally { endActivity(); setProcessing(false); }
   };
   const download = (content: string, extension: string) => {
     const url = URL.createObjectURL(new Blob([content], { type: "application/octet-stream" }));

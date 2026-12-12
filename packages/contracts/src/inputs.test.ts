@@ -51,6 +51,19 @@ describe("scientific decimal input", () => {
     expect(parseNumber("−1,23e2", decimalFor("fr-FR"))).toEqual({ ok: true, value: -123 });
     expect(parseNumber("1.234,50", ",")).toEqual({ ok: false, issue: "syntax" });
   });
+  it("preserves equivalent SI values for full-width numbers and scientific notation in the five product languages", () => {
+    for (const locale of ["en", "ja", "ko", "zh-Hans", "zh-Hant"]) {
+      const decimal = decimalFor(locale);
+      expect(parseNumber("－３．５Ｅ－６", decimal)).toEqual(parseNumber("-3.5e-6", "."));
+      expect(normalizeQuantity(field, { text: "１．２５Ｅ＋１", unit: "km" }, decimal))
+        .toEqual(normalizeQuantity(field, { text: "12500", unit: "m" }, "."));
+      expect(parseNumber("１ｅ３０９", decimal)).toEqual({ ok: false, issue: "overflow" });
+    }
+    expect(convertUnit(10, "degC", "K")).toEqual({ ok: true, value: 283.15 });
+    expect(convertUnit(10, "degC_delta", "K_delta")).toEqual({ ok: true, value: 10 });
+    const speed = convertUnit(180, "deg/s", "rad/s");
+    expect(speed).toEqual({ ok: true, value: Math.PI });
+  });
   it("normalizes to SI and preserves the binary64 value across repeated unit choices", () => {
     const text = "123.45678901234567";
     const initial = normalizeQuantity(field, { unit: "m", text }, ".");

@@ -1,5 +1,6 @@
 import { vp8Webm } from "./replay-webm";
 import type { WebmFrame } from "./replay-webm";
+import { holdOfflineActivity } from "./offline-activity";
 
 export const videoLimits = {
   seconds: 15, frames: 450, queue: 3, chunk: 2 * 1024 * 1024, bytes: 24 * 1024 * 1024,
@@ -20,8 +21,9 @@ let current = false;
 export function reserveVideo() {
   if (current) throw new Error("busy");
   current = true;
+  const endActivity = holdOfflineActivity();
   let released = false;
-  return () => { if (!released) { released = true; current = false; } };
+  return () => { if (!released) { released = true; current = false; endActivity(); } };
 }
 
 export function canvasFor(size: Pick<VideoSize, "width" | "height">) {

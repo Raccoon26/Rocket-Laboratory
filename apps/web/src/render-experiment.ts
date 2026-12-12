@@ -46,6 +46,8 @@ export function renderSnapshot(state: Snapshot): RenderSnapshot {
   return { states: companion ? [state.science, companion] : [state.science], eventId: state.eventId };
 }
 
+import { holdOfflineActivity } from "./offline-activity";
+
 export async function runExperiment(fixture: Experiment, signal: AbortSignal,
   begin: (runId: string, engine: string, input: InputSnapshot, config: RunConfig) => void, update: (snapshot: Snapshot) => void,
   options?: { input?: InputSnapshot; controls?: (controls: ExperimentControls | null) => void; collect?: boolean }) {
@@ -67,6 +69,7 @@ export async function runExperiment(fixture: Experiment, signal: AbortSignal,
   }
 
   signal.throwIfAborted();
+  const endActivity = holdOfflineActivity();
   signal.addEventListener("abort", terminate, { once: true });
   try {
     const capabilities = await cpu.initialize();
@@ -96,6 +99,7 @@ export async function runExperiment(fixture: Experiment, signal: AbortSignal,
     if (terminal.last) update(terminal.last);
     return { terminal, input: accepted.snapshot };
   } finally {
+    endActivity();
     active = false;
     clearTimeout(poll);
     signal.removeEventListener("abort", terminate);

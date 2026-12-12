@@ -14,6 +14,9 @@ import { fieldElementId, inputMessage, QuantityInput } from "./quantity-input";
 import { LanguageSelect, useSiteLocale } from "./site-language";
 import { collect, defaults, focusInput, isVirtual, rowKey, workerIssue } from "./input-draft";
 import type { Details, Draft, Issues } from "./input-draft";
+import { fragmentParams } from "./local-address";
+import { useOfflineActivity } from "./offline-activity";
+import { offlineText } from "@rocket-laboratory/i18n/offline";
 import "./input-check.css";
 
 type Result = { input: InputSnapshot; result: EnvironmentSample | Snapshot };
@@ -46,13 +49,17 @@ function InputReview() {
   const { locale, choose } = useSiteLocale("inputTitle");
   const text = useMemo(() => inputText(locale), [locale]);
   const decimal = useMemo(() => decimalFor(locale), [locale]);
-  const [profile, setProfile] = useState<Profile>("constant-force");
+  const [profile, setProfile] = useState<Profile>(() => {
+    const selected = fragmentParams().get("profile");
+    return PROFILES.find(id => id === selected) ?? "constant-force";
+  });
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [issues, setIssues] = useState<Issues>({});
   const [accepted, setAccepted] = useState<{ value: Accepted; form: Draft } | null>(null);
   const [dirty, setDirty] = useState(true);
   const [busy, setBusy] = useState<"loading" | "checking" | "running" | null>(null);
+  useOfflineActivity(!!busy && busy !== "loading");
   const [result, setResult] = useState<Result | null>(null);
   const revision = useRef(0);
   const worker = useRef<CpuWorker | null>(null);
@@ -180,6 +187,7 @@ function InputReview() {
     decimal={decimal} text={text} onEdit={onEdit} onIssue={onIssue} />;
 
   return <main className="lab">
+    {catalog && <a href={"./science-library.html#model=" + encodeURIComponent(catalog.modelId)}>{offlineText(locale)("library")}</a>}
     <header className="masthead">
       <div><a className="brand" href="./">{productName}</a><h1>{text.ui("inputTitle")}</h1></div>
       <LanguageSelect locale={locale} choose={choose} disabled={Boolean(busy)} className="language" />

@@ -9,6 +9,8 @@ import { useAnalysisRecords, restoreAnalysisRecords } from "./analysis-session";
 import { deleteProject, listProjects, openProject, ProjectStorageError, projectNotifications, saveProject } from "./project-store";
 import type { OpenedProject, ProjectEntry } from "./project-store";
 import { useDecodedLogos } from "./project-images";
+import { projectFromAddress, setProjectAddress } from "./local-address";
+import { useOfflineActivity } from "./offline-activity";
 
 type Status = "none" | "dirty" | "saving" | "saved" | "quota" | "unsupported" | "conflict" | "integrity" |
   "failed" | "recovered" | "loading" | "cancelled";
@@ -61,12 +63,7 @@ function issue(error: unknown): Status {
   return "failed";
 }
 
-const replaceLocation = (id: string | null) => {
-  const url = new URL(location.href);
-  if (id) url.searchParams.set("project", id);
-  else url.searchParams.delete("project");
-  history.replaceState(null, "", url);
-};
+const replaceLocation = setProjectAddress;
 const debounceMs = 600;
 const maxWaitMs = 2500;
 
@@ -79,12 +76,13 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   const [assets, showAssets] = useState<readonly ProjectImage[]>([]);
   const logos = useDecodedLogos(assets);
   const [rows, setRows] = useState<readonly ProjectEntry[]>([]);
-  const [state, showState] = useState<Status>(() => new URL(location.href).searchParams.has("project") ? "loading" : "none");
+  const [state, showState] = useState<Status>(() => projectFromAddress() ? "loading" : "none");
   const [epoch, setEpoch] = useState(0);
   const [revision, changed] = useState(0);
   const [unsaved, setUnsaved] = useState(false);
   const [draftBlocked, setDraftBlocked] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  useOfflineActivity(unsaved || draftBlocked || state === "loading" || state === "saving");
   const timerStart = useRef<number | null>(null);
   const waiting = useRef(false);
   const generation = useRef(0);
@@ -148,7 +146,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   }, [attach, setState]);
 
   useEffect(() => {
-    const id = new URL(location.href).searchParams.get("project");
+    const id = projectFromAddress();
     if (id) void choose(id);
   }, [choose]);
   useEffect(() => projectNotifications(() => {

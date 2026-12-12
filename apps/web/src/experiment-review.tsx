@@ -90,6 +90,8 @@ function ResultData({ result, locale, direction = false }: { result: Snapshot | 
   </>;
 }
 
+import { fragmentParams } from "./local-address";
+
 export function ExperimentReview({ locale, choose, linked }: { locale: Locale; choose?: (locale: Locale) => void; linked?: LinkedObservation }) {
   const text = useMemo(() => uiText(locale), [locale]);
   const shared = scienceLinkText(locale);
@@ -103,7 +105,10 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
   const [source] = useState(() => new SnapshotConsumer());
   const experiment = useRef<AbortController | null>(null);
   const scene = useRef<{ id: string | null; latest: Snapshot | null; done: boolean } | null>(null);
-  const [standalone, select] = useState<Experiment>("constant-force");
+  const [standalone, select] = useState<Experiment>(() => {
+    const preset = fragmentParams().get("experiment");
+    return isExperimentProfile(preset) ? preset : "constant-force";
+  });
   const linkedProfile = linked?.context?.association.profile.approved.snapshot.profile;
   const selected = isExperimentProfile(linkedProfile) ? linkedProfile : standalone;
   const project = useProject();

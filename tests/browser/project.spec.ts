@@ -72,7 +72,7 @@ test("saves confirmed vehicle changes, reopens them and guards project deletion"
 
 async function damageCurrent(page: Page) {
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const id = new URL(location.href).searchParams.get("project")!;
+    const id = new URLSearchParams(location.hash.slice(1)).get("project")!;
     const open = indexedDB.open("rocket-laboratory-projects", 1);
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {

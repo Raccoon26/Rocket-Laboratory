@@ -20,3 +20,7 @@ Vite의 root와 pages 산출물을 동일한 로컬 정적 서버에서 /와 /Ro
 ## DEV-04 검증용 정적 진입점
 
 개발 빌드의 `cpu-check.html`이 기본 루트 및 저장소 하위 경로에서 동일 출처의 해시된 Worker·WASM을 로드한다. 로컬 검증 서버의 `?isolated=1` 경로에서만 문서에 COOP/COEP를 설정한다. 공개 배포의 자산 목록은 배포 단계에서 확정하고, 헤더를 제어하지 못하는 정적 호스트에서는 기본 단일 Worker를 사용한다. [격리 설정](WASM_WORKER_ARCHITECTURE.md)
+
+## DEV-16 빌드 발행 단위
+
+루트와 Pages 변형마다 `rl-sw.js`, `offline-release.json`, 해시 자산, 웹 manifest와 PNG 아이콘을 한 배포 단위로 제공한다. 브라우저가 현재·이전 앱을 로컬에 보유하고 다음 페이지부터 검증한 버전을 선택한다. 업데이트 목록과 Service Worker는 네트워크에서 변경을 확인한다. 공개 GitHub Pages와 운영 응답 헤더는 DEV-17 검증이다. [오프라인 아키텍처](OFFLINE_ARCHITECTURE.md)
