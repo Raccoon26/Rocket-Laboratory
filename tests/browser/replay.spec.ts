@@ -227,6 +227,8 @@ test("handles a missing codec, storage failure and a subsequent retry with grace
   const tools = media(page);
   await button(tools, text("videoOffline") + " · WebM").click();
   await expect(tools.getByRole("alert")).toHaveText(text("unsupported"));
+  await expect(button(tools, text("videoOffline") + " · WebM")).toBeDisabled();
+  await expect(button(tools, text("png"))).toBeEnabled();
   await expect(button(tools, text("download"))).toHaveCount(0);
   await page.evaluate(() => {
     const create = URL.createObjectURL.bind(URL);

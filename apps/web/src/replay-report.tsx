@@ -16,10 +16,11 @@ import { emptyCanvas } from "./replay-video";
 type Details = (run: AnalysisRun, peer: AnalysisRun | undefined, locale: Locale) => ReactNode;
 
 function reportChart(run: AnalysisRun, peer: AnalysisRun | undefined, locale: Locale) {
-  const line = points(run, "position", 0, "m", "science", "primary");
+  const recordedLine = (record: AnalysisRun) => points(record, "position", 0, "m", "science", "primary")
+    .map(point => point.event === null ? point : { ...point, gap: true });
+  const line = recordedLine(run);
   if (!line.length) return null;
-  const comparison = peer && !comparisonLimit(run, peer, "science", "primary") ?
-    points(peer, "position", 0, "m", "science", "primary") : [];
+  const comparison = peer && !comparisonLimit(run, peer, "science", "primary") ? recordedLine(peer) : [];
   const times = [...line, ...comparison].map(point => point.t);
   try {
     const canvas = document.createElement("canvas");

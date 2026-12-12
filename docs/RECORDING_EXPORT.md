@@ -27,7 +27,7 @@
 
 지원하는 영상 출력 크기와 FPS는 위의 두 조합이다. 사후 MP4, 1080p·1440p·2160p 및 60 fps는 지원 범위 밖이다. 실시간 MP4를 열 수 없는 환경에서는 WebM과 PNG를 선택할 수 있다. 사후 영상에는 0.8·1.6·3.0 Mb/s 목표 비트레이트를 사용하고 용량은 추정치로 안내한다. 실제 결과 크기는 코덱에 따라 달라진다.
 
-사용자가 시작하면 해당 브라우저에서 같은 설정의 짧은 영상을 실제로 만들고 컨테이너·코덱 표식, 해상도, 시작과 끝 프레임 디코딩 및 정상 재생을 확인한다. 실시간 경로는 선택한 앱 Canvas를 합성하고 `captureStream(0)`과 `requestFrame`, MediaRecorder로 단일 영상 트랙만 기록한다. 캔버스 외부, 마이크, 웹캠, 화면 공유는 접근하지 않는다. 녹화 중 중지·일시정지·재개·취소를 제공한다. 사후 영상은 재생 배속과 독립적으로 `시작 + n/FPS`에서 그린 뒤 프레임을 즉시 닫는다. 마지막 프레임 구간은 선택한 끝보다 최대 한 프레임 길 수 있다.
+사용자가 시작하면 해당 브라우저에서 같은 설정의 짧은 영상을 실제로 만들고 컨테이너·코덱 표식, 해상도, 시작과 끝 프레임 디코딩 및 정상 재생을 확인한다. 검사에 실패한 조합은 현재 내보내기 패널에서 비활성화한다. 다른 설정이나 PNG를 선택할 수 있고, 환경이 달라졌을 때 패널을 다시 열면 다시 검사할 수 있다. 실시간 경로는 선택한 앱 Canvas를 합성하고 `captureStream(0)`과 `requestFrame`, MediaRecorder로 단일 영상 트랙만 기록한다. 캔버스 외부, 마이크, 웹캠, 화면 공유는 접근하지 않는다. 녹화 중 중지·일시정지·재개·취소를 제공한다. 사후 영상은 재생 배속과 독립적으로 `시작 + n/FPS`에서 그린 뒤 프레임을 즉시 닫는다. 마지막 프레임 구간은 선택한 끝보다 최대 한 프레임 길 수 있다.
 
 사후 영상은 브라우저 VP8 인코더 출력에 프로젝트 자체 TypeScript의 WebM 컨테이너 처리를 적용한다. EBML 헤더·Segment·영상 TrackEntry·Cluster·타임스탬프·Cues를 기록한다. WebCodecs를 이용할 때 제3자 영상 라이브러리나 별도 코덱 바이너리를 배포하지 않는다. MP4의 브라우저 구현 지원 여부는 해당 OS와 브라우저의 정책에 따른다. [Canvas 캡처](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/captureStream) · [WebCodecs 표준](https://www.w3.org/TR/webcodecs/) · [VP8 등록](https://www.w3.org/TR/webcodecs-vp8-codec-registration-20220920/) · [Matroska 요소](https://www.matroska.org/technical/elements.html) · [코덱 매핑](https://www.matroska.org/technical/codec_specs.html)
 

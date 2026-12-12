@@ -74,6 +74,7 @@ export default function ReplayMedia(props: MediaInput) {
   const [format, setFormat] = useState<VideoFormat>("webm");
   const [all, setLayout] = useState(false);
   const [overlay, setOverlay] = useState(true);
+  const [rejected, setRejected] = useState<ReadonlySet<string>>(() => new Set());
   const [progress, setProgress] = useState<VideoProgress>({ seconds: 0, bytes: 0 });
   const [output, setOutput] = useState<{ blob: Blob; format: VideoFormat } | null>(null);
   const operation = useRef<AbortController | null>(null);
@@ -105,13 +106,16 @@ export default function ReplayMedia(props: MediaInput) {
   }, []);
   const active = status === "checking" || status === "recording" || status === "recordPaused" || status === "generating" || status === "preparing";
   const size = videoSizes[sizeIndex]!, bitrate = videoBitrates[bitrateIndex]!;
+  const profile = (kind: VideoKind) => [kind, kind === "offline" ? "webm" : format, sizeIndex, bitrateIndex].join("/");
+  const liveUnsupported = rejected.has(profile("live"));
+  const offlineUnsupported = !!offline && format === "webm" && rejected.has(profile("offline"));
   const duration = offline ? offline.range[1] - offline.range[0] : 0;
   const clipPossible = !!offline && duration > 0 && duration <= videoLimits.seconds;
   const mb = (bytes: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(bytes / 1_000_000) + " MB";
   const estimate = (seconds: number) => text("estimated", { size: mb(bitrate / 8 * seconds) });
 
   async function video(kind: VideoKind) {
-    if (operation.current || png.current || !available) return;
+    if (operation.current || png.current || !available || rejected.has(profile(kind))) return;
     let release: (() => void) | undefined;
     let canvas: HTMLCanvasElement | undefined, dispose: (() => void) | undefined;
     const aborter = new AbortController();
@@ -127,7 +131,7 @@ export default function ReplayMedia(props: MediaInput) {
       setOutput(null);
       setError(null);
       setProgress({ seconds: 0, bytes: 0 });
-      const key = [kind, videoFormat, sizeIndex, bitrateIndex].join("/");
+      const key = profile(kind);
       if (!authorized.current.has(key)) {
         setStatus("checking");
         try { await probeVideo(kind, size, bitrate, videoFormat, signal); }
@@ -167,7 +171,9 @@ export default function ReplayMedia(props: MediaInput) {
     } catch (cause) {
       if (operation.current !== aborter && release) return;
       setStatus(signal.aborted ? "cancelled" : "idle");
-      setError(signal.aborted ? null : failureKey(cause));
+      const problem = failureKey(cause);
+      if (problem === "unsupported" && !signal.aborted) setRejected(previous => new Set([...previous, profile(kind)]));
+      setError(signal.aborted || problem === "unsupported" ? null : problem);
     } finally {
       dispose?.();
       if (canvas) emptyCanvas(canvas);
@@ -235,8 +241,8 @@ export default function ReplayMedia(props: MediaInput) {
       text(duration <= 0 ? "offlineEmpty" : "capacity")}</p>}
     {offline && format === "mp4" && <p className="help">{text("offlineWebm")}</p>}
     <div className="replay-buttons">
-      <button type="button" disabled={!available || active} onClick={() => void video("live")}>{text("videoLive")}</button>
-      {offline && <button type="button" disabled={!available || !clipPossible || active || format !== "webm"}
+      <button type="button" disabled={!available || active || liveUnsupported} onClick={() => void video("live")}>{text("videoLive")}</button>
+      {offline && <button type="button" disabled={!available || !clipPossible || active || format !== "webm" || offlineUnsupported}
         onClick={() => void video("offline")}>{text("videoOffline")} · WebM</button>}
       <button type="button" disabled={!available || active} onClick={screenshot}>{text("png")}</button>
       {(status === "recording" || status === "recordPaused") && <>
@@ -257,6 +263,7 @@ export default function ReplayMedia(props: MediaInput) {
     {(active || output) && <p>{text("frameTime")} · {new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
       .format(progress.seconds)} s · {mb(progress.bytes)}</p>}
     {pngReady && <p role="status">{text("pngReady")}</p>}
+    {(liveUnsupported || offlineUnsupported) && !error && <p role="alert">{text("unsupported")}</p>}
     {error && <p role="alert">{text(error)}</p>}
   </section>;
 }
