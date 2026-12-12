@@ -17,6 +17,7 @@
     "./science-link": "./src/science-link.ts",
     "./vehicle-view": "./src/vehicle-view.ts",
     "./launch": "./src/launch.ts",
+    "./vehicle-history": "./src/vehicle-history.ts",
     "./spaceport": "./src/spaceport.ts"
   }
 }

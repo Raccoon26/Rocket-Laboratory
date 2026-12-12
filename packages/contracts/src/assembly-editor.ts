@@ -17,6 +17,7 @@ type Visual = VehicleDesign["visual"];
 export type AssemblyEdit =
   | { readonly type: "add"; readonly parent: string; readonly kind: PartKind; readonly offset?: VisualVector }
   | { readonly type: "remove"; readonly ids: readonly string[] }
+  | { readonly type: "replace"; readonly id: string }
   | { readonly type: "duplicate"; readonly ids: readonly string[]; readonly reflect?: boolean }
   | { readonly type: "visibility"; readonly ids: readonly string[]; readonly visible: boolean }
   | { readonly type: "rename"; readonly id: string; readonly name: string }
@@ -230,6 +231,19 @@ export function editAssembly(design: VehicleDesign, edit: AssemblyEdit, createId
       const part = find(edit.id);
       if (!part) return invalidId();
       if (part.name !== edit.name) visual = { ...visual, parts: parts.map(item => item === part ? { ...item, name: edit.name } : item) };
+      break;
+    }
+    case "replace": {
+      const part = find(edit.id);
+      if (!part) return invalidId();
+      if (!part.appearance || part === root) return invalidRoot();
+      const id = unique("part");
+      if (id === null) return collision();
+      visual = { ...visual,
+        parts: parts.map(item => item === part ? { ...item, id, name: part.name === part.id ? id : part.name }
+          : item.parentId === part.id ? { ...item, parentId: id } : item),
+        slots: slots.map(slot => slot.ownerId === part.id ? { ...slot, ownerId: id } : slot) };
+      selection = [id];
       break;
     }
     case "visibility":

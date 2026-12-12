@@ -1,0 +1,11 @@
+.vehicle-history, .vehicle-history-form, .mission-record-form { display: grid; gap: 8px; min-width: 0; }
+.vehicle-history { overflow-wrap: anywhere; }
+.vehicle-history :is(h3, p), .mission-record-form p { margin: 0; }
+.vehicle-history :is(label, select, textarea), .mission-record-form :is(label, select) { min-width: 0; max-width: 100%; }
+.vehicle-history :is(select, textarea), .mission-record-form select { display: block; width: 100%; }
+.vehicle-history-form textarea { background: var(--panel); color: var(--text); border: 1px solid var(--edge); }
+.history-facts dd { overflow-wrap: anywhere; }
+.vehicle-history-list, .vehicle-history-events { padding-inline-start: 18px; margin: 0; }
+.vehicle-history-list li { padding-block: 4px; }
+.history-details-button { text-align: start; width: 100%; }
+.vehicle-history pre { overflow: auto; max-height: 16rem; max-width: 100%; white-space: pre-wrap; }
