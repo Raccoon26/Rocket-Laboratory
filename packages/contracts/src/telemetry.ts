@@ -42,7 +42,7 @@ export function historicalAnalysis(id: string, record: ExperimentRecord, created
     interrupted: false, limited: false, bytes: 0 };
 }
 
-function sameBasis(a: Snapshot["science"], b: Snapshot["science"]) {
+export function sameBasis(a: Snapshot["science"], b: Snapshot["science"]) {
   return a.frameId === b.frameId && a.time.scale === b.time.scale && a.time.epochId === b.time.epochId
     && a.bodyId === b.bodyId && a.units.position === b.units.position && a.units.velocity === b.units.velocity
     && a.units.angle === b.units.angle && a.units.angularVelocity === b.units.angularVelocity;

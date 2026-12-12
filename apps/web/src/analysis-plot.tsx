@@ -7,9 +7,10 @@ interface PlotData {
   readonly range: readonly [number, number];
   readonly theme: "dark" | "light";
   readonly number: Intl.NumberFormat;
+  readonly monochrome?: boolean;
 }
 
-function paint(context: CanvasRenderingContext2D, width: number, height: number, data: PlotData) {
+export function paintAnalysisPlot(context: CanvasRenderingContext2D, width: number, height: number, data: PlotData) {
   const [low, high] = data.range;
   const points = data.lines.map(line => graphPoints(line, low, high));
   const values = points.flatMap(line => line.map(point => point.value));
@@ -39,7 +40,8 @@ function paint(context: CanvasRenderingContext2D, width: number, height: number,
     if (min !== max) context.fillText(data.number.format(max), 1, top + 4, left - 6);
   }
   for (const [index, line] of points.entries()) {
-    const color = light ? (index === 0 ? "#165aa8" : "#8a4100") : (index === 0 ? "#83c6ff" : "#ffbd76");
+    const color = data.monochrome ? "#1b1b1b" :
+      light ? (index === 0 ? "#165aa8" : "#8a4100") : (index === 0 ? "#83c6ff" : "#ffbd76");
     context.strokeStyle = color;
     context.fillStyle = color;
     context.setLineDash(index === 0 ? [] : [4, 3]);
@@ -99,7 +101,7 @@ export function AnalysisPlot({ data, label, fallback }: { data: PlotData; label:
         if (w !== element.width) element.width = w;
         try {
           context!.setTransform(w / width, 0, 0, h / height, 0, 0);
-          paint(context!, width, height, latest.current);
+          paintAnalysisPlot(context!, width, height, latest.current);
         } catch { lost(); }
       });
     }

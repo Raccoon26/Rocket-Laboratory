@@ -13,10 +13,12 @@ import type { SnapshotConsumer } from "@rocket-laboratory/render-2d/scene";
 import { cameraText } from "@rocket-laboratory/i18n/camera";
 import { componentText } from "@rocket-laboratory/i18n/components";
 import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
+import { replayText } from "@rocket-laboratory/i18n/replay";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { uiText } from "@rocket-laboratory/i18n/ui";
 import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { useProject, useProjectLogos } from "./project-context";
+import { LiveCaptureDetails } from "./replay-details";
 import { operateView } from "./view-keyboard";
 import "./camera-workspace.css";
 
@@ -128,6 +130,8 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
   const [active, setActive] = useState(0);
   const [statuses, setStatuses] = useState<readonly Status[]>(Array<Status>(cameraLimits.views).fill("loading"));
   const renderers = useRef<(CanvasRenderer | null)[]>(Array<CanvasRenderer | null>(cameraLimits.views).fill(null));
+  const grid = useRef<HTMLDivElement>(null);
+  const latestMoment = useRef<LaunchMoment | null>(null);
   const [presets, setPresets] = useState<readonly CameraPreset[]>(() => initialState?.presets ?? []);
   useEffect(() => {
     if (projectRead && projectUpdate) projectUpdate({ cameras: { ...projectRead().cameras, [cameraKey]: { intents, presets, count } } });
@@ -179,7 +183,9 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
   const sink = launch?.sink;
   useEffect(() => {
     if (!sink || !display || !enabled) return;
+    latestMoment.current = display.moment;
     sink.current = moment => {
+      latestMoment.current = moment;
       const next = { ...display, moment };
       for (const renderer of renderers.current) renderer?.setLaunchDisplay(next);
     };
@@ -210,7 +216,7 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
       </div>
     </div>
     {isMirrored && <p className="help">{text("single")}</p>}
-    <div className="camera-grid" data-multiple={amount > 1}>
+    <div className="camera-grid" ref={grid} data-multiple={amount > 1}>
       {indices.map(slot => <CameraPane key={slot} slot={slot} current={slot === active} intent={intents[slot]!} locale={locale}
         settings={settings} context={environment} input={input} scheduler={scheduler} cache={cache}
         budget={cameraPixels(settings.quality, amount)} help={helpId} multiple={amount > 1} select={select}
@@ -272,5 +278,16 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
         </details>
       </div>
     </details>
+    <LiveCaptureDetails locale={locale} available={ready} supportsLayout={amount > 1}
+      sources={all => [...(grid.current?.querySelectorAll<HTMLCanvasElement>(all ? "canvas" : "[data-active-camera=true] canvas") ?? [])]
+        .filter(canvas => !canvas.hidden && canvas.width > 0 && canvas.height > 0)}
+      labels={() => {
+        const words = replayText(locale);
+        const moment = latestMoment.current;
+        const sample = input.science?.source.latest;
+        const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+        return input.launch ? [words("fiction"), words("sceneTime") + " · " + format.format(moment?.sceneMs ?? 0) + " ms"] :
+          sample ? [words("science"), words("sampleTime") + " · " + format.format(sample.time.seconds) + " s"] : [words("science")];
+      }} />
   </div>;
 }

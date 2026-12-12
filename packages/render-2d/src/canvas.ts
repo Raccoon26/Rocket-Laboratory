@@ -22,6 +22,8 @@ import { recoveryOffset } from "./recovery-drawing";
 export type CanvasFailure = "initialization" | "drawing" | "context-lost";
 export type CameraGesture = { kind: "pan"; x: number; y: number } | { kind: "zoom"; factor: number } | { kind: "reset" };
 export interface CanvasOptions {
+  /** The caller owns the pixel dimensions and schedules every draw. */
+  readonly manual?: boolean;
   readonly scheduler?: FrameBatch;
   readonly cache?: CameraProjectionCache;
   readonly source?: SnapshotConsumer;
@@ -71,6 +73,10 @@ export class CanvasRenderer implements SceneRenderer {
     try {
       this.#context = this.canvas.getContext("2d");
       if (!this.#context) throw new Error("Canvas 2D unavailable");
+      if (this.options.manual) {
+        this.canvas.addEventListener("contextlost", this.#lost);
+        return true;
+      }
       this.#observer = new ResizeObserver(this.#measure);
       this.#observer.observe(this.canvas);
       window.addEventListener("resize", this.#measure);
@@ -270,7 +276,7 @@ export class CanvasRenderer implements SceneRenderer {
 
   draw() {
     const ctx = this.#context;
-    if (!ctx || document.hidden) return;
+    if (!ctx || (!this.options.manual && document.hidden)) return;
     const buffer = bufferSize(this.#size, this.#dpr, this.#settings.quality, this.#maxPixels);
     try {
       // Shrink one axis before increasing the other to bound intermediate allocations.
@@ -489,7 +495,7 @@ export class CanvasRenderer implements SceneRenderer {
   };
 
   #invalidate() {
-    if (this.#context && this.#pending === null && !document.hidden) {
+    if (!this.options.manual && this.#context && this.#pending === null && !document.hidden) {
       this.#pending = this.options.scheduler?.request(this.#frame) ?? requestAnimationFrame(this.#frame);
     }
   }
