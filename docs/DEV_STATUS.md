@@ -34,7 +34,8 @@
 | DEV-17 | READY_WITH_LIMITATIONS · M1 2D 종합 감사 | [완료 보고서](DEV-17_COMPLETION.md) |
 | DEV-17A | APPROVED · M1 v1 디자인 승인 | [승인 기록](DEV-17A_COMPLETION.md) |
 | DEV-17B | READY_WITH_LIMITATIONS · 조립·관제·프로젝트·기록 재생·내보내기·임무 이력 화면 재구성, 90개 비교 및 조건부 구현 승인 | [구현과 검증](DEV-17B_COMPLETION.md) |
-| DEV-17C·17D | M1 실기기·접근성·운영 검증 계획 | [M1 공개 게이트](M1_RELEASE_CHECKLIST.md) |
+| DEV-17C | READY_WITH_LIMITATIONS · Windows 실기기와 모의 모바일 검증, 실제 저사양·모바일·보조 기술·성능 게이트 대기 | [기기 검증](DEV-17C_COMPLETION.md) |
+| DEV-17D | 대기 · DEV-17C 결과 보고 뒤 착수 판단 | [M1 공개 게이트](M1_RELEASE_CHECKLIST.md) |
 | DEV-26~31 및 교육 하위 작업 | M1 이후 확장 모델과 2D 교육 완성 | [교육 계획](ROADMAP_V5_EDUCATION_FIRST.md) |
 | DEV-18~25 | M2 완료 및 사용자 착수 승인 후 3D | [실행 로드맵](ROADMAP.md) |
 | DEV-32~36 | M3 이후 설치형 검증 | [설치형 설계](DESKTOP_ARCHITECTURE.md) |
