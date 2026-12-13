@@ -34,9 +34,12 @@
 | DEV-17 | READY_WITH_LIMITATIONS · M1 2D 종합 감사 | [완료 보고서](DEV-17_COMPLETION.md) |
 | DEV-17A | APPROVED · M1 v1 디자인 승인 | [승인 기록](DEV-17A_COMPLETION.md) |
 | DEV-17B | READY_WITH_LIMITATIONS · 조립·관제·프로젝트·기록 재생·내보내기·임무 이력 화면 재구성, 90개 비교 및 조건부 구현 승인 | [구현과 검증](DEV-17B_COMPLETION.md) |
-| DEV-18~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
+| DEV-17C·17D | M1 실기기·접근성·운영 검증 계획 | [M1 공개 게이트](M1_RELEASE_CHECKLIST.md) |
+| DEV-26~31 및 교육 하위 작업 | M1 이후 확장 모델과 2D 교육 완성 | [교육 계획](ROADMAP_V5_EDUCATION_FIRST.md) |
+| DEV-18~25 | M2 완료 및 사용자 착수 승인 후 3D | [실행 로드맵](ROADMAP.md) |
+| DEV-32~36 | M3 이후 설치형 검증 | [설치형 설계](DESKTOP_ARCHITECTURE.md) |
 | M1 | RELEASE_BLOCKED · 공개 승인, 운영과 실기기 증거 대기 | [공개 체크리스트](M1_RELEASE_CHECKLIST.md) |
-| M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
+| M2·M3·M4 | 각각 2D 교육·2D/3D 교육 통합·설치형 미공개 | [36/49·44/49·49/49 완료 조건](ROADMAP.md) |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
 | 기기·브라우저·코덱·성능 | 설계 목표 및 후보 | [호환성](BROWSER_COMPATIBILITY.md) · [성능 예산](PERFORMANCE_BUDGET.md) |
 | UI | 사용자 검토용 8개 와이어프레임·토큰 | [화면 설계](UI_UX_DESIGN.md) · [디자인 시스템](DESIGN_SYSTEM.md) |
