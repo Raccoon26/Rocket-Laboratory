@@ -166,10 +166,8 @@ function drawSurface(ctx: CanvasRenderingContext2D, shape: ProjectedPart, logos?
     ctx.fillStyle = sheen;
   }
   ctx.fill(shape.fill);
-  if (!appearance.faces) {
-    ctx.strokeStyle = appearance.surface === "gloss" ? "#F3F6FC" : "#283B53";
-    ctx.stroke(shape.outline);
-  }
+  ctx.strokeStyle = appearance.surface === "gloss" ? "#F3F6FC" : appearance.faces ? "#91A8C078" : "#283B53";
+  ctx.stroke(shape.outline);
   if (appearance.logoId) {
     const { x, y } = shape.center;
     const image = logos?.get(appearance.logoId);
@@ -218,6 +216,8 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
   const { mode, opacity } = display.view.settings;
   const { shapes, sectionX } = display.projected;
   const selectedPaths: Path2D[] = [];
+  const showSelection = (selectedParts ? selectedParts.size > 0 : selected !== null) && visible("selection");
+  const selectionBounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
   const onScreen = ({ bounds }: ProjectedPart, offset: Point) => bounds.right + pan.x + offset.x >= 0
     && bounds.left + pan.x + offset.x <= size.width && bounds.bottom + pan.y + offset.y >= 0
     && bounds.top + pan.y + offset.y <= size.height;
@@ -262,9 +262,15 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
       drawSurface(ctx, shape, display.logos);
     }
     if (shifted) ctx.restore();
-    if (selectedParts
+    if (showSelection && (selectedParts
       ? selectedParts.has(part.id) || part.ancestors.some(id => selectedParts.has(id))
-      : selected && (part.id === selected || part.ancestors.includes(selected))) selectedPaths.push(outline);
+      : selected && (part.id === selected || part.ancestors.includes(selected)))) {
+      if (!shifted) selectedPaths.push(outline);
+      selectionBounds.left = Math.min(selectionBounds.left, bounds.left + (offset?.x ?? 0));
+      selectionBounds.right = Math.max(selectionBounds.right, bounds.right + (offset?.x ?? 0));
+      selectionBounds.top = Math.min(selectionBounds.top, bounds.top + (offset?.y ?? 0));
+      selectionBounds.bottom = Math.max(selectionBounds.bottom, bounds.bottom + (offset?.y ?? 0));
+    }
   }
   drawGuides(ctx, display, accent);
   if (mode === "cutaway" && sectionX + pan.x > 0 && sectionX + pan.x < size.width && inView.some(shape => shape.item.affected)) {
@@ -277,16 +283,23 @@ export function drawAssembly(ctx: CanvasRenderingContext2D, display: AssemblyDis
     ctx.stroke();
     ctx.restore();
   }
-  if (visible("selection") && selectedPaths.length) {
+  const hasSelection = Number.isFinite(selectionBounds.left);
+  if (hasSelection) {
     ctx.save();
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 1;
     ctx.strokeStyle = accent;
-    ctx.setLineDash([7, 3]);
+    ctx.globalAlpha = 0.68;
     for (const path of selectedPaths) ctx.stroke(path);
+    ctx.globalAlpha = 1;
+    const { left, right, top, bottom } = selectionBounds;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(left - 4, top - 4, right - left + 8, bottom - top + 8);
+    ctx.fillStyle = accent;
+    for (const x of [left - 4, right + 4]) for (const y of [top - 4, bottom + 4]) ctx.fillRect(x - 2, y - 2, 4, 4);
     ctx.restore();
   }
   ctx.restore();
-  if (visible("selection") && selectedPaths.length && visible("labels") && labels && size.width >= 140) {
+  if (hasSelection && visible("labels") && labels && size.width >= 140) {
     const part = display.view.parts.find(item => item.source.id === selected)?.source;
     if (part) text(labels.part(part.id, part.name), 12, 20, size.width - 54);
   }

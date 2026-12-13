@@ -24,6 +24,7 @@
     "./analysis": "./src/analysis.ts",
     "./replay": "./src/replay.ts",
     "./project": "./src/project.ts",
+    "./product": "./src/product.ts",
     "./spaceport": "./src/spaceport.ts"
   }
 }

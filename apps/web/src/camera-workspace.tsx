@@ -1,4 +1,7 @@
+import { useProductScreen } from "./product-screen";
+import { ProductInspector } from "./product-inspector";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { ReactNode, RefObject } from "react";
 import { cameraLimits, cameraModes, cameraPixels, cameraTargets, defaultCamera, removeCameraPreset, resolveCamera,
   saveCameraPreset, visibleCameraCount } from "@rocket-laboratory/contracts/camera";
@@ -16,6 +19,8 @@ import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { replayText } from "@rocket-laboratory/i18n/replay";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { uiText } from "@rocket-laboratory/i18n/ui";
+import { productText } from "@rocket-laboratory/i18n/product";
+import { ProductViewTools } from "./product-view-tools";
 import { useAssemblyCanvas } from "./use-assembly-canvas";
 import { useProject, useProjectLogos } from "./project-context";
 import { LiveCaptureDetails } from "./replay-details";
@@ -93,7 +98,7 @@ function CameraPane({ slot, current, intent, locale, settings, context, input, s
   </div>;
 }
 
-function modeLabel(locale: Locale, mode: CameraMode) {
+export function modeLabel(locale: Locale, mode: CameraMode) {
   return mode === "side" || mode === "front" || mode === "top" ? uiText(locale)(mode) : cameraText(locale)(mode);
 }
 
@@ -105,14 +110,17 @@ function targetName(locale: Locale, target: CameraTarget) {
 }
 
 export function CameraWorkspace({ locale, settings, context, input, enabled = true, unavailable, help, overlay,
-  onStatus, onView }: {
+  onStatus, onView, onMode, product }: {
   locale: Locale; settings: RenderSettings; context: CameraContext; input: DisplayInput; enabled?: boolean;
   unavailable: Unavailable; help: string; overlay?: ReactNode;
   onStatus?: (ready: boolean, allUnavailable: boolean) => void;
   onView?: (view: View) => void;
+  onMode?: (mode: CameraMode) => void;
+  product?: { title: string; caption: string; settingsTarget: HTMLElement | null; showCounts: boolean };
 }) {
   const text = cameraText(locale);
   const ui = uiText(locale);
+  const productLabel = productText(locale);
   const project = useProject();
   const initialState = project?.initial?.cameras[input.launch ? "launch" : "science"];
   const projectRead = project?.read, projectUpdate = project?.update;
@@ -126,7 +134,8 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
   const [cache] = useState(() => new CameraProjectionCache());
   const [intents, setIntents] = useState<readonly CameraIntent[]>(() => initialState?.intents ?? Array.from({ length: cameraLimits.views }, (_, i) =>
     defaultCamera("camera-" + (i + 1), i === 0 ? settings.view : views[(i - 1) % views.length]!, context.frame)));
-  const [count, setCount] = useState(() => initialState?.count ?? 1);
+  const screen = useProductScreen();
+  const [count, setCount] = useState(() => initialState?.count ?? (screen === "cameras" ? cameraLimits.views : 1));
   const [active, setActive] = useState(0);
   const [statuses, setStatuses] = useState<readonly Status[]>(Array<Status>(cameraLimits.views).fill("loading"));
   const renderers = useRef<(CanvasRenderer | null)[]>(Array<CanvasRenderer | null>(cameraLimits.views).fill(null));
@@ -177,6 +186,7 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
 
   useEffect(() => { onStatus?.(anyReady, allUnavailable); }, [onStatus, anyReady, allUnavailable]);
   useEffect(() => { onView?.(plan.view); }, [onView, plan.view]);
+  useEffect(() => { onMode?.(plan.mode); }, [onMode, plan.mode]);
   useEffect(() => () => cache.clear(), [cache, amount, enabled, soleSlot]);
   const launch = input.launch;
   const display = launch?.display;
@@ -201,10 +211,20 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
   }
 
   if (!enabled) return null;
+  function changeCount(next: number) {
+    setCount(next);
+    if (active >= next) select(0);
+  }
+  const direction = (view: View) => change(active, { mode: "free", view, target: null });
   return <div className="camera-workspace" data-camera-count={amount}>
-    <div className="view-toolbar">
+    {product?.showCounts && <div className="product-view-tools camera-count-tools" role="group" aria-label={text("count")}>
+      {[1, 2, 3, 4].map(value => <button key={value} type="button" aria-pressed={count === value}
+        onClick={() => changeCount(value)}>{productLabel("viewCount", { count: number.format(value) })}</button>)}
+    </div>}
+    {product && <div className="product-panel-title"><strong>{product.title}</strong><span>{product.caption}</span></div>}
+    {!product && <div className="view-toolbar">
       <label>{ui("direction")}<select value={plan.view} disabled={!ready}
-        onChange={event => change(active, { mode: "free", view: event.currentTarget.value as View, target: null })}>
+        onChange={event => direction(event.currentTarget.value as View)}>
         {views.map(view => <option key={view} value={view}>{ui(view)}</option>)}
       </select></label>
       <div className="zoom-controls" role="group" aria-label={ui("viewTools")}>
@@ -214,23 +234,23 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
         {input.science && <button disabled={!ready || !context.targets.length}
           onClick={() => change(active, { mode: "rocket", target: null, pan: [0, 0] })}>{ui("center")}</button>}
       </div>
-    </div>
-    {isMirrored && <p className="help">{text("single")}</p>}
+    </div>}
+    {!product && isMirrored && <p className="help">{text("single")}</p>}
     <div className="camera-grid" ref={grid} data-multiple={amount > 1}>
       {indices.map(slot => <CameraPane key={slot} slot={slot} current={slot === active} intent={intents[slot]!} locale={locale}
         settings={settings} context={environment} input={input} scheduler={scheduler} cache={cache}
         budget={cameraPixels(settings.quality, amount)} help={helpId} multiple={amount > 1} select={select}
         changed={changed} report={report} register={register} unavailable={unavailable} overlay={overlay} />)}
     </div>
-    <p id={helpId} className="help">{help}{anyReady && <> {ui("viewHelp")}</>}</p>
-    <details className="camera-controls">
+    {product && <ProductViewTools locale={locale} view={plan.view} enabled={ready} direction={direction}
+      zoom={factor => changed(active, { kind: "zoom", factor })} reset={() => changed(active, { kind: "reset" })} />}
+    {(() => {
+      const controls = <details className="camera-controls" open={screen === "cameras" || undefined}>
       <summary>{text("cameras")}</summary>
+      <ProductInspector locale={locale} name={text("presetMode")} sheet={screen === "cameras" && !product}>
       <div className="camera-inputs">
-        <label>{text("count")}<select value={count} onChange={event => {
-          const next = Number(event.currentTarget.value);
-          setCount(next);
-          if (active >= next) select(0);
-        }}>
+        {product && isMirrored && <p className="help">{text("single")}</p>}
+        <label>{text("count")}<select value={count} onChange={event => changeCount(Number(event.currentTarget.value))}>
           {[1, 2, 3, 4].map(value => <option key={value} value={value}>{number.format(value)}</option>)}
         </select></label>
         <div className="camera-selectors" role="group" aria-label={text("cameras")}>
@@ -277,8 +297,10 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
           </div>
         </details>
       </div>
-    </details>
-    <LiveCaptureDetails locale={locale} available={ready} supportsLayout={amount > 1}
+      </ProductInspector>
+    </details>;
+      const detail = <><p id={helpId} className="help">{help}{anyReady && <> {ui("viewHelp")}</>}</p>
+      {controls}<LiveCaptureDetails locale={locale} available={ready} supportsLayout={amount > 1}
       sources={all => [...(grid.current?.querySelectorAll<HTMLCanvasElement>(all ? "canvas" : "[data-active-camera=true] canvas") ?? [])]
         .filter(canvas => !canvas.hidden && canvas.width > 0 && canvas.height > 0)}
       labels={() => {
@@ -288,6 +310,8 @@ export function CameraWorkspace({ locale, settings, context, input, enabled = tr
         const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
         return input.launch ? [words("fiction"), words("sceneTime") + " · " + format.format(moment?.sceneMs ?? 0) + " ms"] :
           sample ? [words("science"), words("sampleTime") + " · " + format.format(sample.time.seconds) + " s"] : [words("science")];
-      }} />
+      }} /></>;
+      return product ? product.settingsTarget && createPortal(detail, product.settingsTarget) : detail;
+    })()}
   </div>;
 }

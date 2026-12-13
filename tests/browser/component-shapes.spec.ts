@@ -61,7 +61,7 @@ for (const base of ["/", "/Rocket-Laboratory/"]) {
     await page.getByRole("combobox", { name: "View from", exact: true }).selectOption("front");
     await page.getByRole("combobox", { name: "View from", exact: true }).selectOption("top");
     await page.getByRole("combobox", { name: "View from", exact: true }).selectOption("side");
-    await page.getByLabel("Color theme").selectOption("light");
+    await page.getByRole("combobox", { name: "Color theme" }).selectOption("light");
     await page.getByRole("button", { name: "Apply changes", exact: true }).click();
     await expect(page.getByRole("status")).toHaveText("Changes applied.");
     const applied = await committed(page);

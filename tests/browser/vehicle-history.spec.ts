@@ -121,9 +121,9 @@ test("uses the keyboard and preserves mission IDs in all five languages at 360px
   let previous: (typeof locales)[number] = "en";
   for (const locale of locales) {
     await scene(page).getByLabel(uiText(previous)("language")).selectOption(locale);
-    await scene(page).getByLabel(uiText(locale)("theme")).selectOption("light");
+    await scene(page).getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-    await scene(page).getByLabel(uiText(locale)("theme")).selectOption("dark");
+    await scene(page).getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("dark");
     const history = page.getByRole("region", { name: vehicleHistoryText(locale)("history") });
     await expect(history.locator("[data-mission-id]")).toHaveAttribute("data-mission-id", id!);
     previous = locale;

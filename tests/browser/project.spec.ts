@@ -184,7 +184,7 @@ test("uses the project library at 360px in all languages with Canvas unavailable
   let previous: (typeof locales)[number] = "en";
   for (const locale of locales) {
     await page.getByLabel(uiText(previous)("language")).selectOption(locale);
-    await page.getByLabel(uiText(locale)("theme")).selectOption("light");
+    await page.getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     await expect(panel(page).locator("[data-project-entry]")).toContainText("Local project");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     previous = locale;

@@ -1,3 +1,7 @@
+import { productText } from "@rocket-laboratory/i18n/product";
+import { useProductScreen, useWorkspaceHeader } from "./product-screen";
+import { setProductTheme, useDisplayTheme } from "./product-theme";
+import { ProductInspector } from "./product-inspector";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Layer, Quality, RenderSettings } from "@rocket-laboratory/contracts/render";
 import type { CameraContext } from "@rocket-laboratory/contracts/camera";
@@ -113,9 +117,10 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
   const selected = isExperimentProfile(linkedProfile) ? linkedProfile : standalone;
   const project = useProject();
   const [localSettings, setSettings] = useState(() => project?.initial?.views.science ?? initialSettings);
-  const linkedTheme = linked?.theme;
-  const settings = useMemo(() => linkedTheme ? { ...localSettings, theme: linkedTheme } : localSettings, [localSettings, linkedTheme]);
-  useProjectView("science", settings);
+  const settings = useDisplayTheme(localSettings);
+  useProjectView("science", localSettings);
+  const screen = useProductScreen();
+  const focusedAnalysis = !linked && (screen === "analysis" || screen === "compare" || screen === "replay" || screen === "export");
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<{ key: "running" | "completed" | "ended" | "interrupted" | "paused" | "cancelled"; example?: Experiment } | null>(null);
@@ -236,19 +241,30 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
 
 
   const Root = linked ? "section" : "main";
-  return <Root className={linked ? "linked-observation" : "review"} data-theme={settings.theme}>
-    {!linked && <header className="page-header">
-      <div><a href="./">{productName}</a><h1>{text("renderTitle")}</h1>
-        <p className="intro">{text("renderIntro")}</p>
+  const productHeader = useWorkspaceHeader();
+  const workspace = !linked && productHeader;
+  const product = productText(locale);
+  const [cameraSettings, setCameraSettings] = useState<HTMLElement | null>(null);
+  const observation = workspace && screen === "experiment";
+  const replayWorkspace = workspace && (screen === "replay" || screen === "export");
+  useEffect(() => {
+    if (replayWorkspace) window.scrollTo(0, 0);
+  }, [screen, replayWorkspace]);
+  const collection = <label key="collect" className="check"><input type="checkbox" checked={collect} disabled={running}
+    onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>;
+  const header = !linked && <header className="page-header">
+      <div>{!workspace && <a href="./">{productName}</a>}<h1>{focusedAnalysis ? product(screen) : workspace ? product("experiment") : text("renderTitle")}</h1>
+        <p className="intro">{replayWorkspace ? product(screen === "replay" ? "replayIntro" : "exportIntro") : screen === "compare" && workspace ? product("compareIntro") : screen === "analysis" && workspace ? analysis("intro") : text("renderIntro")}</p>
       </div>
-      <div className="page-preferences">
+      {!workspace && <div className="page-preferences">
       {choose && <LanguageSelect locale={locale} choose={choose} />}
       <label>{text("theme")}<select value={settings.theme}
-        onChange={event => setSettings({ ...settings, theme: event.target.value as RenderSettings["theme"] })}>
+        onChange={event => setProductTheme(event.target.value as RenderSettings["theme"])}>
         <option value="dark">{text("dark")}</option><option value="light">{text("light")}</option>
       </select></label>
-      </div>
-    </header>}
+      </div>}
+    </header>;
+  const experimentPanel = <>
     {linked && <h3>{shared("results")}</h3>}
     <section className="experiment-panel" aria-label={text("experiment")}>
       <div className="experiment-controls">
@@ -267,12 +283,19 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
         : text(status.key, status.example ? { name: experimentText(locale, status.example) } : undefined))}</div>
       {error && <p role="alert">{text(error.key)} {error.code && <small>{text("errorCode")} {error.code}</small>}</p>}
     </section>
+    {observation && <div className="mission-cards experiment-summary">
+      <div><span>{text("model")}</span><strong>{experimentText(locale, selected)}</strong></div>
+      <div><span>{text("physicsTime")}</span><strong>{result ? new Intl.NumberFormat(locale, { style: "unit", unit: "second",
+        unitDisplay: "short", maximumFractionDigits: 3 }).format(result.science.time.seconds) : "—"}</strong></div>
+      <div><span>{text("quality")}</span><strong>{text(settings.quality)}</strong></div>
+    </div>}
     <div className="workspace">
       <section className="viewport-panel" aria-label={text("observation")}>
         <CameraWorkspace locale={locale} settings={settings} context={cameraContext} input={cameraInput}
+          {...(observation && { product: { title: text("observation"), caption: product("experiment"), settingsTarget: cameraSettings, showCounts: false } })}
           onStatus={setReady} unavailable={text} help="" />
       </section>
-      <aside className="inspector" aria-label={text("resultsSettings")}>
+      <ProductInspector locale={locale} name={text("resultsSettings")} sheet={!linked && fragmentParams().has("screen")}>
         <section aria-label={text("result")}>
           <h2>{text("result")}</h2>
           <ResultData result={result} locale={locale} direction={Boolean(linked)} />
@@ -289,13 +312,20 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
           <label className="check"><input type="checkbox" checked={!settings.hiddenLayers.includes("axes")} disabled={!ready}
             onChange={event => toggleLayer("axes", event.target.checked)} />{text("axes")}</label>
         </details>
-      </aside>
+        {observation && <section ref={setCameraSettings} />}
+      </ProductInspector>
     </div>
-    <div className="analysis-entry">
-      <label className="check"><input type="checkbox" checked={collect} disabled={running}
-        onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>
-      <AnalysisDetails locale={locale} theme={settings.theme} />
-    </div>
+  </>;
+  return <Root className={linked ? "linked-observation" : "review experiment-review"} data-theme={settings.theme}
+    data-analysis-workspace={focusedAnalysis && !replayWorkspace} data-product-experiment={observation || undefined}>
+    {header}
+    {replayWorkspace ? <>
+      <AnalysisDetails locale={locale} theme={settings.theme} standalone {...(project && { journal: project.read().history })} />
+      <details className="record-experiment"><summary>{product("experiment")}</summary>{experimentPanel}{collection}</details>
+    </> : <>
+      {experimentPanel}
+      <div className="analysis-entry">{collection}<AnalysisDetails locale={locale} theme={settings.theme} opened={focusedAnalysis} /></div>
+    </>}
     {!linked && <ProjectLibrary locale={locale} />}
   </Root>;
 }

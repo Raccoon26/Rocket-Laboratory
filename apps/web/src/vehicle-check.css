@@ -70,3 +70,22 @@
   .part-list .part-choice { flex-wrap: wrap; }
   .part-children { padding-inline-start: 5px; }
 }
+
+.vehicle-review .workspace[hidden] { display: none; }
+.history-editor-toggle { align-self: start; }
+.vehicle-view-pair[data-matched-views] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "section-title exploded-title" "section exploded";
+  gap: 4px 8px;
+}
+.vehicle-view-pair[data-matched-views] .section-view-title { grid-area: section-title; }
+.vehicle-view-pair[data-matched-views] .exploded-view-title { grid-area: exploded-title; }
+.vehicle-view-pair[data-matched-views] .viewport[data-view="cutaway"] { grid-area: section; }
+.vehicle-view-pair[data-matched-views] .exploded-view { grid-area: exploded; }
+.vehicle-view-pair[data-matched-views] .viewport { min-width: 0; }
+.vehicle-view-pair[data-matched-views] > strong { padding: 4px 8px; font-size: .875rem; }
+
+.catalog-filters { display: grid; gap: 6px; margin: 8px 0; }
+.catalog-filters label { display: grid; gap: 3px; }
+.catalog-filters :is(input,select) { min-width: 0; width: 100%; }

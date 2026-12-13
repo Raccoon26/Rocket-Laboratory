@@ -16,6 +16,9 @@ export type VideoProgress = { seconds: number; bytes: number; frames?: number; q
 const vp8 = "video/webm;codecs=vp8";
 const h264 = "video/mp4;codecs=avc1.42001f";
 const typeFor = (format: VideoFormat) => format === "webm" ? vp8 : h264;
+export const liveVideoAvailable = (format: VideoFormat) => typeof MediaRecorder !== "undefined" &&
+  typeof HTMLCanvasElement.prototype.captureStream === "function" && MediaRecorder.isTypeSupported(typeFor(format));
+export const offlineVideoAvailable = () => typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined";
 
 let current = false;
 export function reserveVideo() {

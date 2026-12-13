@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { historyExterior, historyFacility, matchingRuns, missionTotals, serviceKinds, vehicleHistoryLimits }
   from "@rocket-laboratory/contracts/vehicle-history";
 import type { MissionRecord, ServiceKind, ServiceRequest, VehicleHistory } from "@rocket-laboratory/contracts/vehicle-history";
@@ -13,6 +13,12 @@ import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { AnalysisDetails } from "./analysis-details";
 import { ReplayDetails } from "./replay-details";
 import type { AnalysisTheme } from "./analysis-panel";
+import { useProductScreen, useWorkspaceHeader } from "./product-screen";
+import { productText } from "@rocket-laboratory/i18n/product";
+import { analysisText } from "@rocket-laboratory/i18n/analysis";
+import { buildAssemblyScene } from "@rocket-laboratory/contracts/vehicle-scene";
+import { PreviewCanvas } from "./project-preview";
+import { ProductInspector } from "./product-inspector";
 import "./vehicle-history.css";
 
 export function historyIssue(locale: Locale, issue: VehicleIssue) {
@@ -53,6 +59,9 @@ function MissionDetails({ mission, journal, locale, theme }: { mission: MissionR
   const duration = new Intl.NumberFormat(locale, { style: "unit", unit: "second", maximumFractionDigits: 3 });
   const exterior = historyExterior(journal, mission.vehicle);
   const facility = historyFacility(journal, mission.facility);
+  const savedScene = useMemo(() => exterior ? buildAssemblyScene(exterior) : null, [exterior]);
+  const [showExterior, setShowExterior] = useState(false);
+  const product = productText(locale);
   return <>
     <dl className="facts">
       <dt>{text("identity")}</dt><dd>{mission.vehicle.designId}</dd>
@@ -72,6 +81,9 @@ function MissionDetails({ mission, journal, locale, theme }: { mission: MissionR
         : event.kind === "event-limit" ? port("eventLimit") : launch(event.kind === "display-error" ? "displayError" : event.kind)}</span>
       {" · "}{duration.format(event.sceneMs / 1000)}{event.partId && <> · {event.partId}</>}{event.facilityId && <> · {event.facilityId}</>}</li>)}
     </ol>
+    {savedScene && <details onToggle={event => setShowExterior(event.currentTarget.open)}><summary>{product("shapePreview")}</summary>
+      {showExterior && <div className="project-preview"><PreviewCanvas value={{ scene: savedScene, view: "side" }} locale={locale} /></div>}
+    </details>}
     {exterior && <RawSnapshot title={text("exterior")} value={exterior} />}
     {facility && <RawSnapshot title={text("environment")} value={facility} />}
     <ReplayDetails key={mission.id} mission={mission} journal={journal} locale={locale} theme={theme} />
@@ -145,19 +157,91 @@ export function VehicleHistoryPanel({ locale, design, name, journal, records = [
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   const runs = useMemo(() => matchingRuns(records, design), [records, design]);
   const [openMission, setOpenMission] = useState<string | null>(null);
+  const detailSheet = useRef<HTMLDialogElement>(null);
   const [restoration, setRestoration] = useState<{ id: string; issue: VehicleIssue | null } | null>(null);
+  const screen = useProductScreen();
+  const workspace = useWorkspaceHeader() && screen === "history";
   function result(item: MissionRecord) {
     return item.outcome === "event-limit" ? spaceportText(locale)("eventLimit")
       : launch(item.outcome === "display-error" ? "displayError" : item.outcome);
   }
+  const serviceEntries = stored?.service.length ? <ul className="vehicle-history-list">{stored.service.toReversed().map(item =>
+      <li key={item.id} data-service-kind={item.kind} data-service-before={item.beforeRevision} data-service-after={item.afterRevision}>
+        <details><summary>{text(item.kind)} · {date.format(item.createdAt)}</summary>
+          {item.memo && <p>{item.memo}</p>}
+          <dl className="facts">
+            <dt>{text("before")}</dt><dd>{number.format(item.beforeRevision)} {item.partId ?? ""}</dd>
+            <dt>{text("after")}</dt><dd>{number.format(item.afterRevision)} {item.replacementId ?? ""}</dd>
+            {item.missionId && <><dt>{text("relatedMission")}</dt><dd>{item.missionId}</dd></>}
+          </dl>
+          {item.experimentId && <ExperimentDetails locale={locale} journal={journal} id={item.experimentId} theme={theme} />}
+        </details>
+      </li>)}</ul> : <p className="help">{text("none")}</p>;
+  const product = productText(locale);
+  const serviceEditor = active && submit && <ServiceForm key={selected.designId} locale={locale} design={design} labelPart={labelPart}
+    runs={runs} missions={missions} submit={submit} />;
+  const missionDetail = (item: MissionRecord) => <>
+    <MissionDetails mission={item} journal={journal} locale={locale} theme={theme} />
+    {active && restore && <button type="button" onClick={() => setRestoration({ id: item.id, issue: restore(item.id) })}>{text("restore")}</button>}
+    {restoration?.id === item.id && (restoration.issue
+      ? <p role="alert">{historyIssue(locale, restoration.issue)}</p> : <p role="status">{text("restored")}</p>)}
+  </>;
+  const mission = missions.find(item => item.id === openMission) ?? (workspace ? missions.at(-1) : undefined);
+  const vehicleChoice = journal.vehicles.some(item => item.designId !== design.designId) && <label>{text("chooseVehicle")}
+    <select value={active ? "" : id} onChange={event => { setSelection(event.currentTarget.value || null); setOpenMission(null); }}>
+      <option value="">{text("current")} · {name}</option>
+      {journal.vehicles.filter(item => item.designId !== design.designId).map(item =>
+        <option key={item.designId} value={item.designId}>{item.name} · {item.identifier || item.designId.slice(-8)}</option>)}
+    </select></label>;
+  if (workspace) return <section className="vehicle-history product-history" aria-label={text("history")}>
+    <div className="mission-cards history-summary">
+      <div><span>{text("current")}</span><strong>{active ? name : selected.name}</strong><small>{selected.designId}</small></div>
+      <div><span>{text("missions")}</span><strong data-history-total="missions">{number.format(counts.missions)}</strong></div>
+      <div><span>{text("recoveries")}</span><strong data-history-total="recoveries">{number.format(counts.recoveries)}</strong></div>
+    </div>
+    {vehicleChoice}
+    <div className="history-workspace">
+      <div className="history-main">
+        <section className="panel history-missions" aria-label={text("missions")}>
+          <h2>{text("missions")}</h2>
+          <p data-history-vehicle={selected.designId} data-history-revision={selected.visualRevision}>
+            {text("revision")} · {number.format(selected.visualRevision)}{selected.identifier && " · " + selected.identifier}</p>
+          {missions.length > 0 ? <div className="history-table" tabIndex={0} role="region" aria-label={text("missions")}>
+            <table>
+              <thead><tr>{(["scenario", "recordedAt", "revision"] as const).map(key =>
+                <th key={key} scope="col">{text(key)}</th>)}<th scope="col">{analysisText(locale)("status")}</th></tr></thead>
+              <tbody>{missions.toReversed().map(item => <tr key={item.id} data-mission-id={item.id} data-mission-revision={item.vehicle.visualRevision}
+                data-selected={item.id === mission?.id || undefined}>
+                <th scope="row"><button type="button" aria-pressed={item.id === mission?.id} onClick={() => {
+                  setOpenMission(item.id);
+                  if (detailSheet.current && !detailSheet.current.open) detailSheet.current.showModal();
+                }}>{launchScenarioText(locale, item.scenario)}</button></th>
+                <td><time dateTime={new Date(item.createdAt).toISOString()}>{date.format(item.createdAt)}</time></td>
+                <td>{number.format(item.vehicle.visualRevision)}</td><td>{result(item)}</td>
+              </tr>)}</tbody>
+            </table>
+          </div> : <p>{product("noMissions")}</p>}
+        </section>
+        <section className="panel history-service" aria-label={text("service")}>
+          <h2>{text("service")}</h2>{serviceEntries}
+          {serviceEditor && <details><summary>{product("recordService")}</summary>{serviceEditor}</details>}
+        </section>
+        <AnalysisDetails locale={locale} theme={theme} journal={journal} records={records}
+          selectMission={item => {
+            const owner = journal.vehicles.find(vehicle => vehicle.missions.some(value => value.id === item));
+            if (owner) { setSelection(owner.designId === design.designId ? null : owner.designId); setOpenMission(item); }
+          }} />
+      </div>
+      {mission && <ProductInspector locale={locale} name={product("missionDetail")} sheet dialogRef={detailSheet}>
+        <div className="history-detail" key={mission.id}><h2>{launchScenarioText(locale, mission.scenario)}</h2>
+          {missionDetail(mission)}
+        </div>
+      </ProductInspector>}
+    </div>
+  </section>;
   return <section className="vehicle-history" aria-label={text("history")}>
     <p className="help">{text("session")}</p>
-    {journal.vehicles.some(item => item.designId !== design.designId) && <label>{text("chooseVehicle")}
-      <select value={active ? "" : id} onChange={event => { setSelection(event.currentTarget.value || null); setOpenMission(null); }}>
-        <option value="">{text("current")} · {name}</option>
-        {journal.vehicles.filter(item => item.designId !== design.designId).map(item =>
-          <option key={item.designId} value={item.designId}>{item.name} · {item.identifier || item.designId.slice(-8)}</option>)}
-      </select></label>}
+    {vehicleChoice}
     <h3>{text(active ? "current" : "past")} · {active ? name : selected.name}</h3>
     <dl className="facts history-facts" data-history-vehicle={selected.designId} data-history-revision={selected.visualRevision}>
       <dt>{text("identity")}</dt><dd>{selected.designId}</dd>
@@ -178,28 +262,10 @@ export function VehicleHistoryPanel({ locale, design, name, journal, records = [
         onClick={() => setOpenMission(before => before === item.id ? null : item.id)}>
         {launchScenarioText(locale, item.scenario)} · {result(item)} · {date.format(item.createdAt)}
       </button>
-      {openMission === item.id && <>
-        <MissionDetails mission={item} journal={journal} locale={locale} theme={theme} />
-        {active && restore && <button type="button" onClick={() => setRestoration({ id: item.id, issue: restore(item.id) })}>
-          {text("restore")}</button>}
-        {restoration?.id === item.id && (restoration.issue
-          ? <p role="alert">{historyIssue(locale, restoration.issue)}</p> : <p role="status">{text("restored")}</p>)}
-      </>}
+      {openMission === item.id && missionDetail(item)}
     </li>)}</ul>}
     <h3>{text("service")}</h3>
-    {active && submit && <ServiceForm key={selected.designId} locale={locale} design={design} labelPart={labelPart}
-      runs={runs} missions={missions} submit={submit} />}
-    {stored?.service.length ? <ul className="vehicle-history-list">{stored.service.toReversed().map(item =>
-      <li key={item.id} data-service-kind={item.kind} data-service-before={item.beforeRevision} data-service-after={item.afterRevision}>
-        <details><summary>{text(item.kind)} · {date.format(item.createdAt)}</summary>
-          {item.memo && <p>{item.memo}</p>}
-          <dl className="facts">
-            <dt>{text("before")}</dt><dd>{number.format(item.beforeRevision)} {item.partId ?? ""}</dd>
-            <dt>{text("after")}</dt><dd>{number.format(item.afterRevision)} {item.replacementId ?? ""}</dd>
-            {item.missionId && <><dt>{text("relatedMission")}</dt><dd>{item.missionId}</dd></>}
-          </dl>
-          {item.experimentId && <ExperimentDetails locale={locale} journal={journal} id={item.experimentId} theme={theme} />}
-        </details>
-      </li>)}</ul> : <p className="help">{text("none")}</p>}
+    {serviceEditor}
+    {serviceEntries}
   </section>;
 }
