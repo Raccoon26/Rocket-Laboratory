@@ -1,4 +1,4 @@
-# v4.0 요구사항 추적표
+# Rocket Laboratory 요구사항 추적표
 
 표의 검증은 각 DEV에 배정된 시험·감사 계획이다. DEV-00의 실제 문서 검증은 [완료 보고서](DEV-00_COMPLETION.md)에 기록한다. 교차 규칙은 이후 모든 관련 DEV에 적용하며 표의 DEV는 최초 적용 또는 주요 재검증 단계를 가리킨다.
 
@@ -27,7 +27,7 @@ DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 
 | RL-03-WEB | DEV-04, DEV-08, DEV-15 | 오프라인 및 네트워크 테스트 | CPU 2D에서 가져온 기록, 영상 및 내보내기 대체 경로를 로컬 실행한다. 오프라인 재시작은 DEV-16이다. [DEV-15 검증](DEV-15_COMPLETION.md) |
 | RL-03-ZERO | DEV-01, DEV-16, DEV-17 | 클린 프로필과 배포 비용 확인 | 로컬 정적 빌드와 공개 인프라 비용 가정을 구분한다. [DEV-16](DEV-16_COMPLETION.md) |
 | RL-03-OFFLINE | DEV-16 | 버전별 자산 무결성·연결 차단·새 탭·재시작 | 필수 2D 앱과 로컬 기록의 새 탭 및 재시작을 검증한다. [DEV-16](DEV-16_COMPLETION.md) |
-| RL-03-2D-FIRST | DEV-17, DEV-18, DEV-23 | 마일스톤 의존성·통합 검증 | M1 단독 2D와 M2 공통 상태 전환이 각각 통과한다 |
+| RL-03-2D-FIRST | DEV-17, DEV-18, DEV-23 | 마일스톤 의존성·통합 검증 | M1 단독 2D, M2 2D 교육 완성 및 착수 승인, M3 공통 상태 전환을 각각 검증한다 |
 | RL-03-HARDWARE | DEV-04, DEV-04D, DEV-17, DEV-25 | CPU-only 및 GPU 실기기 시험 | GPU 안정성과 무관하게 핵심 CPU 실행 가능 |
 | RL-03-ACCURACY | DEV-03, DEV-17, DEV-25 | 표시 품질 변경 전후 비교 | DEV-13 수집 활성화 전후 승인 입력·결과 동등성을 검증했다. [DEV-13](DEV-13_COMPLETION.md) |
 | RL-03-PRIVACY | DEV-14, DEV-16, DEV-17 | 오프라인 및 요청 검사 | 프로젝트 프래그먼트와 앱 캐시의 정적 요청 범위를 확인한다. [DEV-14 저장](DEV-14_COMPLETION.md) · [DEV-16](DEV-16_COMPLETION.md) |
@@ -345,7 +345,7 @@ DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 
 | RL-V4-RECOVERY-SCENES | web·desktop | DEV-11A | DEV-11 | 전개·접촉·회수와 성공·실패·중단의 장면 및 기록을 대조한다. | 웹의 재진입·육상·착함·착수·활주로·포획·낙하산·운송과 가상 실패를 검증한다. [설계](RECOVERY_AND_REUSE.md) · [증거](DEV-11A_COMPLETION.md) |
 | RL-V4-RECOVERY-PARTS | web·desktop | DEV-11A | DEV-09E·DEV-11 | 부품의 개수·위치·각도·재질·전개 변경과 과학 입력 불변을 확인한다. | 웹에서 확정 외형과 위치를 재사용하고 대표 부품과 지정 시설의 ID를 사건에 남긴다. [설계](RECOVERY_AND_REUSE.md) · [증거](DEV-11A_COMPLETION.md) |
 | RL-V4-RECOVERY-HISTORY | web·desktop | DEV-11B | DEV-11A | 과거 임무 입력·결과의 불변성 및 기체 revision 보존을 확인한다. 영구 저장은 DEV-14에서 검증했다. | 웹 세션의 기체 ID·임무·재사용 집계·점검·정비·교체·독립 실험 참조와 한도를 검증한다. [설계](RECOVERY_AND_REUSE.md) · [증거](DEV-11B_COMPLETION.md) [DEV-14 웹 저장 검증](DEV-14_COMPLETION.md) |
-| RL-V4-LAB-MODELS | web·desktop | DEV-26~DEV-30 | DEV-05·DEV-06·M2 | 모델별 ID·버전·SI·출처·가정·유효 범위·독립 참조·오차·보존량·검증 상태를 연결한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
+| RL-V4-LAB-MODELS | web·desktop | DEV-26~DEV-30 | M1·DEV-05·DEV-06·DEV-07 | 모델별 ID·버전·SI·출처·가정·유효 범위·독립 참조·오차·보존량·검증 상태를 연결한다. | 계획 · [설계](PHYSICS_MODEL_REGISTRY.md) |
 | RL-V4-LAB-EFFECTS | web·desktop | DEV-30 | DEV-26~DEV-29 | 검증된 개별 또는 결합 범위만 실행하며 가상 조건의 표현과 기준 대비 차이를 확인한다. | 계획 · [설계](PHYSICS_ENGINE.md) |
 | RL-V4-ANALYSIS-COMPARE | web·desktop | DEV-13 | DEV-11B·DEV-12 | 시간·단위·좌표계 정합성과 서로 다른 조건의 표시, 표와 그래프의 동등한 접근 경로를 확인한다. | 웹 기술 검토 · [DEV-13 증거](DEV-13_COMPLETION.md) |
 | RL-V4-ANALYSIS-REPORT | web·desktop | DEV-15 | DEV-13·DEV-14 | 메타데이터 보존, 설치/브라우저별 형식 감지, 메모리 및 출력이 로컬에서 유지되는지 시험한다. | 웹 CSV·JSON·인쇄 경로 · [DEV-15 검증](DEV-15_COMPLETION.md) · [DEV-17B 제품 화면](DEV-17B_COMPLETION.md) |
@@ -354,12 +354,12 @@ DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 
 | RL-V4-CAMERA-MULTI | web·desktop | DEV-12·DEV-25·DEV-35 | DEV-12·DEV-23 | 동시성·디스플레이·입력 장치별 자원 상한과 단일 화면 대체를 확인한다. | 웹 · DEV-12 최대 4개, 총 픽셀 상한, Low와 좁은 화면 대체 검증. 실기기 성능과 별도 창은 후속 검증. [증거](DEV-12_COMPLETION.md) |
 | RL-V4-RECORD-2D | web·desktop | DEV-15 | DEV-12·DEV-14 | 기록·재생 시간 분리, 로컬 출력과 실제 재생 가능한 형식 감지, 실패 시 원본 보존을 검증한다. | 웹 기록 재생·영상·PNG · [DEV-15 검증](DEV-15_COMPLETION.md) · [DEV-17B 제품 화면](DEV-17B_COMPLETION.md) |
 | RL-V4-RECORD-3D | web·desktop | DEV-24 | DEV-15·DEV-23 | 가용 코덱·해상도별 시험, GPU 메모리/장치 손실 및 원본 과학 기록 보존을 확인한다. | 계획 · [설계](RECORDING_EXPORT.md) |
-| RL-V4-GRAPHICS-BACKEND | web·desktop | DEV-18·DEV-23 | M1 | 기능·실기기·시각 회귀·장치 손실/복구를 확인하고 그래픽 GPU 지원을 연산 적격성과 별도로 판정한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-BACKEND | web·desktop | DEV-18·DEV-23 | M2·사용자 착수 승인 | 기능·실기기·시각 회귀·장치 손실/복구를 확인하고 그래픽 GPU 지원을 연산 적격성과 별도로 판정한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
 | RL-V4-GRAPHICS-VEHICLE | web·desktop | DEV-19 | DEV-09E·DEV-18 | 2D/3D 버전·식별·외형 데이터 일치와 자산 예산을 검증한다. | DEV-09E 공통 관찰 계약, DEV-19 고품질 3D 검증 예정. [설계](RENDERING_ARCHITECTURE.md) · [관찰 계약](VEHICLE_VIEW_MODES.md) |
 | RL-V4-GRAPHICS-WORLD | web·desktop | DEV-20 | DEV-18 | LOD·거리 기반 품질·컬링·인스턴싱·캐시와 좌표 원점 이동이 과학 값을 바꾸지 않는지 확인한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
 | RL-V4-GRAPHICS-EVENTS | web·desktop | DEV-21 | DEV-11A·DEV-19·DEV-20 | 2D/3D 사건 일치, 효과의 과학 출처 표기와 유무에 따른 상태 동등성을 검증한다. | 계획 · [설계](FLIGHT_VISUALIZATION.md) |
 | RL-V4-GRAPHICS-LIGHT | web·desktop | DEV-22 | DEV-12·DEV-21 | 효과의 시각·음향 대체와 프레임·메모리 예산, 검증 근거가 있는 데이터의 구분을 확인한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
-| RL-V4-GRAPHICS-ASSETS | web·desktop | DEV-18·DEV-20·DEV-23 | M1 | 2D 로드의 3D 자산 요청 0건, 출처·라이선스·재배포 권리와 저장 상한을 검증한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
+| RL-V4-GRAPHICS-ASSETS | web·desktop | DEV-18·DEV-20·DEV-23 | M2·사용자 착수 승인 | 2D 로드의 3D 자산 요청 0건, 출처·라이선스·재배포 권리와 저장 상한을 검증한다. | 계획 · [설계](RENDERING_ARCHITECTURE.md) |
 | RL-V4-GRAPHICS-QUALITY | web·desktop | DEV-25 | DEV-04D·DEV-24 | FHD/QHD/4K·30/60/120 FPS·무제한 후보를 실제 기기와 RTX 3090/4090급 표본에서 측정한다. | 계획 · [설계](PERFORMANCE_BUDGET.md) |
 | RL-V4-DESKTOP-SHARED | desktop | DEV-32 | M3 | 웹과 설치형 간 동일 계약·모델·단위·UI·렌더러·자료의 호환과 기기별 지원을 입증한다. | 계획 · [설계](DESKTOP_ARCHITECTURE.md) |
 | RL-V4-DESKTOP-COMPUTE | desktop | DEV-33 | DEV-32 | WASM과 동일 입력/출력·시간·오차 및 별도 전체 실행 성능 검증과 기존 CPU 대체를 시험한다. | 계획 · [설계](DESKTOP_ARCHITECTURE.md) |
@@ -382,3 +382,20 @@ DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 
 ## DEV-09 후속 증거
 
 RL-07-VEHICLE과 RL-07-VEHICLE-BOUNDARY의 조립 스키마·복제·직렬화·2D 표시와 과학 입력 불변성을 DEV-09에서 검증한다. 공통 외형의 3D 일치와 외형 편집기 고급 제어는 담당 후속 DEV의 기준을 따른다. [조립 계약](VEHICLE_ASSEMBLY.md) · [검증 기록](DEV-09_COMPLETION.md)
+
+## v5.0 교육 우선 요구사항 추적
+
+기존 119개 ID의 검증 이력을 보존하고 아래 계획 10개를 추가했다. 총 129개이며 이 표는 현재 구현이나 외부 검증을 뜻하지 않는다.
+
+| 요구사항 ID | 담당 범위 | 완료 근거 | 상태 |
+| --- | --- | --- | --- |
+| RL-V5-LEARNER-LEVELS | DEV-31 / 설명 수준 | 같은 실험에서 수준을 바꾸어 권위 표본·설정·저장 비교, 대표 학습자 동선 확인 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-CONCEPT-EXPLANATIONS | DEV-31 / 원리와 콘텐츠 | 콘텐츠별 설명·그림·관찰·오개념·심화 정보 목록, 자연스러움 및 과학 정확성 검토 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-DIRECT-LAB | DEV-26~31 | 예제와 직접 입력, 수준별 결과 동등성, V1–V6와 모델별 근거 확인 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-REAL-VEHICLE-CATALOG | DEV-31 / 실제 발사체 도감 | 공개 출처·권리·자료와 실험 데이터 분리 확인, 실제 설계·제작·운용·성능 판정 및 최적화 경계 확인 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-CLASSROOM | DEV-31 / 수업과 전시 | 수업 예제·활동지·오프라인 동선 검토, 실제 교사·교육 전문가 검토 및 기관 관계 증거 분리 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-READING-SUPPORT | DEV-31 / 학습 접근성 | 지원하는 음성·후리가나의 화면 문맥 및 대체 기능 확인, 보조기술 시험 결과 기록 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-LANGUAGE-QUALITY | DEV-31 / 전체 언어 리마스터 | 언어별 유창한 검토자·과학/교육 검토 상태, 용어집과 문맥별 실제 화면 증거 기록 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-VISUAL-CREATOR | DEV-31 / 외형과 그래픽 리마스터 | 시안 승인과 구현 비교, 스케치·편집/되돌리기·키보드 대체·저장 호환 검증 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-EDUCATION-UI | DEV-31 / 교육 UI 리마스터 | 디자인 승인과 실제 비교, 기능·접근성·저사양·오프라인 회귀 확인 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+| RL-V5-EDUCATION-GATE | M2 / DEV-18 착수 확인 | 기술/공개/착수 승인 및 실기기 증거를 각각 추적하고 M3에서 공통 상태 회귀를 검증 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |

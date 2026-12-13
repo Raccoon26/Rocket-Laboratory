@@ -19,7 +19,7 @@ Edge GPU·WebGL 차단 개발 PC의 오프라인 자료실 p95는 242.90 ms(8회
 
 다섯 언어 각각 1,134개 키, 누락·보간 불일치 0건이다. 360/640/720/1024/1280px에서 주요 경로의 가로 넘침은 없었다. 360px 자료실 텍스트 200%와 터치 조립 조작을 에뮬레이션했다. Chrome 격리 프로필의 PWA 설치·오프라인 시작 URL과 제거를 확인했다. standalone 창을 오프라인으로 열어 프로젝트를 복원했다. 모의 새 앱 캐시를 준비하고 새 창에 적용한 뒤 열린 이전 창의 버전과 프로젝트를 보존하고 원복했다. 실제 운영 PWA 설치·업데이트는 미검증이다.
 
-운영 Pages는 비활성이다. 필수 헤더·HTTPS·운영 원복·공개 인프라 확인과 사용자 디자인·공개 승인이 남아 있다. [실제 캡처 15장](M1_DESIGN_REVIEW.md) · [공개 차단 항목](M1_RELEASE_CHECKLIST.md) · [브라우저 표](BROWSER_COMPATIBILITY.md) · [비용](DEPLOYMENT.md). DEV-18 착수 조건은 M1 공개 이후다.
+운영 Pages는 비활성이다. 필수 헤더·HTTPS·운영 원복·공개 인프라 확인과 사용자 디자인·공개 승인이 남아 있다. [실제 캡처 15장](M1_DESIGN_REVIEW.md) · [공개 차단 항목](M1_RELEASE_CHECKLIST.md) · [브라우저 표](BROWSER_COMPATIBILITY.md) · [비용](DEPLOYMENT.md). 당시 DEV-18 착수 조건은 M1 공개 이후였다. 현재 조건은 M2 2D 교육 완료와 사용자의 별도 승인이다. [개정 로드맵](ROADMAP.md)
 
 ## 장시간 표본과 증거 재현
 

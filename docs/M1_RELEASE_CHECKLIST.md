@@ -13,6 +13,6 @@
 | 실제 배포 | 공개 저장소에서 Pages 비활성. 승인된 URL에서 HTTPS, CSP 및 프레이밍, Referrer, MIME, Worker·SW scope, 직접 진입·리로드, 원복을 확인한다. [배포](DEPLOYMENT.md) |
 | M1 v1 디자인 승인 | APPROVED. [공식 승인 기록](../design/approved/m1-v1/DESIGN_APPROVAL.md) |
 | 최종 구현 확인 | DEV-17B 조건부 구현 승인. 잔여 시각 차이는 2D 교육 UI 리마스터로 이관했다. [구현 승인 기록](M1_DESIGN_REVIEW.md#dev-17b-구현-승인-기록) [90개 비교](../design/implementation-review/m1-v1/index.html) · [화면별 검토](DEV-17B_COMPLETION.md) |
-| 공개 승인 | 별도 사용자 승인 대기. 태그·GitHub Release·공개 배포 및 DEV-18은 공개 게이트에 따른다. |
+| 공개 승인 | 별도 사용자 승인 대기. 태그·GitHub Release·공개 배포는 M1 게이트를 따른다. DEV-18에는 M2 교육 완료 및 별도 사용자 착수 승인이 필요하다. [v5.0 교육 계획](ROADMAP_V5_EDUCATION_FIRST.md) |
 
 [남은 검증 및 제한](M1_KNOWN_LIMITATIONS.md)
