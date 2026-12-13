@@ -198,6 +198,8 @@ Cargo fmt·Clippy·workspace·wasm32, TypeScript, ESLint, WASM, 루트·하위 �
 
 DEV-17D의 호스트 검증 계획과 실기기 양식은 이 미병합 DEV-17C에 의존한다. [사전 준비](DEV-17D_PREPARATION.md) 운영 Pages 활성화, 배포와 공개는 [M1 게이트](M1_RELEASE_CHECKLIST.md)에 따른다. 결과와 CI는 [Draft PR #56](https://github.com/Raccoon26/Rocket-Laboratory/pull/56)에서 추적한다.
 
+후속 DEV-17D 사전 준비는 최종 제품 빌드의 바이트를 재사용했다. 전용 계정 고정·로컬 호스트·브라우저 원복의 증거는 별도이며 이번 성능 판정과 실제 기기·발화의 상태는 기존 기준을 유지한다. [로컬 검증 환경](DEV-17D_VALIDATION_ENVIRONMENT.md)
+
 ### 보완 작업의 생성물
 
 | 경로 범위 | 종료 직전 파일 / 바이트 | 종료 후 파일 / 바이트 |

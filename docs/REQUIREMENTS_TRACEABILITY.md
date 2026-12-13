@@ -403,3 +403,7 @@ RL-07-VEHICLE과 RL-07-VEHICLE-BOUNDARY의 조립 스키마·복제·직렬화·
 | RL-V5-VISUAL-CREATOR | DEV-31 / 외형과 그래픽 리마스터 | 시안 승인과 구현 비교, 스케치·편집/되돌리기·키보드 대체·저장 호환 검증 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
 | RL-V5-EDUCATION-UI | DEV-31 / 교육 UI 리마스터 | 디자인 승인과 실제 비교, 기능·접근성·저사양·오프라인 회귀 확인 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
 | RL-V5-EDUCATION-GATE | M2 / DEV-18 착수 확인 | 기술/공개/착수 승인 및 실기기 증거를 각각 추적하고 M3에서 공통 상태 회귀를 검증 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+
+## DEV-17D 정적 호스트 로컬 증거
+
+기존 RL-03-ZERO·RL-03-OFFLINE·RL-03-PRIVACY의 로컬 증거에 Cloudflare 정적 구성과 비용 조건, 파일 78개의 HTTP·MIME·해시, 강제 CSP·동일 출처 CPU, 합성 A/B 원복 및 주소 경계 관찰을 연결한다. 실제 계정 플랜·청구·권한, 활성화 승인·운영 HTTPS 및 실기기 검증은 대기다. [로컬 검증](DEV-17D_VALIDATION_ENVIRONMENT.md) · [M1 게이트](M1_RELEASE_CHECKLIST.md)
