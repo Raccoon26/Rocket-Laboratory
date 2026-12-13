@@ -145,4 +145,4 @@ v4.0의 119개 요구사항을 기존 추적 기준과 DEV-17 증거에 대조�
 | `RL-18-ROBUSTNESS`, `RL-18-PERSISTENCE` | 최종 후보의 반복 조작·저장·복원·오프라인 재시작과 자원 해제를 확인한다. [DEV-17C 시험 기록](DEV-17C_COMPLETION.md#최종-후보-반복-안정성) |
 | `RL-18-SCIENCE-GATES`, `RL-18-VALIDATION-STATE` | 현재 독립 모델·CPU f64를 재검증했다. 과학 모델 및 GPU 등록 상태는 기존 등록부 결과와 일치한다. [독립 검증](SCIENTIFIC_VALIDATION.md) |
 
-[세부 계측 및 기술 판정](DEV-17C_COMPLETION.md)
+관제 응답과 닫힌 실험 Canvas·재생 수명 보완의 계측은 `RL-14-RESOURCES`, `RL-14-TARGETS`, `RL-18-ROBUSTNESS` 및 `RL-18-PERSISTENCE`에 연결한다. [보완 증거](DEV-17C_COMPLETION.md#dev-17c-성능-및-안정성-보완)

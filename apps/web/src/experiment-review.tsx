@@ -245,10 +245,12 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
   const workspace = !linked && productHeader;
   const product = productText(locale);
   const [cameraSettings, setCameraSettings] = useState<HTMLElement | null>(null);
+  const [recordExperimentOpen, setRecordExperimentOpen] = useState(false);
   const observation = workspace && screen === "experiment";
   const replayWorkspace = workspace && (screen === "replay" || screen === "export");
   useEffect(() => {
     if (replayWorkspace) window.scrollTo(0, 0);
+    else setRecordExperimentOpen(false);
   }, [screen, replayWorkspace]);
   const collection = <label key="collect" className="check"><input type="checkbox" checked={collect} disabled={running}
     onChange={event => setCollect(event.currentTarget.checked)} />{analysis("collect")}</label>;
@@ -292,6 +294,7 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
     <div className="workspace">
       <section className="viewport-panel" aria-label={text("observation")}>
         <CameraWorkspace locale={locale} settings={settings} context={cameraContext} input={cameraInput}
+          enabled={!replayWorkspace || recordExperimentOpen}
           {...(observation && { product: { title: text("observation"), caption: product("experiment"), settingsTarget: cameraSettings, showCounts: false } })}
           onStatus={setReady} unavailable={text} help="" />
       </section>
@@ -321,7 +324,9 @@ export function ExperimentReview({ locale, choose, linked }: { locale: Locale; c
     {header}
     {replayWorkspace ? <>
       <AnalysisDetails locale={locale} theme={settings.theme} standalone {...(project && { journal: project.read().history })} />
-      <details className="record-experiment"><summary>{product("experiment")}</summary>{experimentPanel}{collection}</details>
+      <details className="record-experiment" onToggle={event => setRecordExperimentOpen(event.currentTarget.open)}>
+        <summary>{product("experiment")}</summary>{experimentPanel}{collection}
+      </details>
     </> : <>
       {experimentPanel}
       <div className="analysis-entry">{collection}<AnalysisDetails locale={locale} theme={settings.theme} opened={focusedAnalysis} /></div>

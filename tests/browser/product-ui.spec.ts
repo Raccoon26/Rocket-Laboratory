@@ -104,6 +104,33 @@ test("exposes replay and real export controls on the first mobile screen", async
   }
 });
 
+test("releases the closed experiment canvas on replay and restores the last observation", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/render-check.html#screen=experiment");
+  await page.getByRole("button", { name: uiText("en")("run"), exact: true }).click();
+  const result = page.locator(".experiment-panel [role=status]");
+  await expect(result).toContainText(/complete/i);
+  const screen = (name: string) => page.evaluate(value => { location.hash = "screen=" + value; }, name);
+  await screen("replay");
+  const details = page.locator(".record-experiment");
+  const canvas = details.locator(".camera-workspace canvas");
+  await expect(page.locator(".replay-player .replay-view canvas")).toBeVisible();
+  await expect(canvas).toHaveCount(0);
+  await details.locator(":scope > summary").click();
+  await expect(result).toContainText(/complete/i);
+  await expect.poll(() => canvas.evaluate(element => (element as HTMLCanvasElement).width)).toBeGreaterThan(0);
+  const opened = await canvas.elementHandle();
+  await details.locator(":scope > summary").click();
+  await expect(canvas).toHaveCount(0);
+  await expect.poll(() => opened!.evaluate(element => (element as HTMLCanvasElement).width)).toBe(0);
+  await opened!.dispose();
+  await screen("export");
+  await expect(canvas).toHaveCount(0);
+  await screen("experiment");
+  await expect(result).toContainText(/complete/i);
+  await expect(page.locator(".camera-workspace canvas")).toBeVisible();
+});
+
 test("shares one vehicle between the two desktop inspection views and releases the second view", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/vehicle-check.html#screen=section");

@@ -33,7 +33,7 @@
 | Windows 10 Pro · Firefox 162.0 | 설치된 Firefox에서 하위 경로 오프라인 준비·WASM 실험·Canvas 재생, 로컬 서버 종료 뒤 루트 자료실 | 실제 장치·운영 설치, 세부 코덱·저장 예외·화면 낭독기 |
 | Android Chrome, iPhone/iPad Safari, macOS Safari | 실제 장비 미검증 | 기기별 동일 후보 동선 및 보조 기술, 실제 오프라인·저장·코덱 |
 
-Windows 4× CPU 제한은 성능 모의 표본이다. 디바이스 메모리, 브라우저 저장·영상 지원, 터치·IME·보조 기술은 [실기기 절차](M1_KNOWN_LIMITATIONS.md#실기기-재현-절차)를 따른다. 세부 버전과 결과는 [DEV-17C 보고서](DEV-17C_COMPLETION.md)에 있다.
+Windows 4× CPU 제한은 성능 모의 표본이다. 디바이스 메모리, 브라우저 저장·영상 지원, 터치·IME·보조 기술은 [실기기 절차](M1_KNOWN_LIMITATIONS.md#실기기-재현-절차)를 따른다. 세부 버전과 결과는 [DEV-17C 보고서](DEV-17C_COMPLETION.md)에 있다. 보완에서는 같은 Edge 버전으로 단일 탭과 장시간 반복을 검증하고, 실제 기기·보조 기술용 [검증 양식](M1_KNOWN_LIMITATIONS.md#실기기-및-화면-낭독기-확인-양식)을 제공한다.
 
 ## DEV-01 지원 범위
 

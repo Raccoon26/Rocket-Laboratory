@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { alignedDifferences, comparisonLimit, displayQuantity, historicalAnalysis, matchesAnalysis, metrics, points, quantity,
   runSamples, telemetryLimits } from "@rocket-laboratory/contracts/telemetry";
 import type { Alignment, AnalysisRun, Metric, PlotPoint } from "@rocket-laboratory/contracts/telemetry";
@@ -17,14 +17,13 @@ import { offlineText } from "@rocket-laboratory/i18n/offline";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { AnalysisPlot } from "./analysis-plot";
 import { useAnalysisRecords } from "./analysis-session";
-import { ReplayDetails } from "./replay-details";
+import { DeferredReplay, ReplayDetails } from "./replay-details";
 import { productHref, useProductScreen, useWorkspaceHeader } from "./product-screen";
 import { productText } from "@rocket-laboratory/i18n/product";
 import { ProductInspector } from "./product-inspector";
 import { fragmentParams } from "./local-address";
 import "./analysis.css";
 
-const RecordPlayer = lazy(() => import("./replay-panel"));
 
 export type AnalysisTheme = "dark" | "light";
 type Body = "primary" | "companion";
@@ -349,11 +348,10 @@ export default function AnalysisPanel({ locale, theme, journal, records = noHist
           </optgroup>}
         </select>
       </div>;
-    const player = <Suspense fallback={<p role="status">{ui("loading")}</p>}>
-      {mission && journal ? <RecordPlayer key={key} mission={mission} journal={journal} locale={locale} theme={theme} mode={screen} selector={selector} /> :
-        selected ? <RecordPlayer key={key} run={selected} other={other === selected ? undefined : other} locale={locale} theme={theme} mode={screen} selector={selector}
-          reportDetails={(saved, comparison, language) => <RecordDetails run={saved} peer={comparison} locale={language} report />} /> : null}
-    </Suspense>;
+    const player = mission && journal
+      ? <DeferredReplay key={key} mission={mission} journal={journal} locale={locale} theme={theme} mode={screen} selector={selector} />
+      : selected ? <DeferredReplay key={key} run={selected} other={other === selected ? undefined : other} locale={locale} theme={theme} mode={screen} selector={selector}
+        reportDetails={(saved, comparison, language) => <RecordDetails run={saved} peer={comparison} locale={language} report />} /> : null;
     return <section className="record-workspace" aria-label={product(screen)} data-record-workspace={screen}>
       {key ? player : <>{selector}<p className="panel">{product("emptyRecords")} <a href={productHref("projects")}>{product("projects")}</a></p></>}
       {data.refused && <p role="status">{text("capacity")}</p>}
