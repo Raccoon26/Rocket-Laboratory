@@ -55,4 +55,4 @@ Vite의 root와 pages 산출물을 동일한 로컬 정적 서버에서 /와 /Ro
 
 이 구성의 실제 응답이 맞지 않으면 필수 자산 경로를 바꾸거나 리다이렉트 검증을 완화하기 전에 다른 무료 정적 호스트의 응답 수준 헤더와 정확한 경로 제공 능력을 검토한다. 무료 운영 후보는 기본 주소, 정적 트래픽, 포함 사용량, 최소한의 산출물 보존이 전제다. 실제 활성화와 정식 공개의 승인은 각각 필요하다. [DEV-17D 승인 및 시험 순서](DEV-17D_PREPARATION.md#검증-환경-승인-및-시험-순서)
 
-전용 검증 Worker는 Cloudflare CLI 로컬 스키마와 Miniflare에서 보안 헤더, `/` 내부 200, 확장자를 유지한 직접 URL 및 정확한 404를 검증했다. 운영용 Worker와 별도 출처를 쓰며 현재 구성에서 공개 주소와 버전 미리보기는 비활성이다. 78개 응답의 SHA-256·MIME 인벤토리와 로컬 A/B 원복을 보존했다. 실제 계정의 플랜·주소와 공개 응답은 확인 대기다. [전용 계정·비용과 실측](DEV-17D_VALIDATION_ENVIRONMENT.md) · [활성화 승인서 초안](DEV-17D_ACTIVATION_APPROVAL.md)
+전용 검증 Worker는 Cloudflare CLI 로컬 스키마, Miniflare 및 실제 HTTPS에서 보안 헤더, `/` 내부 200, 확장자를 유지한 직접 URL 및 정확한 404를 검증했다. 78개 응답의 SHA-256·MIME 인벤토리와 로컬 A/B 원복을 보존했다. 실제 Free의 `workers.dev` 환경에서 평문 HTTP가 HTTPS로 전환되지 않아 공개 경로를 비활성화했다. 이 정적 출처를 사용자 실기기 시험에 사용하려면 스킴 전환을 재검증해야 한다. [실제 배포](DEV-17D_COMPLETION.md) · [전용 계정·비용과 실측](DEV-17D_VALIDATION_ENVIRONMENT.md) · [활성화 승인서](DEV-17D_ACTIVATION_APPROVAL.md)

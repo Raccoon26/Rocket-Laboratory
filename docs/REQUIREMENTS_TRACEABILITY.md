@@ -407,3 +407,5 @@ RL-07-VEHICLE과 RL-07-VEHICLE-BOUNDARY의 조립 스키마·복제·직렬화·
 ## DEV-17D 정적 호스트 로컬 증거
 
 기존 RL-03-ZERO·RL-03-OFFLINE·RL-03-PRIVACY의 로컬 증거에 Cloudflare 정적 구성과 비용 조건, 파일 78개의 HTTP·MIME·해시, 강제 CSP·동일 출처 CPU, 합성 A/B 원복 및 주소 경계 관찰을 연결한다. 실제 계정 플랜·청구·권한, 활성화 승인·운영 HTTPS 및 실기기 검증은 대기다. [로컬 검증](DEV-17D_VALIDATION_ENVIRONMENT.md) · [M1 게이트](M1_RELEASE_CHECKLIST.md)
+
+후속 실제 배포에서 RL-03-ZERO의 지정 계정 Free 및 구독 0건, RL-03-PRIVACY의 HTTPS 응답 헤더와 정적 파일 무결성을 확인했다. HTTP 강제 전환 실패로 공개 경로를 비활성화했다. RL-03-OFFLINE의 실제 출처 시험과 실기기 검증은 대기다. [실제 배포 및 종료](DEV-17D_COMPLETION.md)

@@ -16,7 +16,7 @@
 
 ## 검증 환경 승인 및 시험 순서
 
-전용 `Rocket-Laboratory` 계정과 `rocket-laboratory-validation` 후보를 지정했다. 로컬 정적 응답과 브라우저 A/B 사전 검증은 **READY_WITH_LIMITATIONS**다. 전용 읽기 인증 부재로 계정·Free·권한·청구·이름 충돌 및 정확한 주소 확인이 남았다. 계정 정보가 확인된 뒤 공개 여부와 종료 조건을 포함한 활성화 승인을 요청한다. [로컬 증거 및 계정 고정](DEV-17D_VALIDATION_ENVIRONMENT.md) · [승인서 초안](DEV-17D_ACTIVATION_APPROVAL.md)
+로컬 정적 응답과 브라우저 A/B 사전 검증은 **READY_WITH_LIMITATIONS**다. 후속 실제 배포에서는 전용 `Rocket-Laboratory` 계정에서 `rocket-laboratory-validation` A를 배포했고 HTTP→HTTPS 전환 실패로 공개 경로를 조기 비활성화했다. 실제 환경 판정은 **BLOCKED**다. 아래 순서는 재개 시 사용할 계획이며 사용자 실기기 시험은 대기다. [실제 배포 증거](DEV-17D_COMPLETION.md) · [활성화 승인서](DEV-17D_ACTIVATION_APPROVAL.md)
 
 1. **활성화 전 사용자 승인**에 호스트와 무료 플랜, 계정 운영자, 제품 기준 커밋·빌드 SHA, 정확한 URL과 공개 접근 여부, 합성 프로젝트만 배치한다는 범위, 기간·종료일, 삭제·원복 책임을 기록한다. 링크를 아는 사람만 시험하더라도 공개적으로 열리는 주소를 공개 접근 가능으로 표시한다. 제한 접근이 조건이면 승인한 URL에서 로그아웃한 외부 브라우저의 차단과 권한 있는 기기의 접근을 각각 증명한다.
 2. 우선 후보는 별도 **Cloudflare Workers Static Assets Free**의 정적 자산 전용 `workers.dev` 환경이다. 로컬에서 `html_handling: none`, 기존 `.html`, 정적 헤더와 `/`의 내부 `/index.html` 매핑을 확인했다. 승인 후 실제 주소에서 재검증하고 후보 1개와 원복 대상 1개에 각각 제품 커밋·배포 ID·manifest 버전과 SHA를 적는다. [호스트 및 라우팅 비교](DEPLOYMENT.md#dev-17d-검증용-정적-호스트-비교)

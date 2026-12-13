@@ -36,3 +36,5 @@ Windows는 설정의 접근성에서 내레이터를 켠 뒤 Edge에서 확인�
 수치 측정이 가능하면 응답 p50/p95/최대(ms), 프레임 간격 p95(ms), 빈 탭 및 최댓값 RSS(B), 반복 횟수와 화면 크기를 함께 기록합니다.
 
 DEV-17D의 Cloudflare 루트 후보에서는 Chromium 영구 프로필 오프라인 재시작을 확인했다. 기존 Windows Chromium의 Pages 하위 경로 시험은 오프라인 준비 단계에서 시간 초과했으며 Edge에서 같은 시험이 통과했다. 로컬 증거는 실제 HTTPS, 저사양 PC, 모바일, Safari 또는 화면 낭독기 발화 판정을 대신할 수 없다. [검증 환경 증거](DEV-17D_VALIDATION_ENVIRONMENT.md#회귀-및-작업-공간)
+
+실제 배포된 Cloudflare A의 HTTPS 자산 및 헤더 검증은 완료했다. 기본 주소가 평문 HTTP도 200으로 제공해 검증 주소를 비활성화했다. 실제 브라우저 동선·오프라인·A/B와 사용자 실기기·발화 시험은 보류다. [실제 배포 판정](DEV-17D_COMPLETION.md)
