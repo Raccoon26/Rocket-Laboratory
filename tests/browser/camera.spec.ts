@@ -178,9 +178,9 @@ test("keeps camera settings and text access at 360px across five languages with 
   let previous: (typeof locales)[number] = "en";
   for (const locale of locales) {
     await launch.getByLabel(uiText(previous)("language")).selectOption(locale);
-    await launch.getByLabel(uiText(locale)("theme")).selectOption("light");
+    await launch.getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-    await launch.getByLabel(uiText(locale)("theme")).selectOption("dark");
+    await launch.getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("dark");
     await expect(pane(page, 4)).toHaveAttribute("data-camera-mode", "cinematic");
     await expect(page.getByText(cameraText(locale)("single"))).toBeVisible();
     previous = locale;

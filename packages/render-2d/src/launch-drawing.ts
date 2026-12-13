@@ -27,6 +27,23 @@ export function drawSpaceportSky(ctx: CanvasRenderingContext2D, size: Size, envi
   ctx.fillRect(0, 0, size.width, size.height);
 }
 
+export function drawHills(ctx: CanvasRenderingContext2D, width: number, horizon: number, rise: number, color: string) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, horizon);
+  ctx.lineTo(0, horizon - rise * 0.37);
+  ctx.lineTo(width * 0.17, horizon - rise * 0.72);
+  ctx.lineTo(width * 0.27, horizon - rise * 0.5);
+  ctx.lineTo(width * 0.41, horizon - rise);
+  ctx.lineTo(width * 0.56, horizon - rise * 0.32);
+  ctx.lineTo(width * 0.71, horizon - rise * 0.57);
+  ctx.lineTo(width * 0.88, horizon - rise * 0.79);
+  ctx.lineTo(width, horizon - rise * 0.41);
+  ctx.lineTo(width, horizon);
+  ctx.closePath();
+  ctx.fill();
+}
+
 export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Camera, settings: RenderSettings,
   assembly: AssemblyDisplay, display: LaunchDisplay, anchor: Point,
   label: (value: string, x: number, y: number, maxWidth: number) => void, visible: (layer: Layer) => boolean,
@@ -57,6 +74,9 @@ export function drawLaunch(ctx: CanvasRenderingContext2D, size: Size, camera: Ca
     sky.addColorStop(1, colors.haze);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
+  }
+  if (settings.view !== "top" && environment?.terrain !== "desert") {
+    drawHills(ctx, width, horizon, height * 0.24, environment?.daylight === "night" ? "#253b49" : "#526f6a");
   }
   ctx.fillStyle = environment?.terrain === "coast" ? "#3d6982"
     : environment?.terrain === "desert" ? (environment.daylight === "night" ? "#564d49" : "#9c805f") : colors.ground;

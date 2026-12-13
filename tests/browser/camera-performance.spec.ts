@@ -106,9 +106,32 @@ test("measures one to four shared views of 128 parts and 48 facilities", async (
         });
         return { quality, buffers: group.map(({ canvas }) => canvas.width * canvas.height * 4), ...stats(times) };
       });
+      const outlineCosts = count === 4 ? await (async () => {
+        const prototype = CanvasRenderingContext2D.prototype;
+        const stroke = prototype.stroke;
+        const diagnostic = async (suppress: boolean) => {
+          let outlines = 0;
+          prototype.stroke = function (path?: Path2D) {
+            if (this.strokeStyle === "rgba(145, 168, 192, 0.47)") { outlines++; if (suppress) return; }
+            Reflect.apply(stroke, this, path ? [path] : []);
+          };
+          try {
+            const durations = [];
+            for (const sample of samples) {
+              await new Promise(requestAnimationFrame);
+              const start = performance.now();
+              for (const { renderer } of group) { renderer.setLaunchDisplay(launch(sample)); renderer.draw(); }
+              durations.push(performance.now() - start);
+            }
+            return { outlines, ...stats(durations) };
+          } finally { prototype.stroke = stroke; }
+        };
+        return { retained: await diagnostic(false), isolated: await diagnostic(true) };
+      })() : null;
       const intervals: number[] = [];
       let last = 0;
       let frames = 0;
+      let draws = 0;
       const startFrames = scheduler.requestCount;
       const begin = performance.now();
       for (const [index, { renderer, view }] of group.entries()) {
@@ -116,6 +139,7 @@ test("measures one to four shared views of 128 parts and 48 facilities", async (
         renderer.setSettings({ ...defaults, view });
         renderer.setCameraPlan({ view, zoom: 1, pan: [0, 0], mode: "free" }, budgets[count]!.standard);
         renderer.draw = () => {
+          draws++;
           if (index === 0) {
             const now = performance.now();
             if (last) intervals.push(now - last);
@@ -135,7 +159,7 @@ test("measures one to four shared views of 128 parts and 48 facilities", async (
       const removedBytes = removed.canvas.width * removed.canvas.height * 4;
       for (const { canvas, renderer } of group) { renderer.dispose(); canvas.remove(); }
       cache.clear();
-      cases.push({ count, firstMs, qualities, intervals: stats(intervals), fps: frames * 1000 / duration,
+      cases.push({ count, firstMs, qualities, intervals: stats(intervals), fps: frames * 1000 / duration, draws, outlineCosts,
         requests: scheduler.requestCount - startFrames, removedBytes, released: group.reduce((sum, item) => sum + item.canvas.width * item.canvas.height * 4, 0) });
     }
     return cases;

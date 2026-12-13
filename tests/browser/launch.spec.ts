@@ -149,9 +149,9 @@ test("reads the same scene in five languages without Canvas on a 360px screen", 
     previous = locale;
     await expect(scene(page).getByRole("heading", { name: uiText(locale)("launchTitle") })).toBeVisible();
     await expect(scene(page).getByRole("heading", { name: launchText(locale)("timeline") })).toBeVisible();
-    await scene(page).getByLabel(uiText(locale)("theme")).selectOption("light");
+    await scene(page).getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-    await scene(page).getByLabel(uiText(locale)("theme")).selectOption("dark");
+    await scene(page).getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("dark");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     expect(await events(page).first().getAttribute("data-event-id")).toBe(id);
   }

@@ -1,3 +1,5 @@
+import { productText } from "@rocket-laboratory/i18n/product";
+import { useProductScreen, useWorkspaceHeader } from "./product-screen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
@@ -49,15 +51,22 @@ function InputReview() {
   const { locale, choose } = useSiteLocale("inputTitle");
   const text = useMemo(() => inputText(locale), [locale]);
   const decimal = useMemo(() => decimalFor(locale), [locale]);
+  const decimalRef = useRef(decimal);
+  useEffect(() => { decimalRef.current = decimal; }, [decimal]);
+  const screen = useProductScreen();
+  const workspace = useWorkspaceHeader();
+  const environmentView = workspace && screen === "environment";
+  const product = productText(locale);
   const [profile, setProfile] = useState<Profile>(() => {
     const selected = fragmentParams().get("profile");
-    return PROFILES.find(id => id === selected) ?? "constant-force";
+    return PROFILES.find(id => id === selected) ?? (screen === "environment" ? "geometric-atmosphere" : "constant-force");
   });
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [issues, setIssues] = useState<Issues>({});
   const [accepted, setAccepted] = useState<{ value: Accepted; form: Draft } | null>(null);
   const [dirty, setDirty] = useState(true);
+  const [edited, setEdited] = useState(false);
   const [busy, setBusy] = useState<"loading" | "checking" | "running" | null>(null);
   useOfflineActivity(!!busy && busy !== "loading");
   const [result, setResult] = useState<Result | null>(null);
@@ -87,7 +96,7 @@ function InputReview() {
         const cpu = await ready();
         const { value } = await cpu.queryInputs({ kind: "catalog", profile });
         if (alive && value.kind === "catalog") {
-          setCatalog(value.value); setDraft(defaults(value.value, decimal));
+          setCatalog(value.value); setDraft(defaults(value.value, decimalRef.current));
         }
       } catch (error) {
         if (alive) setIssues(workerIssue(error, null));
@@ -96,12 +105,19 @@ function InputReview() {
       }
     })();
     return () => { alive = false; };
-  }, [profile, decimal]);
+  }, [profile]);
   useEffect(() => () => { worker.current?.terminate(); }, []);
+  useEffect(() => {
+    if (!edited || !dirty) return;
+    const quit = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", quit);
+    return () => window.removeEventListener("beforeunload", quit);
+  }, [edited, dirty]);
 
   const onIssue = useCallback((key: string, issue: InputIssue) => setIssues(prior => ({ ...prior, [key]: issue })), []);
   const change = useCallback((transform: (draft: Draft) => Draft, key?: string) => {
     revision.current++;
+    setEdited(true);
     setDirty(true);
     setDraft(prior => prior && transform(prior));
     if (key) setIssues(prior => Object.fromEntries(Object.entries(prior).filter(([name]) => name !== key)));
@@ -186,17 +202,27 @@ function InputReview() {
     draft={draft.quantities[key]!} {...(issues[key] && { issue: issues[key] })}
     decimal={decimal} text={text} onEdit={onEdit} onIssue={onIssue} />;
 
-  return <main className="lab">
+  return <main className="lab" data-environment-workspace={environmentView || undefined}>
     {catalog && <a href={"./science-library.html#model=" + encodeURIComponent(catalog.modelId)}>{offlineText(locale)("library")}</a>}
     <header className="masthead">
-      <div><a className="brand" href="./">{productName}</a><h1>{text.ui("inputTitle")}</h1></div>
-      <LanguageSelect locale={locale} choose={choose} disabled={Boolean(busy)} className="language" />
+      <div>{!workspace && <a className="brand" href="./">{productName}</a>}<h1>{screen === "environment" ? product("environment") : text.ui("inputTitle")}</h1></div>
+      {!workspace && <LanguageSelect locale={locale} choose={choose} disabled={Boolean(busy)} className="language" />}
     </header>
     <nav className="review-nav" aria-label={text.ui("experiment")}>
       <button type="button" aria-pressed={runProfiles.has(profile)} disabled={Boolean(busy)} onClick={() => setProfile("constant-force")}>{text.word("physics")}</button>
       <button type="button" aria-pressed={!runProfiles.has(profile)} disabled={Boolean(busy)} onClick={() => setProfile("geometric-atmosphere")}>{text.word("environment")}</button>
     </nav>
     <section className="workspace">
+      {environmentView && <section className="panel environment-observation" aria-label={product(isVirtual(profile) ? "virtualEnvironment" : "earthReference")}>
+        <div className="product-panel-title"><strong>{product(isVirtual(profile) ? "virtualEnvironment" : "earthReference")}</strong>
+          <span>{text.ui("observation")}</span></div>
+        <div className="environment-diagram" data-virtual={isVirtual(profile)} aria-hidden="true">
+          <div className="environment-globe"><i /><i /><i /></div>
+        </div>
+        {result && <dl className="facts environment-readings">
+          {resultRows(result.result, text).map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+        </dl>}
+      </section>}
       <form className="panel inputs-panel" onSubmit={validate}>
         <label className="model-field">{text.word("model")}
           <select value={profile} disabled={Boolean(busy)} onChange={event => {

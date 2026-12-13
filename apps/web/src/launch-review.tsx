@@ -1,3 +1,9 @@
+import { productText } from "@rocket-laboratory/i18n/product";
+import type { ProductScreen } from "./product-screen";
+import { useWorkspaceHeader } from "./product-screen";
+import { setProductTheme, useDisplayTheme } from "./product-theme";
+import { ProductInspector, useProductCompact } from "./product-inspector";
+import { fragmentParams } from "./local-address";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { captureLaunchVehicle, countdownMs, effectLevels, launchDuration, launchMoment, launchPlaying, launchScenarios, prepareLaunch,
   updateLaunch } from "@rocket-laboratory/contracts/launch";
@@ -20,7 +26,9 @@ import { spaceportText } from "@rocket-laboratory/i18n/spaceport";
 import { vehicleHistoryText } from "@rocket-laboratory/i18n/vehicle-history";
 import { LanguageSelect } from "./site-language";
 import { useLaunchPlayback } from "./use-launch-playback";
-import { CameraWorkspace } from "./camera-workspace";
+import { CameraWorkspace, modeLabel } from "./camera-workspace";
+import type { CameraMode } from "@rocket-laboratory/contracts/camera";
+import { cameraText } from "@rocket-laboratory/i18n/camera";
 import { useProject, useProjectChange, useProjectView } from "./project-context";
 import { ProjectLibrary } from "./project-library";
 import { emptyEngineEducation } from "@rocket-laboratory/contracts/engine-education";
@@ -59,10 +67,10 @@ function MissionRecorder({ session, journal, design, locale, records }: {
     </form>;
 }
 
-export function LaunchReview({ locale, choose, vehicle, active = true, returnToAssembly, startInDesigner = false,
+export function LaunchReview({ locale, choose, vehicle, active = true, returnToAssembly, startInDesigner = false, productScreen,
   historyAvailable = spaceportLimits.historyBytes, science, journal, scienceRecords = [] }: {
   locale: Locale; choose: (locale: Locale) => void; vehicle?: VehicleDesign; active?: boolean; returnToAssembly?: () => void;
-  startInDesigner?: boolean; historyAvailable?: number;
+  startInDesigner?: boolean; productScreen?: ProductScreen | null; historyAvailable?: number;
   science?: { readonly modelId: string; readonly version: number; readonly verification: "LIMITED" };
   journal: VehicleHistoryStore; scienceRecords?: readonly LinkedRun[];
 }) {
@@ -70,18 +78,26 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const text = launchText(locale);
   const portText = spaceportText(locale);
   const journalText = vehicleHistoryText(locale);
+  const words = productText(locale);
+  const workspaceHeader = useWorkspaceHeader();
+  const product = workspaceHeader && !!productScreen && productScreen !== "spaceport";
+  const compact = useProductCompact();
+  const [cameraMode, setCameraMode] = useState<CameraMode>("free");
+  const [cameraSettingsTarget, setCameraSettingsTarget] = useState<HTMLDivElement | null>(null);
   const project = useProject();
   const restored = project?.initial?.rockets.find(item => item.design.designId === project.initial?.activeVehicle);
   const [showJournal, setShowJournal] = useState(false);
   const [example, setExample] = useState<VehicleExample>("single");
-  const [scenario, setScenario] = useState<LaunchScenario>("ascent");
-  const [settings, setSettings] = useState(() => project?.initial?.views.launch ?? initial);
+  const preferredScenario = productScreen === "space" ? "spaceflight" : productScreen === "recovery" ? "parachute-return" : "ascent";
+  const [scenario, setScenario] = useState<LaunchScenario>(preferredScenario);
+  const [storedSettings, setSettings] = useState(() => project?.initial?.views.launch ?? initial);
+  const settings = useDisplayTheme(storedSettings);
   const [effects, setEffects] = useState<EffectLevel>(() => matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full");
   const [facilities, setFacilities] = useState(true);
   const [problem, setProblem] = useState<"empty" | "invalid" | "noPad" | "missingRecoveryFacility" | null>(null);
   const [editing, setEditing] = useState(startInDesigner);
   const [history, setHistory] = useState(() => startSpaceportHistory(project?.initial?.port ?? createSpaceport(portText("sample"), "plain")));
-  useProjectView("launch", settings);
+  useProjectView("launch", storedSettings);
   useProjectChange(useMemo(() => ({ port: history.current }), [history.current]));
   const missionActive = active && !editing;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -109,6 +125,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const target = recoveryMode ? recoveryFacility(scenario, history.current) : undefined;
   const boundTarget = session?.setup?.recovery?.facility;
   const playing = session !== null && launchPlaying(session.phase);
+  useEffect(() => { if (!session) setScenario(preferredScenario); }, [preferredScenario, session]);
   const moment = useMemo(() => launchMoment(session), [session]);
   const launchDisplay = useMemo(() => ({ moment, effects, facilities, spaceport: captured }), [moment, effects, facilities, captured]);
   const context = useMemo(() => launchCameraContext(scene, launchDisplay, session?.phase), [scene, launchDisplay, session?.phase]);
@@ -128,7 +145,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   useEffect(() => { if (active) setEditing(startInDesigner); }, [active, startInDesigner]);
   useEffect(() => setHistory(value => trimSpaceportHistory(value, historyAvailable)), [historyAvailable]);
 
-  function focusNextAction(target: typeof prepareButton) {
+  function focusNextAction(target: { current: HTMLElement | null }) {
     const previousFocus = document.activeElement;
     requestAnimationFrame(() => {
       if (document.activeElement === previousFocus || document.activeElement === document.body) target.current?.focus();
@@ -181,47 +198,79 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   const vehicleName = session ? partName(session.vehicle.name, scene.designId) : partName(design.name, design.designId);
 
   const readiness = (checked: boolean) => portText(checked ? "checked" : "needsWork");
-  return <><main className="review launch-review" data-theme={settings.theme} hidden={!missionActive}>
+  const status = <p role="status" data-launch-phase={session?.phase ?? "idle"} data-held={session?.held ?? false}>
+    {session ? state(session.held ? "held" : session.phase) : product ? words("standby") : text("noEvents")}</p>;
+  const progress = <progress className="launch-progress" aria-label={portText("progress")} value={session?.elapsedMs ?? 0}
+    max={launchDuration(session?.scenario ?? scenario)} />;
+  const time = seconds.format((session?.elapsedMs ?? 0) / 1000);
+  const prepareControl = <button ref={prepareButton} className="primary" type="button" disabled={ready || playing}
+    onClick={() => prepare()}>{text("prepare")}</button>;
+  const workspaceLinks = <div className="spaceport-actions">
+    {returnToAssembly ? <button type="button" onClick={leave}>{text("back")}</button>
+      : <a className="launch-back" href="./vehicle-check.html">{text("back")}</a>}
+    <button type="button" onClick={() => { command("hold"); setEditing(true); }}>{portText("designer")}</button>
+  </div>;
+  const displaySettings = <details>
+    <summary>{ui("display")}</summary>
+    <div className="launch-settings">
+      <label>{ui("quality")}<select value={settings.quality}
+        onChange={event => setSettings({ ...settings, quality: event.currentTarget.value as Quality })}>
+        {qualities.map(quality => <option key={quality} value={quality}>{ui(quality)}</option>)}
+      </select></label>
+      <label>{text("effects")}<select value={effects} onChange={event => setEffects(event.currentTarget.value as EffectLevel)}>
+        {effectLevels.map(level => <option key={level} value={level}>{text(effectKey[level])}</option>)}
+      </select></label>
+      <label className="check"><input type="checkbox" checked={facilities} onChange={event => setFacilities(event.currentTarget.checked)} />
+        {text("facilities")}</label>
+    </div>
+  </details>;
+  const cameraDetails = <section>{displaySettings}<div ref={setCameraSettingsTarget} /></section>;
+  return <><main className="review launch-review" data-product-mission={product || undefined} data-theme={settings.theme} hidden={!missionActive}>
     <header className="page-header">
-      <div><a href="./">{productName}</a><h1 ref={heading} tabIndex={-1}>{ui("launchTitle")}</h1>
+      <div>{!product && <a href="./">{productName}</a>}<h1 ref={heading} tabIndex={-1}>{product && productScreen ? words(productScreen) : ui("launchTitle")}</h1>
         <p className="intro">{text("here")}</p>
-        <div className="spaceport-actions">
-          {returnToAssembly ? <button type="button" onClick={leave}>{text("back")}</button>
-            : <a className="launch-back" href="./vehicle-check.html">{text("back")}</a>}
-          <button type="button" onClick={() => { command("hold"); setEditing(true); }}>{portText("designer")}</button>
-        </div>
+        {!product && workspaceLinks}
       </div>
-      <div className="page-preferences">
+      {!product && <div className="page-preferences">
         <LanguageSelect locale={locale} choose={choose} />
         <label>{ui("theme")}<select value={settings.theme}
-          onChange={event => setSettings({ ...settings, theme: event.currentTarget.value as RenderSettings["theme"] })}>
+          onChange={event => setProductTheme(event.currentTarget.value as RenderSettings["theme"])}>
           <option value="dark">{ui("dark")}</option><option value="light">{ui("light")}</option>
         </select></label>
-      </div>
+      </div>}
     </header>
     <div className="workspace launch-workspace">
+      {product && <div className="mission-cards">
+        <div><span>{words("sceneState")}</span>{status}</div>
+        <div><span>{text("time")}</span><strong data-mission-time>{time}</strong></div>
+        <div><span>{cameraText(locale)("presetMode")}</span><strong>{modeLabel(locale, cameraMode)}</strong></div>
+      </div>}
       <section className="viewport-panel" aria-label={text("pad")}>
         <CameraWorkspace locale={locale} context={context} input={input} settings={settings} enabled={missionActive}
-          onStatus={reportCameras} onView={reportView} unavailable={text("unavailable")} help={text("note")}
+          onStatus={reportCameras} onView={reportView}
+          {...(product && { onMode: setCameraMode, product: { title: ui("observation"), caption: words("fictionalScene"),
+            settingsTarget: cameraSettingsTarget, showCounts: productScreen === "cameras" } })}
+          unavailable={text("unavailable")} help={text("note")}
           overlay={session?.phase === "countdown" && <span className="launch-countdown" data-countdown>
             {text("countdownNumber", { number: seconds.format(Math.ceil((countdownMs - session.elapsedMs) / 1000)) })}
           </span>} />
-        <details>
-          <summary>{ui("display")}</summary>
-          <div className="launch-settings">
-            <label>{ui("quality")}<select value={settings.quality}
-              onChange={event => setSettings({ ...settings, quality: event.currentTarget.value as Quality })}>
-              {qualities.map(quality => <option key={quality} value={quality}>{ui(quality)}</option>)}
-            </select></label>
-            <label>{text("effects")}<select value={effects} onChange={event => setEffects(event.currentTarget.value as EffectLevel)}>
-              {effectLevels.map(level => <option key={level} value={level}>{text(effectKey[level])}</option>)}
-            </select></label>
-            <label className="check"><input type="checkbox" checked={facilities} onChange={event => setFacilities(event.currentTarget.checked)} />
-              {text("facilities")}</label>
-          </div>
-        </details>
+        {!product && displaySettings}
       </section>
-      <aside className="inspector" aria-label={text("controls")}>
+      {product && <section className="mission-transport" aria-label={portText("progress")}>
+        <div className="launch-actions">
+          <button ref={startButton} className="primary" type="button" disabled={!ready} onClick={() => playAction("start")}>
+            {text(recoveryMode ? "recoveryStart" : "start")}</button>
+          <button type="button" disabled={!playing} onClick={() => command(session?.held ? "resume" : "hold")}>
+            {portText(session?.held ? "resume" : "hold")}</button>
+          <button ref={stopButton} type="button" disabled={!playing} onClick={() => playAction("stop")}>{text("stop")}</button>
+        </div>
+        {progress}
+      </section>}
+      <ProductInspector locale={locale}
+        name={product ? words(productScreen === "cameras" ? "cameraSheet" : productScreen === "recovery" ? "recoverySheet"
+          : productScreen === "space" ? "spaceSheet" : "missionSheet") : text("controls")}
+        sheet={fragmentParams().has("screen")} actions={product ? prepareControl : undefined}>
+        {product && productScreen === "cameras" && cameraDetails}
         <section>
           <h2>{portText("controlRoom")}</h2>
           <div className="launch-settings">
@@ -243,25 +292,24 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
           </div>
           <p className="help">{text(recoveryMode ? "recoveryHelp" : "flightHelp")}</p>
           <div className="launch-actions">
-            {!ready && !playing && <button ref={prepareButton} className="primary" type="button" onClick={() => prepare()}>{text("prepare")}</button>}
-            {ready && <button ref={startButton} className="primary" type="button" onClick={() => playAction("start")}>
+            {(!product || !compact) && !ready && !playing && prepareControl}
+            {!product && ready && <button ref={startButton} className="primary" type="button" onClick={() => playAction("start")}>
               {text(recoveryMode ? "recoveryStart" : "start")}</button>}
-            {playing && <button ref={stopButton} type="button" onClick={() => playAction("stop")}>{text("stop")}</button>}
-            {playing && <button type="button" onClick={() => command(session.held ? "resume" : "hold")}>
+            {!product && playing && <button ref={stopButton} type="button" onClick={() => playAction("stop")}>{text("stop")}</button>}
+            {!product && playing && <button type="button" onClick={() => command(session.held ? "resume" : "hold")}>
               {portText(session.held ? "resume" : "hold")}</button>}
             {mayCancel && <button type="button" onClick={() => playAction("cancel")}>{text("cancel")}</button>}
             {terminal && <button type="button" onClick={() => prepare(true)}>{text("restart")}</button>}
             {session && !playing && <button type="button" onClick={() => { reset(); setProblem(null); }}>{portText("reset")}</button>}
           </div>
-          <p role="status" data-launch-phase={session?.phase ?? "idle"} data-held={session?.held ?? false}>
-            {session ? state(session.held ? "held" : session.phase) : text("noEvents")}</p>
+          {!product && status}
           {problem && <p role="alert">{problem === "noPad" ? portText("noPad") : text(problem, {
             facility: new Intl.ListFormat(locale, { type: "disjunction" }).format(required.map(kind => portText(kind))),
           })}</p>}
           {reason && <p>{text(reasonKey[reason])}</p>}
           {session?.phase === "display-error" && <p>{text("displayReason")}</p>}
           <dl className="facts launch-facts">
-            <dt>{text("time")}</dt><dd>{seconds.format((session?.elapsedMs ?? 0) / 1000)}</dd>
+            {!product && <><dt>{text("time")}</dt><dd>{time}</dd></>}
             <dt>{text("captured")}</dt><dd data-launch-design={scene.designId} data-launch-revision={scene.visualRevision}>{vehicleName}</dd>
             <dt>{portText("savedLayout")}</dt><dd data-launch-site={captured.design.id} data-launch-site-revision={captured.design.revision}>
               {captured.design.name}</dd>
@@ -271,8 +319,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
             {boundTarget && <><dt>{text("recoveryTarget")}</dt>
               <dd data-recovery-target={boundTarget.id}>{portText(boundTarget.kind)}</dd></>}
           </dl>
-          <progress className="launch-progress" aria-label={portText("progress")} value={session?.elapsedMs ?? 0}
-            max={launchDuration(session?.scenario ?? scenario)} />
+          {!product && progress}
           {session && <p className="help">{text("locked")}</p>}
           <details>
             <summary>{portText("check")}</summary>
@@ -291,6 +338,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
             </dl>
           </details>
         </section>
+        {product && <section>{workspaceLinks}</section>}
         <section aria-labelledby={eventId}>
           <h2 id={eventId}>{text("timeline")}</h2>
           {session?.setup?.recovery && <p className="help">{text("fictionalSource")}</p>}
@@ -316,19 +364,20 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
           {session?.setup && missionOutcome(session.phase) && <MissionRecorder key={session.id} session={session}
             journal={journal} design={design} locale={locale} records={scienceRecords} />}
         </section>
+        {product && productScreen !== "cameras" && cameraDetails}
         <details onToggle={event => { if (event.currentTarget.open) setShowJournal(true); }}>
           <summary>{journalText("history")}</summary>
           {showJournal && <VehicleHistoryPanel locale={locale} design={design} name={partName(design.name, design.designId)}
             journal={journal.value} theme={settings.theme} />}
         </details>
-      </aside>
+      </ProductInspector>
     </div>
     <ProjectLibrary locale={locale} />
   </main><SpaceportEditor history={history} update={setHistory} available={historyAvailable} active={active && editing}
     locale={locale} choose={choose} control={() => {
       setProblem(null);
       setEditing(false);
-      requestAnimationFrame(() => heading.current?.focus());
+      focusNextAction(heading);
     }}
-    theme={settings.theme} setTheme={theme => setSettings({ ...settings, theme })} quality={settings.quality} /></>;
+    theme={settings.theme} setTheme={setProductTheme} quality={settings.quality} /></>;
 }

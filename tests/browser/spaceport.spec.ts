@@ -91,8 +91,12 @@ test("captures the displayed revision and keeps a manual hold across page visibi
   await button(page, "editor", "Mission Control").click();
   await expect(capture).toHaveAttribute("data-launch-site-revision", "1");
   await expect(status(page)).toHaveText("Scene paused");
-  await button(page, "mission", "Continue scene").focus();
+  const resume = button(page, "mission", "Continue scene");
+  await resume.focus();
+  await page.clock.runFor(32);
+  await expect(resume).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(status(page)).not.toHaveText("Scene paused");
   await page.clock.runFor(1300);
   expect(Number(await mission(page).getByRole("progressbar").getAttribute("value"))).toBeGreaterThan(Number(time));
   await button(page, "mission", "Pause scene").click();
@@ -129,7 +133,7 @@ test("keeps editing and the control room usable in five languages without Canvas
     const words = spaceportText(locale);
     await expect(editor(page).getByRole("heading", { name: words("designer"), exact: true })).toBeVisible();
     await expect(editor(page).getByLabel(words("type"), { exact: true })).toHaveValue("recoveryShip");
-    await editor(page).getByLabel(uiText(locale)("theme")).selectOption("light");
+    await editor(page).getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await editor(page).getByRole("button", { name: words("controlRoom"), exact: true }).click();
     await expect(mission(page).getByRole("heading", { name: words("controlRoom"), exact: true })).toBeVisible();

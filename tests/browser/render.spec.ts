@@ -117,6 +117,13 @@ test("preserves CPU results before and after Canvas initialization failure on a 
   await page.keyboard.press("Tab");
   await expect(page.locator(".site-tools summary")).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.locator(".product-theme-toggle")).toBeFocused();
+  const mobileNavigation = page.locator(".product-bottom").locator("a,button");
+  for (const item of await mobileNavigation.all()) {
+    await page.keyboard.press("Tab");
+    await expect(item).toBeFocused();
+  }
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Rocket Laboratory" })).toBeFocused();
   const withCanvas = await run(page, "constant-force", "일정한 힘으로 밀기");
   expect(withCanvas).toContain("실험 시작 후 0.75초");

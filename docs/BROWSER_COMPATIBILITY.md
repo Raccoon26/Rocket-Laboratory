@@ -20,6 +20,10 @@
 
 [MDN WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) · [장치 손실](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost) · [교차 출처 격리](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) · [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) · [OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) · [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) · [MediaRecorder 감지](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static)
 
+## DEV-17B 제품 UI
+
+로컬 정적 후보에서 Chromium 계열의 키보드 조작·모바일 뷰포트·상세 시트·포커스 복원 및 기존 Canvas 대체를 검증한다. 1920×1080 및 390×844 비교는 에뮬레이션한 브라우저 화면이다. 실제 모바일 기기·보조 기술·운영 출처 적용 범위는 [DEV-17B 구현 기록](DEV-17B_COMPLETION.md)에 남긴다.
+
 ## DEV-01 지원 범위
 
 Windows Edge에서 루트 및 저장소 하위 경로의 정적 HTML/JS, 단일 CPU Worker, WASM 스트리밍 로딩과 오류 재시도를 검증했다. 테스트는 GPU를 끄고 교차 출처 격리 헤더 없이 진행한다. CI는 같은 케이스를 headless Chromium 하나에 적용한다. 설치된 Chrome도 채널로 선택할 수 있다. Firefox·Safari·모바일·GPU와 실제 공개 브라우저 범위는 후속 시험 대상으로 남긴다. [결과](DEV-01_COMPLETION.md)

@@ -81,8 +81,9 @@ function turn([w, x, y, z]: VisualRotation, degrees: number): VisualRotation {
   return [rotation[0] / norm, rotation[1] / norm, rotation[2] / norm, rotation[3] / norm];
 }
 
-export function PartEditor({ design, part, locale, onPreview, onApply, onCancel, onDirty }: {
+export function PartEditor({ design, part, locale, onPreview, onApply, onCancel, onDirty, section, formId }: {
   design: VehicleDesign; part: VehiclePart; locale: Locale;
+  section?: "shape" | "surface" | "logo" | "connections"; formId?: string;
   onPreview: (value: VehicleDesign | null) => void;
   onApply: (value: VehicleDesign) => void;
   onCancel: () => void;
@@ -149,9 +150,10 @@ export function PartEditor({ design, part, locale, onPreview, onApply, onCancel,
   }
 
   const showProfile = entry.fields.includes("profile") && supportsProfile(draft.preset);
-  return <form className="shape-editor" aria-labelledby="shape-title" onSubmit={save}>
+  return <form className="shape-editor" id={formId} aria-labelledby="shape-title" onSubmit={save} hidden={section === "connections"}>
     <h2 id="shape-title">{text("heading")}</h2>
     <p className="help">{text(entry.nameKey)} · {text(entry.descriptionKey)}</p>
+    {(!section || section === "shape") && <>
     <label>{text("partName")}<input value={!nameEdited && part.name === part.id ? text(entry.nameKey) : draft.name}
       maxLength={vehicleLimits.name}
       onChange={event => { setNameEdited(true); update({ name: event.target.value }); }} {...field("name")} /></label>
@@ -189,6 +191,9 @@ export function PartEditor({ design, part, locale, onPreview, onApply, onCancel,
           </div>
         </fieldset>}
       </>}
+    </>}
+    </>}
+    {part.appearance && (!section || section === "surface") && <>
       <div className="shape-grid">
         <label>{text("color")}<input value={draft.color} onChange={event => update({ color: event.target.value })} {...field("color")} /></label>
         <label>{text("picker")}<input type="color" value={/^#[\da-f]{6}$/iu.test(draft.color) ? draft.color : part.appearance.color}
@@ -197,6 +202,8 @@ export function PartEditor({ design, part, locale, onPreview, onApply, onCancel,
       <label>{text("surface")}<select value={draft.surface} onChange={event => update({ surface: event.target.value as Surface })}>
         {surfaces.map(surface => <option key={surface} value={surface}>{text(`surface.${surface}`)}</option>)}
       </select></label>
+    </>}
+    {part.appearance && (!section || section === "logo") && <>
       <label>{text("logo")}<select value={draft.logoId} onChange={event => update({ logoId: event.target.value })}>
         <option value="">{text("noLogo")}</option>
         {design.visual.assets.filter(asset => asset.kind === "logo").map(asset =>

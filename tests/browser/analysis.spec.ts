@@ -108,7 +108,7 @@ test("uses tables on Canvas failure at 360px in five languages and leaves fictio
     await page.getByLabel(uiText(previous)("language")).selectOption(locale);
     const localized = page.getByRole("region", { name: analysisText(locale)("title"), exact: true });
     await expect(localized.locator("[data-analysis-sample]").last()).toHaveAttribute("data-analysis-sample", "75");
-    await page.getByLabel(uiText(locale)("theme")).selectOption("light");
+    await page.getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     previous = locale;
   }

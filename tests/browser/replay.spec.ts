@@ -268,7 +268,7 @@ test("preserves the replay controls across languages, handles Canvas failure, an
     await page.getByLabel(uiText(previous)("language")).selectOption(locale);
     await expect(replay).toHaveAttribute("data-replay-at", final!);
     await expect(replay.getByRole("checkbox", { name: replayText(locale)("track") })).toBeChecked();
-    await page.getByLabel(uiText(locale)("theme")).selectOption("light");
+    await page.getByRole("combobox", { name: uiText(locale)("theme") }).selectOption("light");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     previous = locale;
   }

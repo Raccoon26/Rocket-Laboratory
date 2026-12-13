@@ -24,6 +24,8 @@ export type CameraGesture = { kind: "pan"; x: number; y: number } | { kind: "zoo
 export interface CanvasOptions {
   /** The caller owns the pixel dimensions and schedules every draw. */
   readonly manual?: boolean;
+  /** Frame new assembly designs and the default view to the available space. */
+  readonly fitAssembly?: boolean;
   readonly scheduler?: FrameBatch;
   readonly cache?: CameraProjectionCache;
   readonly source?: SnapshotConsumer;
@@ -150,6 +152,7 @@ export class CanvasRenderer implements SceneRenderer {
 
   setAssembly(scene: AssemblyScene | null) {
     if (scene === this.#assembly) return;
+    this.#fitRequested ||= this.options.fitAssembly === true && scene !== null && scene.designId !== this.#assembly?.designId;
     this.#assembly = scene;
     this.#fitRequested ||= this.#launchDisplay !== null;
     this.#invalidateAssembly();
@@ -247,7 +250,7 @@ export class CanvasRenderer implements SceneRenderer {
   restoreView() {
     if (this.options.gesture) { this.options.gesture({ kind: "reset" }); return; }
     this.#camera = initialCamera;
-    this.#fitRequested = this.#viewSettings.mode === "component" || this.#launchDisplay !== null;
+    this.#fitRequested = this.#viewSettings.mode === "component" || this.#launchDisplay !== null || this.options.fitAssembly === true;
     this.#invalidate();
   }
 

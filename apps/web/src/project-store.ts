@@ -280,6 +280,11 @@ export async function openProject(id: string): Promise<OpenedProject> {
   });
 }
 
+export async function readProjectPreview(id: string, generationId: string) {
+  const stored = await loadPointer(id, false, generationId);
+  return materialize(stored.entry, stored.generation, stored.buffers);
+}
+
 export async function deleteProject(entry: ProjectEntry) {
   return serialize(async () => {
     await transact(stores, "readwrite", async tx => {

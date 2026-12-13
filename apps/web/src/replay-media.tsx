@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { productText } from "@rocket-laboratory/i18n/product";
 import type { ReplayRange } from "@rocket-laboratory/contracts/replay";
 import { replayText } from "@rocket-laboratory/i18n/replay";
 import type { Locale } from "@rocket-laboratory/i18n/locale";
 import { downloadReplayFile } from "./replay-download";
 import { canvasFor, emptyCanvas, encodeOffline, probeVideo, recordLive, reserveVideo, validatedVideo,
-  videoBitrates, videoLimits, videoSizes } from "./replay-video";
+  liveVideoAvailable, offlineVideoAvailable, videoBitrates, videoLimits, videoSizes } from "./replay-video";
 import type { LiveControl, VideoFormat, VideoKind, VideoProgress } from "./replay-video";
 import "./replay.css";
 
@@ -14,11 +16,15 @@ interface MediaInput {
   sources: (all: boolean) => readonly HTMLCanvasElement[];
   labels: () => readonly string[];
   supportsLayout?: boolean;
+  exportSelection?: { format: ExportFormat; action: HTMLElement | null; feedback: HTMLElement | null; mirrorFeedback: boolean;
+    onBusy: (busy: boolean) => void; onUnsupported: (format: VideoFormat) => void } | undefined;
   offline?: {
     range: ReplayRange;
     setup: (canvas: HTMLCanvasElement, overlay: boolean) => { draw: (at: number) => void; dispose: () => void };
   };
 }
+
+export type ExportFormat = VideoFormat | "png" | "csv" | "json" | "pdf";
 
 export function paintOverlay(canvas: HTMLCanvasElement, lines: readonly string[]) {
   const ctx = canvas.getContext("2d");
@@ -63,7 +69,8 @@ function failureKey(error: unknown): Failure {
 let clearPublished: (() => void) | null = null;
 
 export default function ReplayMedia(props: MediaInput) {
-  const { locale, available, supportsLayout, offline } = props;
+  const { locale, available, supportsLayout, offline, exportSelection } = props;
+  const product = productText(locale);
   const text = replayText(locale);
   const id = useId();
   const [status, setStatus] = useState<Status>("idle");
@@ -71,7 +78,8 @@ export default function ReplayMedia(props: MediaInput) {
   const [pngReady, setPngReady] = useState(false);
   const [sizeIndex, setSize] = useState(0);
   const [bitrateIndex, setBitrate] = useState(0);
-  const [format, setFormat] = useState<VideoFormat>("webm");
+  const [legacyFormat, setFormat] = useState<VideoFormat>("webm");
+  const format = exportSelection?.format === "mp4" ? "mp4" : exportSelection ? "webm" : legacyFormat;
   const [all, setLayout] = useState(false);
   const [overlay, setOverlay] = useState(true);
   const [rejected, setRejected] = useState<ReadonlySet<string>>(() => new Set());
@@ -109,6 +117,8 @@ export default function ReplayMedia(props: MediaInput) {
   const profile = (kind: VideoKind) => [kind, kind === "offline" ? "webm" : format, sizeIndex, bitrateIndex].join("/");
   const liveUnsupported = rejected.has(profile("live"));
   const offlineUnsupported = !!offline && format === "webm" && rejected.has(profile("offline"));
+  const onBusy = exportSelection?.onBusy;
+  useEffect(() => { onBusy?.(active); return () => onBusy?.(false); }, [active, onBusy]);
   const duration = offline ? offline.range[1] - offline.range[0] : 0;
   const clipPossible = !!offline && duration > 0 && duration <= videoLimits.seconds;
   const mb = (bytes: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(bytes / 1_000_000) + " MB";
@@ -172,7 +182,11 @@ export default function ReplayMedia(props: MediaInput) {
       if (operation.current !== aborter && release) return;
       setStatus(signal.aborted ? "cancelled" : "idle");
       const problem = failureKey(cause);
-      if (problem === "unsupported" && !signal.aborted) setRejected(previous => new Set([...previous, profile(kind)]));
+      if (problem === "unsupported" && !signal.aborted) {
+        setRejected(previous => new Set([...previous, profile(kind)]));
+        if (kind === "live" && (format === "mp4" || !clipPossible || offlineUnsupported) ||
+            kind === "offline" && !liveVideoAvailable("webm")) exportSelection?.onUnsupported(videoFormat);
+      }
       setError(signal.aborted || problem === "unsupported" ? null : problem);
     } finally {
       dispose?.();
@@ -216,35 +230,14 @@ export default function ReplayMedia(props: MediaInput) {
     }
   }
 
-  return <section className="replay-media" aria-label={text("capture")} data-video-status={status} data-video-frames={progress.frames}
-    data-video-queue={progress.queue} data-video-bytes={progress.bytes}>
-    <p id={id}>{text("settingsHelp")}</p>
-    <fieldset disabled={active} aria-describedby={id}>
-      <div className="replay-fields">
-        <label>{text("resolution")}<select value={sizeIndex} onChange={e => setSize(Number(e.currentTarget.value))}>
-          {videoSizes.map((item, i) => <option key={item.width} value={i}>{item.width} × {item.height} · {item.fps} fps</option>)}
-        </select></label>
-        <label>{text("bitrate")}<select value={bitrateIndex} onChange={e => setBitrate(Number(e.currentTarget.value))}>
-          {videoBitrates.map((item, i) => <option key={item} value={i}>{new Intl.NumberFormat(locale).format(item / 1e6)} Mb/s</option>)}
-        </select></label>
-        <label>{text("format")}<select value={format} onChange={e => setFormat(e.currentTarget.value as VideoFormat)}>
-          <option value="webm">WebM (VP8)</option><option value="mp4">MP4 (H.264)</option>
-        </select></label>
-        {supportsLayout && <label>{text("layout")}<select value={all ? "all" : "selected"} onChange={e => setLayout(e.currentTarget.value === "all")}>
-          <option value="selected">{text("selected")}</option><option value="all">{text("allViews")}</option>
-        </select></label>}
-      </div>
-      <label><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.currentTarget.checked)} /> {text("overlay")}</label>
-    </fieldset>
-    <p className="help">{estimate(videoLimits.seconds)} (15 s)</p>
-    {offline && <p className="help">{clipPossible ? estimate(duration) + " · " + text("offlineHelp") :
-      text(duration <= 0 ? "offlineEmpty" : "capacity")}</p>}
-    {offline && format === "mp4" && <p className="help">{text("offlineWebm")}</p>}
+  const picked = exportSelection?.format;
+  const canClip = clipPossible && !offlineUnsupported && offlineVideoAvailable();
+  const primary = picked === "png" ? screenshot
+    : picked === "mp4" ? () => void video("live")
+      : picked === "webm" ? () => void video(canClip ? "offline" : "live") : null;
+  const possible = picked === "png" || (picked === "webm" && canClip) || (!liveUnsupported && liveVideoAvailable(format));
+  const progressControls = <>
     <div className="replay-buttons">
-      <button type="button" disabled={!available || active || liveUnsupported} onClick={() => void video("live")}>{text("videoLive")}</button>
-      {offline && <button type="button" disabled={!available || !clipPossible || active || format !== "webm" || offlineUnsupported}
-        onClick={() => void video("offline")}>{text("videoOffline")} · WebM</button>}
-      <button type="button" disabled={!available || active} onClick={screenshot}>{text("png")}</button>
       {(status === "recording" || status === "recordPaused") && <>
         <button type="button" onClick={() => {
           if (status === "recording") control.current?.pause(); else control.current?.resume();
@@ -265,5 +258,41 @@ export default function ReplayMedia(props: MediaInput) {
     {pngReady && <p role="status">{text("pngReady")}</p>}
     {(liveUnsupported || offlineUnsupported) && !error && <p role="alert">{text("unsupported")}</p>}
     {error && <p role="alert">{text(error)}</p>}
+  </>;
+
+  return <section className="replay-media" aria-label={text("capture")} data-video-status={status} data-video-frames={progress.frames}
+    data-video-queue={progress.queue} data-video-bytes={progress.bytes}>
+    <p id={id}>{text("settingsHelp")}</p>
+    <fieldset disabled={active} aria-describedby={id}>
+      <div className="replay-fields">
+        <label>{text("resolution")}<select value={sizeIndex} onChange={e => setSize(Number(e.currentTarget.value))}>
+          {videoSizes.map((item, i) => <option key={item.width} value={i}>{item.width} × {item.height} · {item.fps} fps</option>)}
+        </select></label>
+        <label>{text("bitrate")}<select value={bitrateIndex} onChange={e => setBitrate(Number(e.currentTarget.value))}>
+          {videoBitrates.map((item, i) => <option key={item} value={i}>{new Intl.NumberFormat(locale).format(item / 1e6)} Mb/s</option>)}
+        </select></label>
+        {!exportSelection && <label>{text("format")}<select value={format} onChange={e => setFormat(e.currentTarget.value as VideoFormat)}>
+          <option value="webm">WebM (VP8)</option><option value="mp4">MP4 (H.264)</option>
+        </select></label>}
+        {supportsLayout && <label>{text("layout")}<select value={all ? "all" : "selected"} onChange={e => setLayout(e.currentTarget.value === "all")}>
+          <option value="selected">{text("selected")}</option><option value="all">{text("allViews")}</option>
+        </select></label>}
+      </div>
+      <label><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.currentTarget.checked)} /> {text("overlay")}</label>
+    </fieldset>
+    <p className="help">{estimate(videoLimits.seconds)} (15 s)</p>
+    {offline && <p className="help">{clipPossible ? estimate(duration) + " · " + text("offlineHelp") :
+      text(duration <= 0 ? "offlineEmpty" : "capacity")}</p>}
+    {offline && format === "mp4" && <p className="help">{text("offlineWebm")}</p>}
+    <div className="replay-buttons">
+      <button type="button" disabled={!available || active || liveUnsupported || (!!exportSelection && !liveVideoAvailable(format))} onClick={() => void video("live")}>{text("videoLive")}</button>
+      {offline && <button type="button" disabled={!available || !clipPossible || active || format !== "webm" || offlineUnsupported || (!!exportSelection && !offlineVideoAvailable())}
+        onClick={() => void video("offline")}>{text("videoOffline")} · WebM</button>}
+      <button type="button" disabled={!available || active} onClick={screenshot}>{text("png")}</button>
+    </div>
+    {exportSelection?.action && primary && createPortal(<button type="button" className="primary"
+      disabled={!available || active || !possible} onClick={primary}>{product("exportAction")}</button>, exportSelection.action)}
+    {exportSelection?.feedback && createPortal(progressControls, exportSelection.feedback)}
+    {(!exportSelection?.feedback || exportSelection.mirrorFeedback) && progressControls}
   </section>;
 }

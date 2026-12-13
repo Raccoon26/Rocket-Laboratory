@@ -11,6 +11,7 @@ import type { OpenedProject, ProjectEntry } from "./project-store";
 import { useDecodedLogos } from "./project-images";
 import { projectFromAddress, setProjectAddress } from "./local-address";
 import { useOfflineActivity } from "./offline-activity";
+import { publishProductProject } from "./product-screen";
 
 type Status = "none" | "dirty" | "saving" | "saved" | "quota" | "unsupported" | "conflict" | "integrity" |
   "failed" | "recovered" | "loading" | "cancelled";
@@ -83,6 +84,11 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   const [draftBlocked, setDraftBlocked] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   useOfflineActivity(unsaved || draftBlocked || state === "loading" || state === "saving");
+  const projectName = selection?.project.meta.name;
+  useEffect(() => {
+    publishProductProject(projectName ? { name: projectName, status: state } : null);
+  }, [projectName, state]);
+  useEffect(() => () => publishProductProject(null), []);
   const timerStart = useRef<number | null>(null);
   const waiting = useRef(false);
   const generation = useRef(0);
