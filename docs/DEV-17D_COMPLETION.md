@@ -1,6 +1,57 @@
 # DEV-17D 실제 검증 환경 판정
 
-**BLOCKED · 공개 경로 비활성 · M1 RELEASE_BLOCKED**. 2026-12-13 JST에 승인된 정적 A 버전을 Cloudflare에 배포했다. 실제 HTTPS 자산과 헤더는 일치했지만 평문 HTTP 요청이 HTTPS로 전환되지 않고 제품 HTML을 `200 OK`로 반환했다. 사용자 시험 시작 전에 검증 Worker의 `workers.dev` 경로와 버전 미리보기를 비활성화했다. [사용자 승인 원문과 범위](https://github.com/Raccoon26/Rocket-Laboratory/pull/56#issuecomment-7673998161) · [Draft PR #56](https://github.com/Raccoon26/Rocket-Laboratory/pull/56)
+**DEV-17D READY_WITH_LIMITATIONS · M1 RELEASE_BLOCKED**. 2026-12-14 JST 실제 Cloudflare 주소에서 Secure-A와 Secure-B의 HTTP→HTTPS 전환, 정적 자산과 브라우저 검증, 오프라인 갱신 및 Secure-A 원복을 확인했다. 기기별 시험용 주소에는 Secure-A를 제공하며 버전 미리보기는 꺼져 있다. 승인된 최대 종료 시각은 **2026-12-28 00:21:01.237 JST**다. 개발 PC의 Windows Chromium 표본이며 실제 저사양 PC·모바일·Safari·화면 낭독기와 정식 공개 조건은 미완료다. [검증 주소](https://rocket-laboratory-validation.rocket-laboratory.workers.dev) · [시험 절차](DEV-17D_PREPARATION.md#실기기-체크리스트와-결과-양식) · [Draft PR #56](https://github.com/Raccoon26/Rocket-Laboratory/pull/56)
+
+## 2026-12-14 실환경 재검증
+
+사용자가 기존 검증 Worker 1개에 HTTPS 전환 코드와 Static Assets를 적용하는 Free 공개 시험을 승인했다. 승인 기준 `2bbb40ed0aef5efb256a896b54020d16a29f3914`의 후보와 제품 `8f1c6b76eb9b2bcda10de480ab2b0cfb7d234720`을 사용했다. 지정 프로필 `rocket-laboratory`에서 계정 일치, `Workers Scripts Write`, 구독 0건, 기존 Worker 1개와 공개·미리보기 비활성을 확인했다. Cloudflare 공식 `cf` 1.1.0의 prebuilt dry run으로 두 버전을 검증하고 유일한 바인딩 `ASSETS`, `runWorkerFirst: true`, 로그·호출 로그·트레이스 비활성 및 쿼리 기록 제외를 대조했다. Secure-A와 B의 모듈 SHA-256은 모두 `501f157e4aa91f78c97ab00d4d5525fd56d72718d985918382d560199438f86e`다. [사용자 재활성화 승인](https://github.com/Raccoon26/Rocket-Laboratory/pull/56#issuecomment-7674789731) · [Cloudflare CLI](https://developers.cloudflare.com/cf/projects/)
+
+| 환경 | 버전 ID | 배포 ID |
+| --- | --- | --- |
+| Original-A, 비공개 보존 | `8b08db44-f2c7-459e-a920-9a952ed04e9e` | `caf40646-1e7b-4478-8ced-aeab0b410a8e` |
+| Secure-A 최초 비공개 배포 | `cd10cecd-90f9-4b92-9fda-0d78fedac862` | `4ad02f9f-137c-4150-b10c-84a748de8d9b` |
+| Secure-B 최초 전환 | `7f8a15a2-d242-42bf-b0c3-32c8ace9d35a` | `ed9fadbc-7be4-4e91-84e4-d03d753f11bc` |
+| Secure-A 비공개 복구 | `cd10cecd-90f9-4b92-9fda-0d78fedac862` | `ca5821b5-1de8-4119-99d8-101454699bcb` |
+| Secure-B 실검증 | `7f8a15a2-d242-42bf-b0c3-32c8ace9d35a` | `ebc6319f-008d-45c1-bdd2-b98dcb0de697` |
+| Secure-A 최종 원복 **현재 제공 버전** | `cd10cecd-90f9-4b92-9fda-0d78fedac862` | `119c3ac9-8d18-4ed2-a057-50f42c1fe352` |
+
+첫 Secure-B 배포 직후 HTTPS 루트의 바이트가 B와 달라 공개 경로와 미리보기를 비활성화했다. **00:24:51 JST**에 공개 플래그 두 개와 외부 HTTP·HTTPS 및 manifest의 404를 확인한 뒤 Secure-A를 비공개 복구했다. 첫 재활성화에서는 자산 HEAD 1건이 308 대신 404를 반환해 **00:27:05 JST**에 다시 닫았다. 두 구간 모두 제품 파일의 평문 전송을 관찰하지 않았다. 최종 재활성화는 **00:27:48 JST**에 확인했다. 공개 전환이나 버전 변경 이후 루트·manifest가 모두 기대 버전이고 HTTP GET·HEAD가 308인 표본 세 번이 연속 확인된 뒤 다음 시험을 진행했다. 두 번째 B 전환에서 약 2초 뒤에도 A가 응답했고 최종 원복 중에는 한 표본에서 루트 A와 manifest B가 섞였다. 동일 관측 지점의 응답이 수렴한 뒤 세 번의 전체 시험을 완료했다. 이 결과는 실제 전파 과도기를 보여준다. [Cloudflare 배포 전파](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)
+
+### 전송 및 자산
+
+- 직접 평문 HTTP를 보낸 `curl.exe -q --noproxy '*' --proto '=http'`와 프록시를 쓰지 않는 Node HTTP 클라이언트를 사용했다. A·B·최종 A에서 각각 **92개 경로 GET·HEAD 184건과 추가 3건**이 동일 호스트로 본문 없는 `308`을 반환했다. 경로를 보존했고 `//` 경로도 외부 호스트로 전환되지 않았다. HTTP·HTTPS에 위조 `X-Forwarded-Proto`, `X-Forwarded-Host`, `CF-Visitor`를 넣어도 정상 308과 HTTPS 자산 응답을 유지했다. 실제 Cloudflare에서 `request.url` 스킴에 따라 구분되는 동작을 검증했다.
+- 신뢰 체인 및 호스트명이 일치하는 인증서로 TLS 1.3에 접속했다. 발급자는 YE2, 당시 인증서 유효기간 종료는 2027-03-13 21:16:24 JST다. 세 번 모두 `/`는 `index.html`로 내부 매핑됐다. 78개 HTTPS 자산의 상태·MIME·크기·SHA-256·캐시 계약을 확인했다. 필수 68개를 포함한 78개 자산 리다이렉트는 0건, 미등록·비공개 경로 13개는 제품 HTML 없는 404였다.
+- CSP의 `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, Permissions-Policy, Cache-Control, `X-Robots-Tag: noindex, nofollow`를 확인했다. 실제 브라우저 교차 출처 프레임 삽입이 차단됐다. [자산 집합과 파일별 증거](DEV-17D_VALIDATION_ENVIRONMENT.md#실환경-secure-a와-secure-b-응답)
+
+### 브라우저와 오프라인
+
+Windows의 실제 주소에서 Headless Chromium 160으로 홈, 5개 언어, 다크·라이트, 조립·실행 취소, 시설 편집과 가상 관제, 독립 CPU Worker·WASM 실험, 그래프·표, 합성 프로젝트 저장·복원과 기록 재생을 확인했다. PNG 44,751 B, CSV 17,624 B, VP8 WebM 38,131 B와 인쇄 호출을 확인했다. 프린터·PDF와 다른 브라우저의 코덱은 별도다. 앱에서 관찰한 CSP 위반 및 외부 앱 요청은 0건이었다.
+
+실제 HTTPS에서 Service Worker scope `/`로 필수 68개를 준비했다. 열린 A 탭을 보존하면서 B를 감지하고 검증 및 적용했다. 브라우저 프로세스를 종료한 뒤 같은 프로필에서 오프라인으로 홈·자료실·기록을 열었다. Secure-A 호스트 원복 뒤 앱의 검증된 이전 버전으로 복원했다. B와 복원된 A에서 합성 저장과 동일 과학 기록(마지막 순번 75)을 바이트 단위로 대조했다. 공개 실패 주입은 하지 않았고 격리 시험의 기존 증거를 사용했다. [로컬 검증 및 실패 경계](DEV-17D_VALIDATION_ENVIRONMENT.md#https-전환-후보의-로컬-검증)
+
+신규 주소는 프래그먼트이며 브라우저가 식별자를 네트워크에 보내지 않았다. 합성 구형 HTTP 주소를 시험했을 때 Worker의 308 `Location`이 `project` 쿼리를 프래그먼트로 옮겼다. 최초 HTTP 요청에 이미 든 쿼리는 평문 노출 가능성이 남는다. HTTPS 구형 주소는 서버 요청 1건 이후 브라우저가 프래그먼트로 교체했다. 시험에서 Referer 전송은 없었다. `Report-To`와 `NEL`은 실제 두 응답에 있었고, 별도 Chromium CDP 표본에서 보고 등록·갱신, 엔드포인트 변경, 리포트 네트워크 전송이 관찰되지 않았다. 이 표본 밖 브라우저의 네트워크 오류 보고 동작은 미검증이다. [개인정보 및 호스트 보고 경계](SECURITY_PRIVACY.md)
+
+### 사용량, 성능 및 잔여 조건
+
+- Workers Free, 월 고정비 ¥0 목표, 유료 구독 0건과 청구서 0건을 대조했다. 과금 사용량 화면은 `No data`여서 사용량 0 또는 최종 청구 확정으로 해석하지 않는다. 대시보드 최근 24시간 표본은 Worker 호출 약 1,350건, CPU 중앙값 370 µs, 요청 처리 중앙값 1 ms, 오류와 CPU 한도 초과 0건이었다. 모든 엣지 네트워크 요청을 Free 계정의 100,000회/일(UTC 00:00 초기화) 및 호출당 CPU 10 ms 한도가 적용되는 코드 경로로 보낸다. 실제 한도 소진을 유도하지 않았다. 코드 우선 요청의 한도 소진 동작은 공식 문서의 429이며 정적 파일이 대신 노출되지 않는다. [Cloudflare Free 한도](https://developers.cloudflare.com/workers/platform/limits/) · [정적 자산 요금](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) · [Worker 계측](https://developers.cloudflare.com/workers/observability/metrics-and-analytics/)
+- 개발 PC는 Windows 10 Pro, Ryzen 7 4800H 16논리 CPU, RAM 39.87 GiB이며 Chromium에서 GPU 사용을 껐다. 단일 동선의 경과 시간은 홈 357.01 ms, 단 추가→실행 취소 활성 343.16 ms, 실험 완료 232.02 ms, A 오프라인 준비 2,936.80 ms, B 준비 3,388.09 ms, 오프라인 재시작 탐색 394.06 ms였다. 브라우저에서 첫 홈 요청 17건, 오프라인 준비 요청 70건을 관찰했다. 이 수치의 표본은 1회이며 기존 DEV-17C CPU 제한 p95 115.32 ms와 합산 RSS 470.61 MiB의 미충족 상태를 유지한다.
+- 4 GiB급 및 8 GiB/iGPU PC, Android Chrome, iPhone·iPad·macOS Safari와 Narrator·NVDA·VoiceOver·TalkBack의 실제 발화는 미검증이다. 설치형 이용료 무료 및 계정·서버 계산·서버 저장·온라인 라이선스·원격 종료·구독이 필수가 아닌 오프라인 원칙을 유지한다. GitHub Pages, 정식 운영 Worker 및 릴리스는 그대로 미사용이다. 사용자 공개 승인과 운영·실기기·접근성·성능 게이트를 남겨 두며 DEV-26·DEV-18은 착수 전이다. [공개 조건](M1_RELEASE_CHECKLIST.md) · [사용자 직접 시험 절차](DEV-17D_PREPARATION.md#실기기-체크리스트와-결과-양식) · [수동 종료 절차](DEV-17D_ACTIVATION_APPROVAL.md#수동-종료와-원복)
+
+### 문서 검증과 정리
+
+제품·전송 후보 코드는 변경하지 않았다. 기존 제품의 504개 기본 회귀와 개발 PC 2시간 시험은 원래 제품 커밋의 증거를 사용했다. 실제 배포 게이트와 변경 경계, 변경 문서의 로컬 링크 34개, 129개 요구사항, DEV 식별자 49개, 승인 디자인 90개와 체크섬 기록 120개, Git 공백을 확인했다. Foundation CI 결과는 Draft PR에서 추적한다. [Draft PR #56](https://github.com/Raccoon26/Rocket-Laboratory/pull/56)
+
+| 동일 측정 범위 | 정리 전 파일 / 바이트 | 정리 후 파일 / 바이트 |
+| --- | ---: | ---: |
+| 현재 실환경 Build Output·합성 시험 자료와 브라우저 테스트 프로필 | 1,209 / 44,001,106 B | 1,209 / 44,001,106 B |
+| 이번 작업의 임시 CLI 스크립트 | 1 / 12,676 B | 1 / 12,676 B |
+| Rust target·증분 캐시, 병합 후 정리 범위 | 2,652 / 644,626,825 B | 2,652 / 644,626,825 B |
+
+이번 작업의 임시 경로 삭제는 실행 정책에서 거부돼 확보 용량은 0 B다. 이전 차단 경로, 사용자 파일·브라우저 프로필, 인증, 도구 및 의존성은 보존했다. Rust는 main 병합 및 동기화 이후 정리한다.
+
+## 2026-12-13 정적 전용 배포 실패 기록
+
+당시 판정은 **BLOCKED**였다. 승인된 정적 A를 Cloudflare에 배포해 HTTPS 자산과 헤더 일치를 확인했으나 평문 HTTP가 제품 HTML을 `200 OK`로 반환했다. 사용자 시험 시작 전에 `workers.dev`와 버전 미리보기를 비활성화했다. 이 정적 전용 시험 기록은 Secure-A 재활성화 기간과 별개다. [최초 사용자 승인](https://github.com/Raccoon26/Rocket-Laboratory/pull/56#issuecomment-7673998161)
 
 ## 계정과 배포
 

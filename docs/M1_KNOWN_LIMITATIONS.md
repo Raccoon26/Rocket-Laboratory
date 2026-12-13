@@ -2,7 +2,7 @@
 
 | 중요도 | 상태 | 증거 및 남은 조치 |
 | --- | --- | --- |
-| HIGH | 운영 호스트 미검증 | GitHub Pages가 비활성이고 검증 주소는 승인 대기다. 로컬 루트·하위 경로에서 오프라인 새 탭, 재시작, 버전 갱신 및 원복 회귀가 통과했다. 승인된 출처에서 HTTPS, CSP·프레이밍, Referrer, MIME, Worker·SW scope, 직접 진입·새로고침, 실제 설치·갱신·원복과 청구 상태를 확인한다. [배포](DEPLOYMENT.md) |
+| HIGH | 운영 호스트 미검증 | GitHub Pages 비활성. 한시적 Cloudflare 검증 출처에서 HTTPS·자산·프레이밍·Chromium Worker와 SW·오프라인 갱신·원복을 확인했다. 정식 운영 출처의 동일 게이트, 모바일 설치 및 실기기·접근성·비용 범위는 대기다. [배포](DEPLOYMENT.md) · [실환경 증거](DEV-17D_COMPLETION.md) |
 | HIGH | 4 GiB 및 8 GiB/iGPU 실기기 미확보 | DEV-04D에 7.68 GiB 실기기의 CPU Worker·합성 장치 기록이 있다. 이번 완성 후보의 브라우저 전체 동선은 해당 장비에서 미검증이다. 39.87 GiB 개발 PC의 Edge CPU 4× 모의 Low 표본에서 초기 평균 30.01–30.18 FPS 및 관제 조작 p95 126.68 ms를 관찰했다. 보완 후보 CPU 4× 결과는 다음 행에 기록했다. [DEV-04D 계측](DEV-04D_COMPLETION.md) · [DEV-17C 성능](DEV-17C_COMPLETION.md#성능과-빌드) |
 | HIGH | 메모리 및 입력 목표 미충족 표본 | 보완 후보의 동선 합산 RSS 증가 493,473,792 B 및 CPU 4× 제한 Low 관제 p95 115.32 ms로 기존 목표 초과. 단일 탭 30분 표본과 전용 작업 집합은 성능 보고서에 별도로 기록했다. 실기기 또는 후보 변경 시 공통 기준으로 재계측한다. [계측 조건](DEV-17C_COMPLETION.md#전후-계측) |
 | HIGH | 실제 모바일·Safari 및 보조 기술 미검증 | Windows Edge 터치 에뮬레이션, 키보드, 포커스 복원과 자동 뷰포트 검사를 수행했다. Windows 내레이터를 실행했으나 발화는 확인하지 못했다. Android Chrome·iPhone/iPad Safari·macOS Safari, 실제 보조 기술 발화 및 WCAG 2.2 AA의 전체 수동 판단은 대기다. [브라우저 범위](BROWSER_COMPATIBILITY.md#dev-17c-설치-브라우저와-기기) |
@@ -37,4 +37,4 @@ Windows는 설정의 접근성에서 내레이터를 켠 뒤 Edge에서 확인�
 
 DEV-17D의 Cloudflare 루트 후보에서는 Chromium 영구 프로필 오프라인 재시작을 확인했다. 기존 Windows Chromium의 Pages 하위 경로 시험은 오프라인 준비 단계에서 시간 초과했으며 Edge에서 같은 시험이 통과했다. 로컬 증거는 실제 HTTPS, 저사양 PC, 모바일, Safari 또는 화면 낭독기 발화 판정을 대신할 수 없다. [검증 환경 증거](DEV-17D_VALIDATION_ENVIRONMENT.md#회귀-및-작업-공간)
 
-실제 배포된 Cloudflare A의 HTTPS 자산 및 헤더 검증은 완료했다. 기본 주소가 평문 HTTP도 200으로 제공해 검증 주소를 비활성화했다. 실제 브라우저 동선·오프라인·A/B와 사용자 실기기·발화 시험은 보류다. [실제 배포 판정](DEV-17D_COMPLETION.md)
+최초 정적 A의 평문 200 실패는 별도 기록으로 보존했다. Secure-A/B에서 HTTPS 강제 전환과 개발 PC 브라우저 동선·오프라인 A/B를 확인했다. 사용자 실기기·발화 및 성능 목표 미충족은 계속 추적한다. [실제 배포 판정](DEV-17D_COMPLETION.md)

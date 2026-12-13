@@ -1,6 +1,6 @@
 # DEV-17D Cloudflare 검증 환경 사전 검증
 
-2026-12-13 JST의 로컬 사전 판정은 **READY_WITH_LIMITATIONS**다. 미병합 DEV-17C의 제품 기준 `8f1c6b76eb9b2bcda10de480ab2b0cfb7d234720`으로 로컬 구성을 검증했다. 이전 문서 기준은 `fffe782ad54e16e6748c93877724fed463a1c866`이다. 실제 HTTPS 자산은 일치했지만 HTTP 전환 실패로 공개 경로를 조기 비활성화했다. 실제 환경은 **BLOCKED**, M1은 `RELEASE_BLOCKED`다. [실제 배포 판정](DEV-17D_COMPLETION.md) · [Draft PR #56](https://github.com/Raccoon26/Rocket-Laboratory/pull/56) · [활성화 승인서](DEV-17D_ACTIVATION_APPROVAL.md)
+2026-12-13 JST의 로컬 사전 판정은 **READY_WITH_LIMITATIONS**였고 정적 전용 실환경은 HTTP 전환 실패로 조기 종료해 당시 **BLOCKED**였다. 미병합 DEV-17C 제품 기준 `8f1c6b76eb9b2bcda10de480ab2b0cfb7d234720`을 사용했다. 이전 문서 기준은 `fffe782ad54e16e6748c93877724fed463a1c866`이다. 2026-12-14 JST Secure-A/B의 실제 HTTPS 전환과 오프라인 갱신·원복을 검증해 현재 **READY_WITH_LIMITATIONS**다. M1은 `RELEASE_BLOCKED`다. [실환경 응답](#실환경-secure-a와-secure-b-응답) · [실제 배포 판정](DEV-17D_COMPLETION.md) · [Draft PR #56](https://github.com/Raccoon26/Rocket-Laboratory/pull/56) · [활성화 승인서](DEV-17D_ACTIVATION_APPROVAL.md)
 
 ## 전용 계정 및 비용
 
@@ -264,3 +264,29 @@ Miniflare에는 같은 호스트의 HTTP와 HTTPS 요청 URL을 직접 디스패
 모든 HTTP·HTTPS 네트워크 요청이 검사 Worker를 먼저 실행한다. Free 한도는 계정당 100,000회/일과 CPU 10 ms/호출이며 한도 초과 Worker 우선 요청은 429로 종료된다. 같은 호스트에서 일부 파일을 코드 실행 범위 밖으로 빼면 그 파일의 HTTP 제공을 막을 수 없다. Free 조건과 기본 도메인 사용 시 월 고정비 ¥0를 목표로 하고 이 구성을 장기 표준으로 확정하지 않는다. [공식 한도](https://developers.cloudflare.com/workers/platform/limits/) · [정적 파일 과금](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) · [대안 비교](DEPLOYMENT.md#dev-17d-https-전환-방식-비교)
 
 재현은 프로젝트에서 이전에 고정한 `cf` 1.1.0과 Miniflare 5.20261208.1, OpenSSL, 루트 A 빌드와 Chromium을 사용한다. Windows에서는 `.tmp/rl-dev17d-tools/node_modules/node/bin/node.exe scripts/check-cloudflare-validation.mjs --https-gate`를 실행한다. 명령은 실제 업로드 없이 종료하며 루프백 인증서·브라우저 프로필·Build Output을 작업 전용 경로에서 정리한다. [검증 코드](../scripts/check-cloudflare-validation.mjs)
+
+## 실환경 Secure-A와 Secure-B 응답
+
+2026-12-14 JST 평문 HTTP는 브라우저와 프록시를 거치지 않고 Cloudflare 주소에 직접 요청했다. 각 판정은 92개 경로의 GET·HEAD와 고정 호스트·헤더 위조·합성 구형 쿼리 검사를 포함한다. HTTPS는 루트의 내부 매핑과 모든 파일의 200·MIME·크기·SHA-256·캐시를 같은 기준으로 대조했다.
+
+| 안정화한 실환경 | 전체 시험 JST | HTTP 308 / 검사 | 직접 HTTPS 자산 | 누락·비공개 404 | 필수 오프라인 gzip |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Secure-A | 00:28:05.863 | 187/187 | 78/78, 리다이렉트 0 | 13/13 | 68개 / 551,527 B |
+| Secure-B | 00:28:38.272 | 187/187 | 78/78, 리다이렉트 0 | 13/13 | 68개 / 551,525 B |
+| 원복 Secure-A | 00:29:11.423 | 187/187 | 78/78, 리다이렉트 0 | 13/13 | 68개 / 551,527 B |
+
+Secure-A 1,708,485 B, 집합 SHA-256 `c5ec1cd565126874a1a20399a2652faa1742b8ea1570e3058f3a99253a8e787e`는 [기존 A의 파일별 인벤토리](#빌드-자산-증거)와 동일하다. Secure-B 1,708,486 B, 집합 SHA-256 `ecd284cf9619bcbf3f827446df7c26a52d8d90cb1923cd2344165e76ba3904b5`는 나머지 69개 파일을 같은 바이트로 제공했다. 합성 B에서 달라진 파일은 앱 버전 메타데이터가 포함된 HTML 8개와 manifest 1개다.
+
+| Secure-B 파일 | 바이트 | 실제 HTTPS 응답 SHA-256 |
+| --- | ---: | --- |
+| `cpu-check.html` | 1,251 | `dce1dd558f114b32fc8c935e582c50d8b35bca71c044846513af6b748c9504bb` |
+| `gpu-check.html` | 1,104 | `6b601eb48aa8c878e64f228d48f2de45a2281a9f91e2c2e204dd7092e266e540` |
+| `index.html` | 1,491 | `a28653acc63a704e3b1c0faa77f3ac3fb204984bb060cfc0d72a8d63ffa6feb8` |
+| `input-check.html` | 1,547 | `fcbc40d6680e598333cf532f109982fa867ffbe27c4f254c8a7c184257e4ffcf` |
+| `launch-check.html` | 2,602 | `c04134022918bcd800dbb2572613f87a2e08ed51c22f586c6ebfb27848cc806d` |
+| `offline-release.json` | 13,915 | `531da2df63533664d0da63656a372b476fc1dccfc688497ec610437ed8beb2fb` |
+| `render-check.html` | 2,409 | `7907940fe1d7fe0ed020201d8f6839037efbe8deef1b3401cb03a73e9b408fda` |
+| `science-library.html` | 1,344 | `4fdddc534112d10723af3e28466fee2997744aa386d6dc48115b7e96963895c9` |
+| `vehicle-check.html` | 2,077 | `b04af7f6e28c39db2d32ea775411f23f90e514f1fdc74f6413a033108e3a967c` |
+
+현재 제공 버전과 초기 전파 과도기, 브라우저·오프라인·사용량 및 실기기 미검증 항목은 완료 보고서에 연결한다. [실환경 배포 판정](DEV-17D_COMPLETION.md#2026-12-14-실환경-재검증)

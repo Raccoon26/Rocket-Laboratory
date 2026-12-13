@@ -35,7 +35,7 @@
 | DEV-17A | APPROVED · M1 v1 디자인 승인 | [승인 기록](DEV-17A_COMPLETION.md) |
 | DEV-17B | READY_WITH_LIMITATIONS · 조립·관제·프로젝트·기록 재생·내보내기·임무 이력 화면 재구성, 90개 비교 및 조건부 구현 승인 | [구현과 검증](DEV-17B_COMPLETION.md) |
 | DEV-17C | READY_WITH_LIMITATIONS · 관제 처리와 재생 자원 수명 보완, 실제 저사양·모바일·보조 기술·성능 게이트 대기 | [기기 검증](DEV-17C_COMPLETION.md) |
-| DEV-17D | 실제 환경 BLOCKED · A 배포 및 HTTPS 자산 대조, HTTP 강제 전환 실패로 공개 경로 조기 비활성화. 미병합 DEV-17C 의존, 사용자 실기기 시험 대기 | [실제 배포 판정](DEV-17D_COMPLETION.md) · [M1 공개 게이트](M1_RELEASE_CHECKLIST.md) |
+| DEV-17D | READY_WITH_LIMITATIONS · 실제 HTTP 308, HTTPS 자산, Chromium 오프라인 A→B→A 확인. 승인 기간에 Secure-A 제공. 미병합 DEV-17C 의존, 사용자 실기기와 실제 낭독기 대기 | [실제 배포 판정](DEV-17D_COMPLETION.md) · [M1 공개 게이트](M1_RELEASE_CHECKLIST.md) |
 | DEV-26~31 및 교육 하위 작업 | M1 이후 확장 모델과 2D 교육 완성 | [교육 계획](ROADMAP_V5_EDUCATION_FIRST.md) |
 | DEV-18~25 | M2 완료 및 사용자 착수 승인 후 3D | [실행 로드맵](ROADMAP.md) |
 | DEV-32~36 | M3 이후 설치형 검증 | [설치형 설계](DESKTOP_ARCHITECTURE.md) |
