@@ -10,6 +10,8 @@ DEV-17C의 기기·접근성·성능·안정성 증거는 `RL-03-HARDWARE`, `RL-
 
 DEV-17D 사전 준비의 호스트·비용·로컬 데이터·실기기 계획은 `RL-03-ZERO`, `RL-03-OFFLINE`, `RL-03-PRIVACY`, `RL-13-RESPONSIVE`, `RL-14-TARGETS`에 연결한다. [사전 준비](DEV-17D_PREPARATION.md)
 
+DEV-17E는 기존 DEV-17의 M1 사용성 보완 제안이다. 직접 조작과 가상 발사 진입에는 `RL-07-VEHICLE`, `RL-09-LAUNCH`, `RL-13-UX`를, 표시 수준과 사용자 동선 검증에는 `RL-13-RESPONSIVE`, `RL-16-LANGUAGES`, `RL-V5-LEARNER-LEVELS`를 연결한다. 단계·요구사항 수와 공개 조건을 유지하며 구현은 사용자 디자인 검토 뒤 결정한다. [감사 및 변경 제안](DEV-17E_USABILITY_AUDIT.md#로드맵과-추적표-제안)
+
 ## 1. 작업 디렉터리
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
