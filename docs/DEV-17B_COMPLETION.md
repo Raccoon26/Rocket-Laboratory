@@ -1,6 +1,6 @@
 # DEV-17B M1 제품 UI 보완 검토
 
-M1 v1 승인 기준은 PR #52와 승인 커밋 `46f0781`이다. 최종 보완은 기존 DEV-17B 브랜치와 [Draft PR #53](https://github.com/Raccoon26/Rocket-Laboratory/pull/53)에서 진행했다. DEV-17B 판정은 **READY_WITH_LIMITATIONS**다. 최종 보완은 제품 커밋 `0208bd2`를 기준으로 했다. 이전 비교본은 Git 이력에 보존했다. M1은 **RELEASE_BLOCKED**이며 구현 최종 승인, 운영 배포, DEV-17C·17D·18은 대기 상태다. [공식 승인 기록](../design/approved/m1-v1/DESIGN_APPROVAL.md) · [M1 공개 체크리스트](M1_RELEASE_CHECKLIST.md)
+M1 v1 승인 기준은 PR #52와 승인 커밋 `46f0781`이다. 최종 보완은 기존 DEV-17B 브랜치와 [PR #53](https://github.com/Raccoon26/Rocket-Laboratory/pull/53)에서 진행했다. 구현 상태는 **조건부 승인**이며 기술 검증 판정은 **READY_WITH_LIMITATIONS**다. 최종 보완은 제품 커밋 `0208bd2`를 기준으로 했다. 이전 비교본은 Git 이력에 보존했다. M1은 **RELEASE_BLOCKED**이며 운영 배포와 공개 승인은 대기 상태다. [공식 승인 기록](../design/approved/m1-v1/DESIGN_APPROVAL.md) · [M1 공개 체크리스트](M1_RELEASE_CHECKLIST.md)
 
 ## 화면별 구조 검토
 
@@ -85,5 +85,7 @@ Pages는 1,710,958 B, 필수 gzip은 551,630 B다. 배포 경로마다 필수 �
 현재 Rust 타깃은 2,652개·644,610,438 B다. Rust 타깃과 생성물 최종 정리는 구현 승인·병합과 main 동기화 뒤 수행한다. 최종 비교 자료와 승인 원본은 보존했다.
 
 ## 사용자 구현 확인
+
+2026-12-13 JST 사용자는 제품 커밋 `0efdedc1518c2f12438fceddc6aa749bc2cd87b1`을 “진행해줘 로켓 디자인은 나중에 더 현실적으로 바꾸자”라고 조건부 승인했다. 기록된 시각 차이와 외형의 현실감 개선은 2D 교육 UI 리마스터로 이관한다. 기능과 접근성 문제는 각 공개 게이트에서 별도로 검증한다. [승인 기록](M1_DESIGN_REVIEW.md#dev-17b-구현-승인-기록)
 
 승인 시안과 달라진 배치와 실제 데이터가 반영된 05·13·17·18을 비교 색인에서 검토할 수 있다. 홈의 배경, 일부 비교 화면의 탭과 표, 세부 아이콘과 정보 밀도에는 차이가 남는다. 모바일 검증에는 브라우저 뷰포트를 사용했다. 실제 모바일 하드웨어, 저사양 기기, 화면 낭독기 및 운영 배포 검증은 대기 중이다.

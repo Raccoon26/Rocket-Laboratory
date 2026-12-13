@@ -33,9 +33,9 @@
 | DEV-16 | PASS · 웹 오프라인 앱 및 과학 자료실 | [완료 보고서](DEV-16_COMPLETION.md) |
 | DEV-17 | READY_WITH_LIMITATIONS · M1 2D 종합 감사 | [완료 보고서](DEV-17_COMPLETION.md) |
 | DEV-17A | APPROVED · M1 v1 디자인 승인 | [승인 기록](DEV-17A_COMPLETION.md) |
-| DEV-17B | READY_WITH_LIMITATIONS · 조립·관제·프로젝트·기록 재생·내보내기·임무 이력 화면 재구성, 90개 비교와 사용자 구현 확인 대기 | [구현과 검증](DEV-17B_COMPLETION.md) |
+| DEV-17B | READY_WITH_LIMITATIONS · 조립·관제·프로젝트·기록 재생·내보내기·임무 이력 화면 재구성, 90개 비교 및 조건부 구현 승인 | [구현과 검증](DEV-17B_COMPLETION.md) |
 | DEV-18~36 | 계획 | [의존 관계·종료 기준](ROADMAP.md) |
-| M1 | RELEASE_BLOCKED · 제품 UI 확인 및 공개 승인, 운영과 실기기 증거 대기 | [공개 체크리스트](M1_RELEASE_CHECKLIST.md) |
+| M1 | RELEASE_BLOCKED · 공개 승인, 운영과 실기기 증거 대기 | [공개 체크리스트](M1_RELEASE_CHECKLIST.md) |
 | M2·M3·M4 | 미공개 | 각 단계 검증 게이트 |
 | 물리 모델 | 분야 후보 26개 UNVERIFIED, 독립 교육 하위 모델 7개 LIMITED | [모델 등록부](PHYSICS_MODEL_REGISTRY.md) |
 | 기기·브라우저·코덱·성능 | 설계 목표 및 후보 | [호환성](BROWSER_COMPATIBILITY.md) · [성능 예산](PERFORMANCE_BUDGET.md) |
