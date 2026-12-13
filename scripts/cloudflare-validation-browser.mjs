@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { createHash, X509Certificate } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
+import { createServer as createSecureServer } from "node:https";
 import { chromium, expect } from "@playwright/test";
 
 const settings = (page) => page.locator(".site-tools summary");
@@ -43,12 +45,15 @@ async function checkExports(page) {
   return { pngBytes: png.bytes.length, csvBytes: csv.bytes.length, webmBytes: video.bytes.length, printHandler: true };
 }
 
-export async function checkBrowser(hosts, [a, b], profile) {
-  const [aHost, bHost] = await Promise.all(hosts.map(async host => (await host.ready).origin));
-  let upstream = aHost;
+export async function checkBrowser(hosts, [a, b], profile, options) {
+  const localOrigins = await Promise.all(hosts.map(async host => (await host.ready).origin));
+  let edition = 0;
+  const fetchEdition = (path, method = "GET") => options
+    ? hosts[edition].dispatchFetch(options.origin + path, { method, redirect: "manual" })
+    : globalThis.fetch(localOrigins[edition] + path, { method, redirect: "manual" });
   let missingPath;
   const seen = [];
-  const server = createServer(async (input, output) => {
+  const handle = async (input, output) => {
     try {
       const path = new URL(input.url, "http://127.0.0.1");
       seen.push({ path: path.pathname, projectQuery: path.searchParams.has("project"), referrer: Boolean(input.headers.referer) });
@@ -56,7 +61,7 @@ export async function checkBrowser(hosts, [a, b], profile) {
         output.writeHead(404, { "cache-control": "no-store" }).end();
         return;
       }
-      const response = await globalThis.fetch(upstream + path.pathname + path.search, { method: input.method, redirect: "manual" });
+      const response = await fetchEdition(path.pathname + path.search, input.method);
       for (const [key, value] of response.headers) {
         if (key !== "content-encoding" && key !== "content-length") output.setHeader(key, value);
       }
@@ -65,14 +70,20 @@ export async function checkBrowser(hosts, [a, b], profile) {
       output.writeHead(502).end();
       console.error(error.message);
     }
-  });
+  };
+  const server = options ? createSecureServer(options.tls, handle) : createServer(handle);
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  const origin = "http://127.0.0.1:" + server.address().port;
+  const origin = (options ? "https://" : "http://") + "127.0.0.1:" + server.address().port;
   const issues = [];
+  const browserArgs = ["--disable-gpu"];
+  if (options) {
+    const key = new X509Certificate(options.tls.cert).publicKey.export({ type: "spki", format: "der" });
+    browserArgs.push("--ignore-certificate-errors-spki-list=" + createHash("sha256").update(key).digest("base64"));
+  }
   const open = async (offline) => {
     const context = await chromium.launchPersistentContext(profile, {
       channel: process.env.RL_BROWSER_CHANNEL ?? "chromium", offline,
-      serviceWorkers: "allow", locale: "en-US", args: ["--disable-gpu"], acceptDownloads: true,
+      serviceWorkers: "allow", locale: "en-US", args: browserArgs, acceptDownloads: true,
     });
     await context.addInitScript(`
       addEventListener("securitypolicyviolation", event => console.warn("RL CSP " + event.violatedDirective));
@@ -96,6 +107,7 @@ export async function checkBrowser(hosts, [a, b], profile) {
     const home = context.pages()[0];
     await home.goto(origin);
     await documentVersion(home, a.version);
+    const initialVisitRequests = seen.length;
     const work = await context.newPage();
     await work.goto(origin + "/render-check.html");
     await shelf(work).locator("summary").first().click();
@@ -112,14 +124,18 @@ export async function checkBrowser(hosts, [a, b], profile) {
     await legacy.goto(origin + address.pathname + "?" + address.hash.slice(1));
     await expect(legacy).toHaveURL(address.href);
     await legacy.goto(address.href);
+    const previousVisitCount = seen.length;
     await legacy.reload();
+    const repeatVisitRequests = seen.length - previousVisitCount;
     assert.equal(seen.filter(item => item.projectQuery).length, 1);
     assert(!seen.some(item => item.referrer), "A Referer reached the localhost host.");
     await legacy.close();
 
     await settings(home).click();
+    const previousPrepareCount = seen.length;
     await button(offlinePanel(home), "Make available offline").click();
     await active(home, a.version);
+    const offlinePrepareRequests = seen.length - previousPrepareCount;
     assert.equal(await home.evaluate(async () => (await globalThis.navigator.serviceWorker.ready).scope), origin + "/");
     const count = await home.evaluate(async (version) => {
       const cache = await globalThis.caches.open("rocket-laboratory.offline:v1:/:release-" + version);
@@ -127,7 +143,7 @@ export async function checkBrowser(hosts, [a, b], profile) {
     }, a.version);
     assert.equal(count, a.files.filter(file => file.required).length);
 
-    upstream = bHost;
+    edition = 1;
     missingPath = "/index.html";
     await button(offlinePanel(home), "Check for updates").click();
     await expect(offlinePanel(home).getByRole("alert")).toContainText("Some required app files are missing", { timeout: 20_000 });
@@ -146,10 +162,15 @@ export async function checkBrowser(hosts, [a, b], profile) {
     const restored = context.pages()[0];
     await restored.goto(address.href);
     await documentVersion(restored, b.version);
+    const library = await context.newPage();
+    await library.goto(origin + "/science-library.html");
+    await expect(library.locator("main h1")).toBeVisible();
+    await documentVersion(library, b.version);
+    await library.close();
     await shelf(restored).locator("summary").first().click();
     assert.deepEqual(await projectRecord(restored), original);
     const exports = await checkExports(restored);
-    upstream = aHost;
+    edition = 0;
     await settings(restored).click();
     await button(offlinePanel(restored), "Use previous version in new pages").click();
     await active(restored, a.version);
@@ -158,12 +179,13 @@ export async function checkBrowser(hosts, [a, b], profile) {
     await shelf(restored).locator("summary").first().click();
     assert.deepEqual(await projectRecord(restored), original);
     await context.setOffline(false);
-    const restoredHost = await globalThis.fetch(origin + "/offline-release.json");
+    const restoredHost = await fetchEdition("/offline-release.json");
     assert.equal((await restoredHost.json()).version, a.version);
     assert(seen.some(item => /cpu\.worker-.*\.js$/.test(item.path)) && seen.some(item => /engine-.*\.wasm$/.test(item.path)));
     assert.deepEqual(issues, []);
     return { chromium: context.browser()?.version() ?? await restored.evaluate(() => globalThis.navigator.userAgent),
       requiredCacheEntries: count, legacyQueryRequests: 1, referrerRequests: 0, sequence: original.last.science.time.outputSeq,
+      transport: options ? "loopback HTTPS" : "loopback HTTP", initialVisitRequests, repeatVisitRequests, offlinePrepareRequests,
       cspViolations: 0, externalRequests: 0, ...exports };
   } finally {
     try { await context?.close(); } finally {

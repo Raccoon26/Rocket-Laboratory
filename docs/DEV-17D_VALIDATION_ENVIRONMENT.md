@@ -241,3 +241,26 @@ A 배포 직후 외부에서 확인했다. TLS 1.3, 신뢰된 인증서와 호�
 | `cloudflare.config.ts` | 404 | 없음 | 0 |
 | `.git/config` | 404 | 없음 | 0 |
 | `docs/DEPLOYMENT.md` | 404 | 없음 | 0 |
+
+## HTTPS 전환 후보의 로컬 검증
+
+`cf` 1.1.0의 프로그램 설정과 Build Output 작성 도구를 기존 로컬 설치에서 사용했다. 기존 정적 설정은 보존했고 [HTTPS 후보 설정](../deploy/cloudflare/https-validation.config.ts)과 [전송 검사 모듈](../deploy/cloudflare/https-gate.mjs)을 분리했다. 후보 Build Output은 검증용 Worker 하나, `ASSETS` 바인딩 하나, 공개 주소·미리보기 비활성으로 고정한다. 제품 자산 디렉터리에는 78개 파일과 기존 호스트 메타파일 2개만 놓고 Worker 모듈은 별도 번들에 넣었다. `cf deploy --prebuilt --dry-run --no-provision`이 이 출력을 통과했다. [CLI dry run 계약](https://developers.cloudflare.com/cf/projects/)
+
+| 검증 | 결과 |
+| --- | --- |
+| Miniflare HTTP | 92개 경로에서 GET·HEAD 모두 본문 없는 308과 같은 호스트의 HTTPS `Location`. 전체 자산 78개·루트 1개·누락/메타 13개를 포함한 184개 응답을 확인했다. |
+| 안전 경계 | 추가 4개 검사에서 `//`로 시작하는 경로의 외부 호스트 전환 방지, 이전 `project` 쿼리의 프래그먼트 전환, 승인 밖 호스트 421, HTTPS 전환 루프 없음 확인. `X-Forwarded-Proto`, `X-Forwarded-Host` 및 `CF-Visitor` 헤더로 스킴과 호스트 결정을 우회할 수 없었다. |
+| Miniflare HTTPS | 루트 내부 매핑, 모든 `.html`, 78개 MIME·바이트·SHA-256, 필수 68개 리다이렉트 0건, 13개 누락 404, CSP·프레이밍·리퍼러·MIME·권한·색인·캐시 헤더 일치. 합성 B의 78개 자산도 동일 검사를 통과했다. [기준 인벤토리](#빌드-자산-증거) |
+| 제품 A 보존 | 파일 78개·1,708,485 B, 필수 오프라인 68개·gzip 551,527 B. SHA-256 `c5ec1cd565126874a1a20399a2652faa1742b8ea1570e3058f3a99253a8e787e`. 합성 B 다이제스트 `ecd284cf9619bcbf3f827446df7c26a52d8d90cb1923cd2344165e76ba3904b5`. |
+| Chromium | Windows Chromium 160.0.8195.19에서 루프백 TLS로 이용했다. CPU WASM과 Worker, SW scope `/`, 68개 오프라인 캐시, 브라우저 종료·오프라인 재시작, 오프라인 자료실과 합성 프로젝트 복원을 검증했다. 누락 파일로 B 준비 실패 시 A를 유지했고 정상 A→B→A에서 저장 기록과 출력 순번 75가 같은 것을 확인했다. CSP 위반·외부 앱 요청 0건, PNG·CSV·VP8 WebM 및 인쇄 호출 확인. |
+| 기존 정적 경로 | 작업 전부터 있던 검증 명령의 기본 경로도 별도로 통과했다. 기존 정적 CLI dry run, 자산 78개·필수 68개, 로컬 브라우저 재시작·갱신·원복을 확인했다. |
+
+Miniflare에는 같은 호스트의 HTTP와 HTTPS 요청 URL을 직접 디스패치했다. Chromium은 임시 루프백 인증서 키만 지정한 별도 프로필에서 HTTPS로 접속했고, 로컬 시험 서버는 동일 요청 경로를 Miniflare의 후보에 전달했다. Cloudflare 외부 주소의 TLS, 요청 URL 프로토콜, 실제 과금 및 헤더는 후보 배포 뒤의 검증 항목이다. 실제 배포는 수행하지 않았다.
+
+### 요청량과 무료 한도
+
+최종 단일 Chromium 표본에서 초기 홈 진입 때 호스트 요청 18건, 일반 리로드 표본 2건, 처음 오프라인 준비 동작 70건을 관찰했다. 오프라인 준비에는 필수 파일 68개와 제어 요청이 들어간다. 최초 진입과 오프라인 준비를 합하면 해당 관찰 조건에서 약 88건이다. 같은 조건에서 30명이 약 2,640건, 1,000명이 약 88,000건이므로 개발·실험 화면, 다른 탭, 봇, 재시도와 같은 계정의 기타 호출을 고려하면 1,000명 수준은 안전한 요금제 여유를 보장하기 어렵다. 브라우저 캐시와 오프라인 캐시에서 끝난 처리는 엣지에 요청하지 않는다. 실제 엣지 호출량과 호출당 CPU 시간을 측정하지 않았다.
+
+모든 HTTP·HTTPS 네트워크 요청이 검사 Worker를 먼저 실행한다. Free 한도는 계정당 100,000회/일과 CPU 10 ms/호출이며 한도 초과 Worker 우선 요청은 429로 종료된다. 같은 호스트에서 일부 파일을 코드 실행 범위 밖으로 빼면 그 파일의 HTTP 제공을 막을 수 없다. Free 조건과 기본 도메인 사용 시 월 고정비 ¥0를 목표로 하고 이 구성을 장기 표준으로 확정하지 않는다. [공식 한도](https://developers.cloudflare.com/workers/platform/limits/) · [정적 파일 과금](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) · [대안 비교](DEPLOYMENT.md#dev-17d-https-전환-방식-비교)
+
+재현은 프로젝트에서 이전에 고정한 `cf` 1.1.0과 Miniflare 5.20261208.1, OpenSSL, 루트 A 빌드와 Chromium을 사용한다. Windows에서는 `.tmp/rl-dev17d-tools/node_modules/node/bin/node.exe scripts/check-cloudflare-validation.mjs --https-gate`를 실행한다. 명령은 실제 업로드 없이 종료하며 루프백 인증서·브라우저 프로필·Build Output을 작업 전용 경로에서 정리한다. [검증 코드](../scripts/check-cloudflare-validation.mjs)

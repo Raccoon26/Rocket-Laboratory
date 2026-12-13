@@ -11,8 +11,8 @@
 | 브라우저·접근성 | Windows Edge·Chrome·Firefox 검증 범위 확보. 실제 Android·iPhone/iPad·Safari, 화면 낭독기, 수동 접근성·운영 설치 확인 대기. [호환성 표](BROWSER_COMPATIBILITY.md) · [실기기·실제 발화 체크리스트](DEV-17D_PREPARATION.md#실기기-체크리스트와-결과-양식) |
 | 보안·라이선스 | 제어 전 이전 북마크의 쿼리 노출 경계와 정적 호스트 보안 헤더 검토. 공개 번들의 고지 및 재배포 범위 확정 대기. [보안](SECURITY_PRIVACY.md) · [라이선스](LICENSES.md) |
 | 반복 안정성 | 최종 DEV-17B 기반 후보 120분 0.490초·149회 Windows 반복을 확인했다. 보완 최종 후보 120분 0.892초·150회와 단일 탭 30분·58회를 추가로 완료했다. 실기기별 장시간 범위는 대기다. [초기 시험](DEV-17C_COMPLETION.md#최종-후보-반복-안정성) · [보완 후보 시험](DEV-17C_COMPLETION.md#단일-탭과-2시간-안정성) |
-| 검증 환경 승인 | 지정 계정, Free, 정적 검증 Worker 1개, 공개 범위·합성 데이터·최대 14일 승인 기록을 확보했다. 미병합 DEV-17C에 의존하며 사용자 시험은 보류했다. [DEV-17D 사전 준비](DEV-17D_PREPARATION.md) · [활성화 승인서](DEV-17D_ACTIVATION_APPROVAL.md) |
-| 실제 배포 | A의 실제 HTTPS 자산·헤더는 확인했다. 평문 HTTP가 200을 반환하여 공개 경로 및 버전 미리보기는 비활성이다. HTTPS 강제 전환, 실제 브라우저 프레이밍, Worker·SW, 실기기·재실행·A/B는 여전히 필요하다. GitHub Pages는 비활성이다. [실제 배포 판정](DEV-17D_COMPLETION.md) |
+| 검증 환경 승인 | 원래 공개 정적 구성의 승인과 조기 종료를 기록했다. 전송 검사 코드와 Free 실행 한도의 새 범위는 별도 승인 대기다. DEV-17C는 미병합이며 사용자 시험은 보류다. [재활성화 승인안](DEV-17D_ACTIVATION_APPROVAL.md#https-전환-후보-재활성화-승인안) |
+| 실제 배포 | A의 실제 HTTPS 자산·헤더 확인 후 평문 200 문제로 주소·버전 미리보기를 비활성화했다. 전송 검사 후보는 로컬 308·HTTPS 자산·오프라인 A/B를 통과했다. 실제 HTTPS 강제 전환, 브라우저 프레이밍·Worker·SW·실기기·재실행·A/B가 남아 있다. GitHub Pages는 비활성이다. [실제 배포 판정](DEV-17D_COMPLETION.md) · [로컬 후보 증거](DEV-17D_VALIDATION_ENVIRONMENT.md#https-전환-후보의-로컬-검증) |
 | M1 v1 디자인 승인 | APPROVED. [공식 승인 기록](../design/approved/m1-v1/DESIGN_APPROVAL.md) |
 | 최종 구현 확인 | DEV-17B 조건부 구현 승인. 잔여 시각 차이는 2D 교육 UI 리마스터로 이관했다. [구현 승인 기록](M1_DESIGN_REVIEW.md#dev-17b-구현-승인-기록) [90개 비교](../design/implementation-review/m1-v1/index.html) · [화면별 검토](DEV-17B_COMPLETION.md) |
 | 공개 승인 | 별도 사용자 승인 대기. 태그·GitHub Release·공개 배포는 M1 게이트를 따른다. DEV-18에는 M2 교육 완료 및 별도 사용자 착수 승인이 필요하다. [v5.0 교육 계획](ROADMAP_V5_EDUCATION_FIRST.md) |
