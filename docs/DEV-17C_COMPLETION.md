@@ -6,6 +6,8 @@
 
 DEV-17B의 승인 기준은 `0efdedc1518c2f12438fceddc6aa749bc2cd87b1`이다. PR #53은 조건부 구현 승인에 따라 `9254c3576b9fa566efc14b545c853a550a0607c0`으로 병합했다. 교육 우선 로드맵 PR #55를 병합한 `6fb215cb9b6497cf09a6c5c8d56437e4745f5d77`에서 이 시험 브랜치를 시작했다. 승인 기준과 제품 소스, 과학 코드, 저장 스키마, lockfile, 기존 시험 및 디자인 원본을 대조해 차이 0건을 확인했다. 승인 PNG 90장과 패키지 체크섬 120개를 확인했다. 2시간 시험에는 Canvas와 Worker 해제 및 환경설정 유지 관측을 추가했다. [DEV-17B 구현 승인](https://github.com/Raccoon26/Rocket-Laboratory/pull/53#issuecomment-7663893567) · [v5.0 통합 PR](https://github.com/Raccoon26/Rocket-Laboratory/pull/55) · [시험 스크립트](../scripts/m1-soak.mjs)
 
+기본 회귀 **503개**가 적힌 아래 본문은 초기 제품 후보 `1250ac6`의 기록이다. 현재 보완 기준 `8f1c6b7`은 기본 **504개**와 선택 계측 **3개**를 통과했다. [보완 검증](#dev-17c-성능-및-안정성-보완) · [기준 CI](https://github.com/Raccoon26/Rocket-Laboratory/actions/runs/49077396433)
+
 ## 기기 및 브라우저
 
 | 환경 | 검증 결과 |
@@ -194,7 +196,7 @@ Cargo fmt·Clippy·workspace·wasm32, TypeScript, ESLint, WASM, 루트·하위 �
 
 개발 PC에서 별도 실제 저사양 PC나 모바일 기기 연결을 확인하지 못했다. DEV-04D의 7.68 GiB급 장비는 기존 CPU Worker·합성 실험 기록에 해당하며 이번 최종 후보를 실행할 접근이 확인되지 않았다. Windows 내레이터의 이전 접근성 트리 증거는 보존한다. NVDA·VoiceOver·TalkBack 및 실제 발화와 조작은 미검증이다. [실기기와 발화 확인 양식](M1_KNOWN_LIMITATIONS.md#실기기-및-화면-낭독기-확인-양식)
 
-DEV-17D에서는 문서 조사와 승인된 검증 출처 계획을 준비할 수 있다. 운영 Pages 활성화, 배포와 공개는 [M1 게이트](M1_RELEASE_CHECKLIST.md)에 따른다. 결과와 CI는 [Draft PR #56](https://github.com/Raccoon26/Rocket-Laboratory/pull/56)에서 추적한다.
+DEV-17D의 호스트 검증 계획과 실기기 양식은 이 미병합 DEV-17C에 의존한다. [사전 준비](DEV-17D_PREPARATION.md) 운영 Pages 활성화, 배포와 공개는 [M1 게이트](M1_RELEASE_CHECKLIST.md)에 따른다. 결과와 CI는 [Draft PR #56](https://github.com/Raccoon26/Rocket-Laboratory/pull/56)에서 추적한다.
 
 ### 보완 작업의 생성물
 

@@ -79,3 +79,19 @@ DEV-09A 조립 검증은 v2 형상·색·수치·허용 자산 참조를 검사�
 로컬 검증 헤더는 `nosniff`와 `no-referrer`, 빌드 HTML에는 `no-referrer` 메타를 확인했다. CSP와 프레이밍 응답은 운영 실측 대기이며, 이전 쿼리형 주소를 SW 제어 전에 직접 여는 경우 최초 요청에서 기존 프로젝트 ID가 표시될 수 있다. 사용자 프로젝트·검증 기록의 신규 주소는 프래그먼트다. 기존 쿼리형 주소 처리와 실제 헤더는 M1 공개 차단 항목이다.
 
 워크플로의 SHA 고정, 읽기 전용 `contents`, checkout credential 보존 해제와 업로드 단계 없음, npm audit 0건을 확인했다. 주요 비밀 키 표식을 Git 관리 텍스트의 파일명만 대상으로 확인했으며 전용 비밀 스캐너 및 전체 종속성 SBOM 감사의 증거는 별도다. 자료실은 외부 원문을 링크한다. 재배포와 고지는 [라이선스](LICENSES.md), 공개 검증은 [체크리스트](M1_RELEASE_CHECKLIST.md)를 따른다.
+
+## DEV-17D 실제 출처의 검증 계획
+
+승인된 HTTPS 검증 주소에서 브라우저와 응답 헤더를 검사하고 요청 URL, 상태 코드, 응답 헤더, 제품 manifest 버전과 SHA를 기록한다. 로컬에서 확인한 MIME은 기존 증거로 보존한다. 검증용 주소를 활성화하기 전에는 실제 응답 판정을 대기 상태로 둔다. [검증 환경 승인](DEV-17D_PREPARATION.md#검증-환경-승인-및-시험-순서)
+
+| 확인 항목 | 실제 출처에서 필요한 증거 |
+| --- | --- |
+| HTTPS와 MIME | HTTPS 인증서와 HTTP→HTTPS 전환 확인. 문서·정적 JS·Worker·SW 응답에는 올바른 타입을, WASM에는 `application/wasm`을 확인한다. `X-Content-Type-Options: nosniff`가 적용되고 누락 자산에 HTML이 돌아오지 않는지 확인한다. |
+| CSP | 실제 HTTP `Content-Security-Policy`에서 동일 출처를 기본으로 스크립트, Worker, 연결과 자산 로드를 제어한다. 문서와 네트워크로 받은 Worker 응답을 각각 확인한다. WASM 컴파일에는 필요한 경우 `wasm-unsafe-eval`을 쓰고, 로컬 영상·이미지의 `blob:`은 해당 자산 지시자에서만 검토한다. 앱의 인쇄와 화면 스타일에 필요한 규칙은 실제 후보로 확인한다. 외부 출처 및 일반 `unsafe-eval`을 추가하는 방식으로 통과시키지 않는다. CPU Worker, 재생·내보내기, 업데이트·원복을 강제 정책에서도 확인한다. [CSP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) · [WASM 지시자](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src) |
+| 프레이밍과 리퍼러 | 제품 HTML 실제 응답에서 CSP `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`를 확인한다. 승인된 시험 문서로 프레이밍이 차단되고 외부 출처 링크가 현재 주소를 리퍼러로 보내지 않는지 확인한다. 프레이밍 검증에는 응답 헤더가 필요하다. [프레이밍 정책](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors) |
+| Worker·SW·캐시 | 동일 출처에서 2D CPU Worker를 실행하고 SW의 base·scope 및 제어 범위를 확인한다. manifest와 SW는 업데이트 확인 시 재검증하고, 해시 자산은 본문이 동일할 때 재사용한다. 직접 진입·새로고침, 재설치 없이 A→B→A 전환, 캐시된 헤더 및 합성 프로젝트 복원을 확인한다. 핵심 2D는 교차 출처 격리 없이 검증한다. [오프라인 계약](OFFLINE_ARCHITECTURE.md) |
+| 로컬 주소와 네트워크 | 새 프래그먼트 링크의 식별자가 HTTP 요청 경로·쿼리·리퍼러에 포함되지 않는지 새 프로필과 SW 제어 상태에서 확인한다. 이전 쿼리형 북마크는 SW가 제어하기 전 최초 요청에서 식별자가 호스트에 보일 수 있다. 합성 식별자만으로 이 경계를 재현하고, 운영 전 이전 링크의 변환 안내와 노출·호스트 로그 정책을 검토해 공개 차단 해소 여부를 기록한다. 사후 주소 정리와 리퍼러 헤더는 이미 도착한 쿼리를 삭제할 수 없다. |
+| 파일·로컬 저장·외부 자산 | 정상/손상 합성 `.rlproject`·`.rlflight`, 크기·스키마·해시 제한, 로컬 PNG/CSV·지원 영상 출력과 원본 보존을 확인한다. 브라우저의 프로필·origin 저장(IndexedDB/OPFS) 범위에서만 처리하며 파일이 네트워크 요청에 실리지 않는지 확인한다. 원격 글꼴·자동 분석·CDN·외부 API 요청 없이 필수 동선을 완료하고, 자료실의 사용자가 명시적으로 선택한 외부 출처를 구분한다. |
+| 라이선스 | 실제 정적 번들의 JS·WASM·이미지·자료와 고정 버전을 인벤토리로 대조해 필수 고지와 재배포 허가를 확인한다. 공개 접근이 가능한 검증 환경에도 해당 조건을 적용한다. [라이선스](LICENSES.md) |
+
+응답 헤더나 정확한 파일 경로를 보장할 수 없는 호스트는 사전 검증 후보에서 제외한다. 동일 요구를 정적 파일 구성으로 충족할 수 있는 다른 후보는 [배포 비교](DEPLOYMENT.md#dev-17d-검증용-정적-호스트-비교)를 따른다. 평가 결과와 검증 출처 승인 후에만 운영 설정 검토를 진행한다.

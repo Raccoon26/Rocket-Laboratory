@@ -8,6 +8,8 @@ DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 
 
 DEV-17C의 기기·접근성·성능·안정성 증거는 `RL-03-HARDWARE`, `RL-13-RESPONSIVE`, `RL-14-RESOURCES`, `RL-14-TARGETS`, `RL-18-ROBUSTNESS`, `RL-18-PERSISTENCE`와 [M1 감사](M1_REQUIREMENT_AUDIT.md#dev-17c-증거와-교육-우선-추적)에 연결한다. 관제 입력과 재생 자원 해제는 [DEV-17C 보완 결과](DEV-17C_COMPLETION.md#dev-17c-성능-및-안정성-보완)에 연결한다.
 
+DEV-17D 사전 준비의 호스트·비용·로컬 데이터·실기기 계획은 `RL-03-ZERO`, `RL-03-OFFLINE`, `RL-03-PRIVACY`, `RL-13-RESPONSIVE`, `RL-14-TARGETS`에 연결한다. [사전 준비](DEV-17D_PREPARATION.md)
+
 ## 1. 작업 디렉터리
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
