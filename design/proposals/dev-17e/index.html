@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rocket Laboratory · DEV-17E 2차 디자인 검토</title>
+  <link rel="stylesheet" href="./review.css">
+  <script defer src="./copy.js"></script>
+  <script defer src="./layouts.js"></script>
+  <script defer src="./review.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">시안으로 건너뛰기</a>
+  <header class="review-top">
+    <a class="brand" href="#vehicle"><span class="brand-mark" data-icon="rocket" aria-hidden="true"></span><strong>Rocket Laboratory</strong></a>
+    <a href="#compare-design">이전 시안 비교</a>
+  </header>
+  <main class="review">
+    <section class="intro">
+      <div>
+        <p class="review-state">시안 · 디자인 승인 대기</p>
+        <h1>만들고, 바로 발사 보기</h1>
+      </div>
+      <p>부품을 끌어 옮기고 가상 장면을 체험해 보세요. 시안 속 조작과 기록은 이 탭에서만 사용합니다.</p>
+    </section>
+    <form class="review-controls" aria-label="디자인 검토 옵션">
+      <label>화면<select id="route"></select></label>
+      <label>기기<select id="frame"><option value="desktop">데스크톱</option><option value="mobile">모바일</option></select></label>
+      <label>테마<select id="theme"><option value="dark">다크</option><option value="light">라이트</option></select></label>
+      <label>표시 수준<select id="level"><option value="starter">어린이·입문</option><option value="standard" selected>일반</option><option value="expert">전문가</option></select></label>
+      <label>시안 언어<select id="locale"><option value="ko">한국어</option><option value="ja">日本語</option><option value="en">English</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option></select></label>
+    </form>
+    <section class="preview" id="workspace" aria-label="제품 디자인 시안" data-frame="desktop" data-level="standard" lang="ko">
+      <div class="app-shell">
+        <header class="app-header">
+          <span class="app-brand"><span class="app-mark" data-icon="rocket" aria-hidden="true"></span>Rocket Laboratory</span>
+          <span class="save-state" id="save-state" role="status"></span>
+        </header>
+        <nav class="app-nav" id="app-nav"></nav>
+        <div class="surface" id="surface"></div>
+      </div>
+    </section>
+    <section class="comparison" id="compare-design" aria-labelledby="compare-heading">
+      <div class="comparison-head"><div><h2 id="compare-heading">1차 시안과 비교</h2><p>그림이 있는 부품 목록과, 상태 옆에서 바로 찾을 수 있는 장면 버튼을 비교하세요.</p></div><a href="../../../docs/DEV-17E_DESIGN_REVIEW.md">설계·검증 보고서</a></div>
+      <div class="comparisons">
+        <article>
+          <h3>부품을 보고 바로 옮기기</h3>
+          <div class="comparison-images">
+            <a href="./evidence/proposal-desktop-assembly.jpg"><img src="./evidence/proposal-desktop-assembly.jpg" alt="1차 데스크톱 조립 시안" loading="lazy"><span>1차</span></a>
+            <a href="./evidence/v2-desktop-assembly.jpg"><img src="./evidence/v2-desktop-assembly.jpg" alt="2차 데스크톱 조립 시안" loading="lazy"><span>2차</span></a>
+          </div>
+        </article>
+        <article>
+          <h3>상태 옆에서 장면 시작</h3>
+          <div class="comparison-images">
+            <a href="./evidence/proposal-mobile-launch.jpg"><img src="./evidence/proposal-mobile-launch.jpg" alt="1차 모바일 가상 발사 시안" loading="lazy"><span>1차</span></a>
+            <a href="./evidence/v2-mobile-launch.jpg"><img src="./evidence/v2-mobile-launch.jpg" alt="2차 모바일 가상 발사 시안" loading="lazy"><span>2차</span></a>
+          </div>
+        </article>
+      </div>
+      <p class="comparison-links"><a href="./evidence/v2-mobile-assembly-light.jpg">모바일 · 입문 조립</a><a href="./evidence/v2-desktop-analysis-light.jpg">데스크톱 · 전문가 분석</a><a href="./evidence/desktop-vehicle.jpg">현재 제품 조립</a><a href="./evidence/mobile-control.jpg">현재 제품 관제</a><a href="../../../docs/DEV-17E_USABILITY_AUDIT.md">20개 화면 감사</a></p>
+    </section>
+  </main>
+  <dialog id="sheet"></dialog>
+  <noscript>시안을 열려면 이 파일을 JavaScript를 지원하는 브라우저에서 여세요. <a href="../../../docs/DEV-17E_DESIGN_REVIEW.md">설계 보고서</a></noscript>
+</body>
+</html>

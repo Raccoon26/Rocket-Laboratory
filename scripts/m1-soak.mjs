@@ -24,7 +24,8 @@ const server = spawn(process.execPath, ["scripts/serve-static.mjs"], {
 const started = performance.now();
 const plannedMs = minutes * 60_000;
 const totals = { cycles: 0, runs: 0, saves: 0, reopened: 0, edits: 0, replays: 0, videos: 0, offlineRestarts: 0,
-  workers: 0, unexpectedRequests: 0, pageErrors: 0 };
+  workers: 0, workersClosed: 0, releasedCanvases: 0, preferenceSwitches: 0, unexpectedRequests: 0, pageErrors: 0 };
+const memory = { first: null, last: null, maximum: 0 };
 let stopping = false;
 let context;
 process.once("SIGINT", () => { stopping = true; });
@@ -39,7 +40,10 @@ async function removeProfile() {
 
 function monitorPage(page) {
   page.setDefaultTimeout(12_000);
-  page.on("worker", () => totals.workers++);
+  page.on("worker", worker => {
+    totals.workers++;
+    worker.once("close", () => { totals.workersClosed++; });
+  });
   page.on("pageerror", error => {
     totals.pageErrors++;
     console.error("Page error", error.message);
@@ -80,7 +84,16 @@ async function cycle(page, index) {
   const cameras = page.getByRole("combobox", { name: "Number of views", exact: true });
   await cameras.selectOption("4");
   await page.locator(".camera-pane").nth(3).waitFor();
-  await cameras.selectOption("1");
+  const removed = (await page.locator(".camera-pane canvas").elementHandles()).slice(1);
+  if (removed.length !== 3) throw new Error("Four camera buffers were not mounted");
+  try {
+    await cameras.selectOption("1");
+    await Promise.all(removed.map(canvas => page.waitForFunction(element =>
+      !element.isConnected && element.width === 0 && element.height === 0, canvas)));
+    totals.releasedCanvases += removed.length;
+  } finally {
+    await Promise.all(removed.map(canvas => canvas.dispose()));
+  }
 
   await open(page, "Analyze experiments");
   await page.locator(".replay-section summary").click();
@@ -115,6 +128,26 @@ async function cycle(page, index) {
   await entry.waitFor({ state: "detached" });
 }
 
+async function switchPreferences(page, index) {
+  await page.goto(origin + "/index.html#screen=settings");
+  const language = page.locator(".product-header-language select");
+  const theme = page.locator(".product-theme-toggle");
+  const initial = await page.locator("html").getAttribute("data-product-theme");
+  const selected = ["ja", "ko", "zh-Hans", "zh-Hant"][Math.floor(index / 6) % 4];
+  await language.selectOption(selected);
+  await page.waitForFunction(value => globalThis.document.documentElement.lang.toLowerCase() === value.toLowerCase(), selected);
+  await theme.click();
+  await page.waitForFunction(value => globalThis.document.documentElement.dataset.productTheme !== value, initial);
+  await page.reload();
+  await page.waitForFunction(({ lang, before }) => globalThis.document.documentElement.lang.toLowerCase() === lang.toLowerCase() &&
+    globalThis.document.documentElement.dataset.productTheme !== before, { lang: selected, before: initial });
+  await language.selectOption("en");
+  await page.waitForFunction(() => globalThis.document.documentElement.lang === "en");
+  await theme.click();
+  await page.waitForFunction(value => globalThis.document.documentElement.dataset.productTheme === value, initial);
+  totals.preferenceSwitches++;
+}
+
 try {
   await Promise.race([
     once(server.stdout, "data"),
@@ -130,6 +163,7 @@ try {
   for (let index = 0; !stopping && performance.now() < deadline; ++index) {
     await cycle(page, index);
     if (index % 6 === 0) {
+      await switchPreferences(page, index);
       await context.close();
       context = await start(true);
       page = context.pages()[0];
@@ -142,6 +176,11 @@ try {
     totals.cycles++;
     if (totals.unexpectedRequests || totals.pageErrors) throw new Error("Unexpected request or exception");
     const heap = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
+    if (heap !== null) {
+      memory.first ??= heap;
+      memory.last = heap;
+      memory.maximum = Math.max(memory.maximum, heap);
+    }
     console.log(JSON.stringify({ elapsedMs: performance.now() - started, heap, totals }));
     for (let idle = Math.min(45_000, deadline - performance.now()); !stopping && idle > 0; idle -= 1000) {
       await wait(Math.min(1000, idle));
@@ -153,6 +192,6 @@ try {
   } finally {
     server.kill();
     await removeProfile();
-    console.log(JSON.stringify({ elapsedMs: performance.now() - started, plannedMs, stopped: stopping, totals }));
+    console.log(JSON.stringify({ elapsedMs: performance.now() - started, plannedMs, stopped: stopping, memory, totals }));
   }
 }

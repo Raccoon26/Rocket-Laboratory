@@ -79,3 +79,29 @@ DEV-09A 조립 검증은 v2 형상·색·수치·허용 자산 참조를 검사�
 로컬 검증 헤더는 `nosniff`와 `no-referrer`, 빌드 HTML에는 `no-referrer` 메타를 확인했다. CSP와 프레이밍 응답은 운영 실측 대기이며, 이전 쿼리형 주소를 SW 제어 전에 직접 여는 경우 최초 요청에서 기존 프로젝트 ID가 표시될 수 있다. 사용자 프로젝트·검증 기록의 신규 주소는 프래그먼트다. 기존 쿼리형 주소 처리와 실제 헤더는 M1 공개 차단 항목이다.
 
 워크플로의 SHA 고정, 읽기 전용 `contents`, checkout credential 보존 해제와 업로드 단계 없음, npm audit 0건을 확인했다. 주요 비밀 키 표식을 Git 관리 텍스트의 파일명만 대상으로 확인했으며 전용 비밀 스캐너 및 전체 종속성 SBOM 감사의 증거는 별도다. 자료실은 외부 원문을 링크한다. 재배포와 고지는 [라이선스](LICENSES.md), 공개 검증은 [체크리스트](M1_RELEASE_CHECKLIST.md)를 따른다.
+
+## DEV-17D 실제 출처의 검증 계획
+
+승인된 HTTPS 검증 주소에서 브라우저와 응답 헤더를 검사하고 요청 URL, 상태 코드, 응답 헤더, 제품 manifest 버전과 SHA를 기록한다. 로컬에서 확인한 MIME은 기존 증거로 보존한다. 검증용 주소를 활성화하기 전에는 실제 응답 판정을 대기 상태로 둔다. [검증 환경 승인](DEV-17D_PREPARATION.md#검증-환경-승인-및-시험-순서)
+
+| 확인 항목 | 실제 출처에서 필요한 증거 |
+| --- | --- |
+| HTTPS와 MIME | HTTPS 인증서와 HTTP→HTTPS 전환 확인. 문서·정적 JS·Worker·SW 응답에는 올바른 타입을, WASM에는 `application/wasm`을 확인한다. `X-Content-Type-Options: nosniff`가 적용되고 누락 자산에 HTML이 돌아오지 않는지 확인한다. |
+| CSP | 실제 HTTP `Content-Security-Policy`에서 동일 출처를 기본으로 스크립트, Worker, 연결과 자산 로드를 제어한다. 문서와 네트워크로 받은 Worker 응답을 각각 확인한다. WASM 컴파일에는 필요한 경우 `wasm-unsafe-eval`을 쓰고, 로컬 영상·이미지의 `blob:`은 해당 자산 지시자에서만 검토한다. 앱의 인쇄와 화면 스타일에 필요한 규칙은 실제 후보로 확인한다. 외부 출처 및 일반 `unsafe-eval`을 추가하는 방식으로 통과시키지 않는다. CPU Worker, 재생·내보내기, 업데이트·원복을 강제 정책에서도 확인한다. [CSP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) · [WASM 지시자](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src) |
+| 프레이밍과 리퍼러 | 제품 HTML 실제 응답에서 CSP `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`를 확인한다. 승인된 시험 문서로 프레이밍이 차단되고 외부 출처 링크가 현재 주소를 리퍼러로 보내지 않는지 확인한다. 프레이밍 검증에는 응답 헤더가 필요하다. [프레이밍 정책](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors) |
+| Worker·SW·캐시 | 동일 출처에서 2D CPU Worker를 실행하고 SW의 base·scope 및 제어 범위를 확인한다. manifest와 SW는 업데이트 확인 시 재검증하고, 해시 자산은 본문이 동일할 때 재사용한다. 직접 진입·새로고침, 재설치 없이 A→B→A 전환, 캐시된 헤더 및 합성 프로젝트 복원을 확인한다. 핵심 2D는 교차 출처 격리 없이 검증한다. [오프라인 계약](OFFLINE_ARCHITECTURE.md) |
+| 로컬 주소와 네트워크 | 새 프래그먼트 링크의 식별자가 HTTP 요청 경로·쿼리·리퍼러에 포함되지 않는지 새 프로필과 SW 제어 상태에서 확인한다. 이전 쿼리형 북마크는 SW가 제어하기 전 최초 요청에서 식별자가 호스트에 보일 수 있다. 합성 식별자만으로 이 경계를 재현하고, 운영 전 이전 링크의 변환 안내와 노출·호스트 로그 정책을 검토해 공개 차단 해소 여부를 기록한다. 사후 주소 정리와 리퍼러 헤더는 이미 도착한 쿼리를 삭제할 수 없다. |
+| 파일·로컬 저장·외부 자산 | 정상/손상 합성 `.rlproject`·`.rlflight`, 크기·스키마·해시 제한, 로컬 PNG/CSV·지원 영상 출력과 원본 보존을 확인한다. 브라우저의 프로필·origin 저장(IndexedDB/OPFS) 범위에서만 처리하며 파일이 네트워크 요청에 실리지 않는지 확인한다. 원격 글꼴·자동 분석·CDN·외부 API 요청 없이 필수 동선을 완료하고, 자료실의 사용자가 명시적으로 선택한 외부 출처를 구분한다. |
+| 라이선스 | 실제 정적 번들의 JS·WASM·이미지·자료와 고정 버전을 인벤토리로 대조해 필수 고지와 재배포 허가를 확인한다. 공개 접근이 가능한 검증 환경에도 해당 조건을 적용한다. [라이선스](LICENSES.md) |
+
+응답 헤더나 정확한 파일 경로를 보장할 수 없는 호스트는 사전 검증 후보에서 제외한다. 동일 요구를 정적 파일 구성으로 충족할 수 있는 다른 후보는 [배포 비교](DEPLOYMENT.md#dev-17d-검증용-정적-호스트-비교)를 따른다. 평가 결과와 검증 출처 승인 후에만 운영 설정 검토를 진행한다.
+
+Miniflare 로컬 정적 응답의 강제 CSP와 프레이밍·리퍼러·MIME·색인 헤더를 확인했다. 동일 출처 CPU WASM, SW scope `/`, 오프라인 A/B, Canvas PNG·CSV·WebM 및 인쇄 함수 호출을 검증했다. 인쇄용 Canvas 도표에 한해 `img-src`의 `data:`가 필요했다. 합성 이전 링크의 첫 요청에서 쿼리가 1회 서버에 전달됐고, 프래그먼트와 리로드 요청의 프로젝트 쿼리는 0건이었다. 예전 북마크를 새 링크로 저장하는 안내와 실제 호스트의 접근·로그 정책 평가는 공개 게이트에 남긴다. 검증 로그 및 내보내기는 기기 내 합성 자료로 한정한다. [로컬 보안 및 주소 증거](DEV-17D_VALIDATION_ENVIRONMENT.md#로컬-호스트-및-브라우저-검증)
+
+최초 정적 전용 배포는 실제 TLS와 보안 헤더가 일치했으나 평문 HTTP가 제품 HTML을 반환해 사용자 시험 전에 닫았다. 당시 브라우저 프레이밍과 CSP는 미실행이었다. 이후 Secure-A/B에서 본문 없는 308·동일 호스트 전환, 신뢰된 TLS와 보안 헤더, Windows Chromium 교차 출처 프레임 차단을 확인했다. 제품 앱의 외부 요청과 CSP 위반은 관찰하지 않았다. [최초 차단 기록](DEV-17D_COMPLETION.md#실제-https-검증과-차단-근거) · [Secure-A/B 전송 증거](DEV-17D_COMPLETION.md#전송-및-자산)
+
+로컬 HTTPS 후보는 Worker 런타임이 제공한 요청 URL의 프로토콜과 고정 호스트를 사용한다. 전달 헤더나 임의 쿼리 값을 리다이렉트 목적지로 해석하지 않는다. HTTP에는 제품 본문 없이 308과 `Cache-Control: no-store`, `Referrer-Policy: no-referrer`를 보내고 HTTPS에는 기존 내부 ASSETS 바인딩을 그대로 사용한다. 이전 HTTP 북마크의 `project` 값은 HTTPS 목적지의 프래그먼트로 옮겨 후속 네트워크 쿼리에서 제외한다. 이미 전송된 최초 평문 요청과 그 응답, 기존 HTTPS 쿼리 북마크의 최초 요청은 노출 경계로 남는다. 최신 프래그먼트 주소를 사용한다. [요청 URL](https://developers.cloudflare.com/workers/runtime-apis/request/) · [URI 프래그먼트](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment)
+
+전송 검사 코드에는 요청 내용을 기록하는 문장과 외부 호출이 없다. 후보 설정에서 Worker 로그·호출 로그·트레이스를 끄고 쿼리 로그 삭제 옵션을 설정했다. 이 설정은 Cloudflare가 HTTP 요청을 받으며 처리하는 운영 메타데이터 또는 호스트 기본 네트워크 오류 리포트와 구분한다. 전체 정적 요청이 코드 경로를 지나게 했고 Free 한도를 넘길 때 정적 평문 제공으로 우회하지 않아야 한다. 실제 인증서·브라우저·헤더와 한도 동작은 새 승인과 실제 배포 뒤 확인한다. [Cloudflare 로그 설정](https://developers.cloudflare.com/cf/projects/cloudflare-config/) · [로컬 검사](DEV-17D_VALIDATION_ENVIRONMENT.md#https-전환-후보의-로컬-검증)
+
+실제 Worker에서도 위조 전달 헤더로 평문 전환을 우회할 수 없었고 외부 주소로도 전환되지 않았다. 합성 구형 `project` 링크의 평문 Location은 프래그먼트로 바뀌지만 최초 요청에서 이미 전송된 쿼리 노출은 남는다. 기존 HTTPS 쿼리는 호스트에 한 번 도달한 뒤 브라우저에서 프래그먼트로 교체됐다. 새 프래그먼트 주소와 합성 프로젝트·과학 기록의 로컬 저장을 확인했다. Cloudflare가 덧붙인 `Report-To`·`NEL`과 별도로, Chromium 관측에서 실제 리포트 생성·전송은 없었다. 다른 기기와 향후 네트워크 오류 표본에 대해서는 결론을 내리지 않았다. [실환경 브라우저와 개인정보 증거](DEV-17D_COMPLETION.md#브라우저와-오프라인)

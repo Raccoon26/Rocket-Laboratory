@@ -47,6 +47,13 @@ const effectKey = { full: "effectFull", reduced: "effectReduced", off: "effectOf
 const reasonKey = { "ignition-failed": "ignitionReason", "departure-failed": "departureReason",
   "deployment-failed": "deploymentReason", "recovery-failed": "recoveryFailureReason" } as const;
 
+function focusNextAction(target: { current: HTMLElement | null }) {
+  const previousFocus = document.activeElement;
+  requestAnimationFrame(() => {
+    if (document.activeElement === previousFocus || document.activeElement === document.body) target.current?.focus();
+  });
+}
+
 function MissionRecorder({ session, journal, design, locale, records }: {
   session: LaunchSession; journal: VehicleHistoryStore; design: VehicleDesign; locale: Locale; records: readonly LinkedRun[];
 }) {
@@ -145,13 +152,6 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
   useEffect(() => { if (active) setEditing(startInDesigner); }, [active, startInDesigner]);
   useEffect(() => setHistory(value => trimSpaceportHistory(value, historyAvailable)), [historyAvailable]);
 
-  function focusNextAction(target: { current: HTMLElement | null }) {
-    const previousFocus = document.activeElement;
-    requestAnimationFrame(() => {
-      if (document.activeElement === previousFocus || document.activeElement === document.body) target.current?.focus();
-    });
-  }
-
   function prepare(restart = false) {
     if (!candidate) return;
     if (!candidate.ok) { setProblem(candidate.issue.path === "launch.visible" ? "empty" : "invalid"); return; }
@@ -184,7 +184,7 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
     return name;
   }
 
-  const seconds = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 1 });
+  const seconds = useMemo(() => new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 1 }), [locale]);
   const state = (key: LaunchEventKind) => {
     if (key === "held") return portText("paused");
     if (key === "resumed") return portText("resumed");
@@ -225,6 +225,14 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
     </div>
   </details>;
   const cameraDetails = <section>{displaySettings}<div ref={setCameraSettingsTarget} /></section>;
+  const designer = useMemo(() => <SpaceportEditor history={history} update={setHistory} available={historyAvailable} active={active && editing}
+    locale={locale} choose={choose} control={() => {
+      setProblem(null);
+      setEditing(false);
+      focusNextAction(heading);
+    }}
+    theme={settings.theme} setTheme={setProductTheme} quality={settings.quality} />,
+  [history, historyAvailable, active, editing, locale, choose, settings.theme, settings.quality]);
   return <><main className="review launch-review" data-product-mission={product || undefined} data-theme={settings.theme} hidden={!missionActive}>
     <header className="page-header">
       <div>{!product && <a href="./">{productName}</a>}<h1 ref={heading} tabIndex={-1}>{product && productScreen ? words(productScreen) : ui("launchTitle")}</h1>
@@ -373,11 +381,5 @@ export function LaunchReview({ locale, choose, vehicle, active = true, returnToA
       </ProductInspector>
     </div>
     <ProjectLibrary locale={locale} />
-  </main><SpaceportEditor history={history} update={setHistory} available={historyAvailable} active={active && editing}
-    locale={locale} choose={choose} control={() => {
-      setProblem(null);
-      setEditing(false);
-      focusNextAction(heading);
-    }}
-    theme={settings.theme} setTheme={setProductTheme} quality={settings.quality} /></>;
+  </main>{designer}</>;
 }

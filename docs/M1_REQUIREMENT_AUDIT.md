@@ -131,3 +131,18 @@ v4.0의 119개 요구사항을 기존 추적 기준과 DEV-17 증거에 대조�
 | RL-V4-DESKTOP-FILES | 후속 마일스톤 범위 | [설계](DESKTOP_ARCHITECTURE.md) · [검증 기록](M1_VALIDATION_REPORT.md) | desktop의 적용 범위 및 검증 조건 |
 | RL-V4-DESKTOP-GRAPHICS | 후속 마일스톤 범위 | [설계](DESKTOP_ARCHITECTURE.md) · [검증 기록](M1_VALIDATION_REPORT.md) | desktop의 적용 범위 및 검증 조건 |
 | RL-V4-DESKTOP-PACKAGE | 후속 마일스톤 범위 | [설계](DESKTOP_ARCHITECTURE.md) · [검증 기록](M1_VALIDATION_REPORT.md) | desktop의 적용 범위 및 검증 조건 |
+
+## DEV-17C 증거와 교육 우선 추적
+
+위 119개 판정의 집계는 DEV-17 기술 감사 당시 기록이다. 교육 우선 v5.0에서 기존 항목과 49개 DEV 식별자를 보존하고 `RL-V5-*` 10개를 추가했다. 현행 **129개**의 대응은 [요구사항](REQUIREMENTS.md), [추적표](REQUIREMENTS_TRACEABILITY.md), [v5.0 계획](ROADMAP_V5_EDUCATION_FIRST.md)에서 확인한다. 새 10개 항목의 제품 검증은 지정된 후속 단계에서 판정한다.
+
+| 현재 남은 판정에 연결한 요구사항 | 확인 범위와 남은 증거 |
+| --- | --- |
+| `RL-03-HARDWARE`, `RL-14-RESOURCES`, `RL-14-TARGETS`, `RL-14-POWER` | 개발 PC 2D CPU 경로·리소스 해제와 모의 Low를 확인했다. 4 GiB·8 GiB/iGPU 실기기, RSS·응답 및 운영 부하 검증이 남아 있다. |
+| `RL-03-OFFLINE`, `RL-03-PRIVACY`, `RL-15-STACK` | Windows의 로컬 빌드 동선을 확인했다. 운영 출처 설치·원복·헤더, 이전 주소 경계와 실제 Safari·모바일은 [공개 체크리스트](M1_RELEASE_CHECKLIST.md) 참조. |
+| `RL-13-RESPONSIVE`, `RL-16-LANGUAGES` | 5개 언어 1,242개 키 및 뷰포트·키보드·포커스·대체 텍스트 회귀를 확인했다. 원어민·실기기 IME·화면 낭독기·전체 WCAG는 [제한 목록](M1_KNOWN_LIMITATIONS.md) 참조. |
+| `RL-11-MEDIA`, `RL-11-CODECS`, `RL-V4-RECORD-2D` | Windows 재생·출력과 파일 복원 회귀를 확인했다. 브라우저별 코덱·장시간 작업과 모바일 실기기는 [호환성](BROWSER_COMPATIBILITY.md) 참조. |
+| `RL-18-ROBUSTNESS`, `RL-18-PERSISTENCE` | 최종 후보의 반복 조작·저장·복원·오프라인 재시작과 자원 해제를 확인한다. [DEV-17C 시험 기록](DEV-17C_COMPLETION.md#최종-후보-반복-안정성) |
+| `RL-18-SCIENCE-GATES`, `RL-18-VALIDATION-STATE` | 현재 독립 모델·CPU f64를 재검증했다. 과학 모델 및 GPU 등록 상태는 기존 등록부 결과와 일치한다. [독립 검증](SCIENTIFIC_VALIDATION.md) |
+
+관제 응답과 닫힌 실험 Canvas·재생 수명 보완의 계측은 `RL-14-RESOURCES`, `RL-14-TARGETS`, `RL-18-ROBUSTNESS` 및 `RL-18-PERSISTENCE`에 연결한다. [보완 증거](DEV-17C_COMPLETION.md#dev-17c-성능-및-안정성-보완)

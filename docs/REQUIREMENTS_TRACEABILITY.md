@@ -6,6 +6,14 @@
 
 DEV-17B 보완 검증은 `RL-03-OFFLINE`, `RL-03-ACCURACY`, `RL-03-PRIVACY` 및 UI·접근성·저장 관련 교차 규칙을 재검토한다. 실제 기능 및 화면별 차이와 배포 게이트는 [DEV-17B 구현 기록](DEV-17B_COMPLETION.md)에 연결한다.
 
+DEV-17C의 기기·접근성·성능·안정성 증거는 `RL-03-HARDWARE`, `RL-13-RESPONSIVE`, `RL-14-RESOURCES`, `RL-14-TARGETS`, `RL-18-ROBUSTNESS`, `RL-18-PERSISTENCE`와 [M1 감사](M1_REQUIREMENT_AUDIT.md#dev-17c-증거와-교육-우선-추적)에 연결한다. 관제 입력과 재생 자원 해제는 [DEV-17C 보완 결과](DEV-17C_COMPLETION.md#dev-17c-성능-및-안정성-보완)에 연결한다.
+
+DEV-17D 사전 준비의 호스트·비용·로컬 데이터·실기기 계획은 `RL-03-ZERO`, `RL-03-OFFLINE`, `RL-03-PRIVACY`, `RL-13-RESPONSIVE`, `RL-14-TARGETS`에 연결한다. [사전 준비](DEV-17D_PREPARATION.md)
+
+DEV-17E는 기존 DEV-17의 M1 사용성 보완 제안이다. 직접 조작과 가상 발사 진입에는 `RL-07-VEHICLE`, `RL-09-LAUNCH`, `RL-13-UX`를, 표시 수준과 사용자 동선 검증에는 `RL-13-RESPONSIVE`, `RL-16-LANGUAGES`, `RL-V5-LEARNER-LEVELS`를 연결한다. 저장 패널에서 조립·발사·실험으로 가는 주소의 결함은 `RL-03-PRIVACY`, `RL-12-STORAGE`에서 추적한다. 단계·요구사항 수와 공개 조건을 유지하며 구현은 사용자 디자인 검토 뒤 결정한다. [감사 및 변경 제안](DEV-17E_USABILITY_AUDIT.md#로드맵과-추적표-제안)
+
+2차 시안은 그림 중심 조립과 가상 발사, 20개 화면의 반응형·테마·표시 수준을 검토한다. 별도로 저장 패널의 세 링크, 루트·하위 경로, 새 주소 및 구형 북마크의 실제 검증 범위를 지정했다. [2차 시안과 P0 검증 계획](DEV-17E_DESIGN_REVIEW.md#p0-저장-패널-링크-수정-계획)
+
 ## 1. 작업 디렉터리
 
 | 요구사항 ID | DEV | 검증 방법 | 완료 조건 |
@@ -399,3 +407,9 @@ RL-07-VEHICLE과 RL-07-VEHICLE-BOUNDARY의 조립 스키마·복제·직렬화·
 | RL-V5-VISUAL-CREATOR | DEV-31 / 외형과 그래픽 리마스터 | 시안 승인과 구현 비교, 스케치·편집/되돌리기·키보드 대체·저장 호환 검증 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
 | RL-V5-EDUCATION-UI | DEV-31 / 교육 UI 리마스터 | 디자인 승인과 실제 비교, 기능·접근성·저사양·오프라인 회귀 확인 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
 | RL-V5-EDUCATION-GATE | M2 / DEV-18 착수 확인 | 기술/공개/착수 승인 및 실기기 증거를 각각 추적하고 M3에서 공통 상태 회귀를 검증 | 계획 · [완료 게이트](ROADMAP_V5_EDUCATION_FIRST.md) |
+
+## DEV-17D 정적 호스트 로컬 증거
+
+기존 RL-03-ZERO·RL-03-OFFLINE·RL-03-PRIVACY의 로컬 증거에 Cloudflare 정적 구성과 비용 조건, 파일 78개의 HTTP·MIME·해시, 강제 CSP·동일 출처 CPU, 합성 A/B 원복 및 주소 경계 관찰을 연결한다. 실제 계정 플랜·청구·권한, 활성화 승인·운영 HTTPS 및 실기기 검증은 대기다. [로컬 검증](DEV-17D_VALIDATION_ENVIRONMENT.md) · [M1 게이트](M1_RELEASE_CHECKLIST.md)
+
+후속 실제 배포에서 RL-03-ZERO의 지정 계정 Free 및 구독 0건, RL-03-PRIVACY의 HTTPS 응답 헤더와 정적 파일 무결성을 확인했다. HTTP 강제 전환 실패로 공개 경로를 비활성화했다. RL-03-OFFLINE의 실제 출처 시험과 실기기 검증은 대기다. [실제 배포 및 종료](DEV-17D_COMPLETION.md)
